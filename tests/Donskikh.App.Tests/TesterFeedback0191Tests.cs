@@ -246,6 +246,22 @@ public sealed class TesterFeedback0191Tests : IDisposable
         window.Close();
     }
 
+    /// <summary>0.19.11: таймер успел раньше сообщения о конце перехода — переход не отменяется, вид и темп не теряются.</summary>
+    [AvaloniaFact]
+    public async Task TimerBeforeTheEndMessageKeepsTheTransition()
+    {
+        var (window, player) = await InTransitionAsync();
+        Assert.True(player.HasPreparedMix);
+        // Окно занято: переход доиграл, а сообщение о конце ещё не разобрано.
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (player.TransitionProgress != null && watch.Elapsed.TotalSeconds < 30) Thread.Sleep(5);
+        Assert.Null(player.TransitionProgress);
+        player.UpdateAutomix();
+        Assert.True(player.HasPreparedMix);
+        await WaitUntil(() => !player.HasPreparedMix, "конец перехода разобран");
+        window.Close();
+    }
+
     /// <summary>Быстрые «Играть/пауза» и «Стоп» посреди перехода: тишина — в обеих деках, «Стоп» отменяет переход.</summary>
     [AvaloniaFact]
     public async Task PauseAndStopDuringTransitionSilenceBothDecks()

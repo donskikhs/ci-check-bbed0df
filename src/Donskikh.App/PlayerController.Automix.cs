@@ -155,14 +155,19 @@ public sealed partial class PlayerController
         MixChanged?.Invoke();
     }
 
+    internal bool HasPreparedMix => _prepared != null; // для проверок
+
     /// <summary>Каждые 100 мс: готовит переход и обновляет состояние (как <c>updateAutomix</c> на Mac).</summary>
-    private void UpdateAutomix()
+    internal void UpdateAutomix()
     {
         if (_service.TransitionProgress is { } progress && _prepared != null)
         {
             SetMixState(new MixState.Mixing(_prepared.Track.Title, _prepared.Plan.Mode, progress));
             return;
         }
+        // Переход доиграл, а сообщение о конце ещё в очереди окна (OnTransitionFinished). Отменить его здесь — потерять вид
+        // перехода и возврат темпа: новый трек так и играл бы чужим темпом (прогон на Windows 25.12).
+        if (_prepared is { } done && !_service.HasTransition && Equals(_service.CurrentTag, Tag(done.Index, done.Track))) return;
         // Петля: трек не доходит до конца — переход не готовится, подготовленный отменяется (как на Mac).
         if (_service.LoopRange != null && _service.TransitionProgress == null)
         {
