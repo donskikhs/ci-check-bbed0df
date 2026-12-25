@@ -706,8 +706,8 @@ public sealed partial class PlayerController : IDisposable
     }
 
     /// <summary>
-    /// Отдельный поток с пониженным приоритетом (как анализ): разбор файла не отнимает время у звука — в облаке на 2 ядрах
-    /// построение волны совпало с провалом 10 мс (01.12). Ответ — в потоке окна.
+    /// Отдельный поток, по одной волне за раз. Приоритет обычный: пониженный останавливал бы звук на сборке мусора
+    /// (<see cref="Audio.LowPriority"/>). Ответ — в потоке окна.
     /// </summary>
     private void BuildWaveform(WaveKey key, CancellationToken ct, Action<float[]> done, Action? failed = null) =>
         new Thread(() =>
@@ -731,7 +731,7 @@ public sealed partial class PlayerController : IDisposable
                 AppLog.Warn($"Волна не построена ({key.Path}): {ex.Message}");
                 if (failed != null) Dispatcher.UIThread.Post(failed);
             }
-        }) { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "DONSKIKH waveform" }.Start();
+        }) { IsBackground = true, Name = "DONSKIKH waveform" }.Start();
 
     public void Dispose()
     {

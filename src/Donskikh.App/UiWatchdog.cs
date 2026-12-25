@@ -20,7 +20,7 @@ public sealed class UiWatchdog : IDisposable
 
     public UiWatchdog()
     {
-        _thread = new Thread(Run) { IsBackground = true, Name = "DONSKIKH watchdog", Priority = ThreadPriority.BelowNormal };
+        _thread = new Thread(Run) { IsBackground = true, Name = "DONSKIKH watchdog" };
         _thread.Start();
     }
 

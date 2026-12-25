@@ -265,7 +265,8 @@ public static class BeatThisTracker
             lock (ModelLock)
             {
                 // Сессия — под замком на каждом куске: между кусками её могли освободить (Release).
-                using var results = Session().Run([NamedOnnxValue.CreateFromTensor("spect", input)]);
+                var session = Session();
+                using var results = LowPriority.Native(() => session.Run([NamedOnnxValue.CreateFromTensor("spect", input)]));
                 b = results.First(r => r.Name == "beat").AsEnumerable<float>().ToArray();
                 d = results.First(r => r.Name == "downbeat").AsEnumerable<float>().ToArray();
             }

@@ -182,13 +182,13 @@ public sealed class QualityCheckService(LibraryService library)
         }
     }
 
-    /// <summary>Чтение и спектр — в своём потоке с пониженным приоритетом (у потоков пула он общий со всеми).</summary>
+    /// <summary>Чтение и спектр — в своём потоке, по одному. Приоритет обычный: ниже нельзя, см. <see cref="Audio.LowPriority"/>.</summary>
     private Task<(Track, Outcome)> StartMeasure(Track track, CancellationToken ct)
     {
         var done = new TaskCompletionSource<(Track, Outcome)>(TaskCreationOptions.RunContinuationsAsynchronously);
         new Thread(() => done.SetResult((track, Evaluate(track, Measure, ct))))
         {
-            IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Проверка качества",
+            IsBackground = true, Name = "Проверка качества",
         }.Start();
         return done.Task;
     }

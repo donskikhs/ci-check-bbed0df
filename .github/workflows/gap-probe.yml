@@ -16,10 +16,11 @@ jobs:
         run: |
           [Console]::OutputEncoding=[Text.Encoding]::UTF8
           $r=@()
-          foreach($hog in 0,4,8){ foreach($c in @("0","Lowest","0"),@("1","Lowest","0"),@("1","Lowest","1"),@("1","BelowNormal","0"),@("1","BelowNormal","1"),@("2","Lowest","0"),@("2","BelowNormal","0")){
-            $h=$null; if($hog){ $h=Start-Process python -ArgumentList "tools/gapprobe/hog.py",$hog,"75" -PassThru -WindowStyle Hidden }
+          foreach($hog in 4,8){ foreach($c in @("0","Normal","0"),@("1","Lowest","0"),@("1","BelowNormal","0"),@("1","Normal","0"),@("2","Lowest","0"),@("2","Normal","0")){
+            $h=Start-Process python -ArgumentList "tools/gapprobe/hog.py",$hog,"400" -PassThru -WindowStyle Hidden
             $o = & ./probe/gapprobe.exe 30 0 $c[0] $c[1] $c[2] 2>&1 | Out-String
             $r += "hog=$hog " + $o.Trim(); Write-Host $r[-1]
-            if($h){ taskkill /T /F /PID $h.Id | Out-Null }
+            taskkill /T /F /PID $h.Id 2>&1 | Out-Null
           } }
+          $global:LASTEXITCODE=0
           Set-Content probe.txt $r -Encoding utf8

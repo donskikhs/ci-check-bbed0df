@@ -1057,7 +1057,8 @@ public sealed class MainWindowTests : IDisposable
     public async Task AllFoldersPageListsFolders()
     {
         var window = await OpenDemoAsync(10);
-        var node = Assert.Single((IEnumerable<SidebarNode>)window.AllFoldersList.ItemsSource!);
+        // На Windows рядом ещё «Загрузки».
+        var node = Assert.Single((IEnumerable<SidebarNode>)window.AllFoldersList.ItemsSource!, n => n.Source is TrackSource.AllFolders);
         Assert.Equal("allFolders", node.Key);
         window.AllFoldersList.SelectedItem = node;
         await WaitUntil(() => window.AltView.IsVisible && !window.TrackGrid.IsVisible, "страница папок");

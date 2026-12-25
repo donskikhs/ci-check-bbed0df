@@ -130,7 +130,7 @@ public sealed class SpectrumWindow : Window
             catch (OperationCanceledException) { done.SetCanceled(CancellationToken.None); }
             catch (Exception ex) { done.SetException(ex); }
         })
-        { IsBackground = true, Priority = ThreadPriority.BelowNormal, Name = "Спектр" }.Start();
+        { IsBackground = true, Name = "Спектр" }.Start();
         try
         {
             var report = await done.Task;
