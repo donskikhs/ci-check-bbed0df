@@ -1,0 +1,24 @@
+{
+  "Файл сейчас меняет другая программа — повторите позже.": [
+    "Another program is changing this file right now — try again later.",
+    "其他程序正在修改此文件，请稍后重试。",
+    "Otro programa está modificando este archivo; inténtelo más tarde.",
+    "Un autre programme modifie ce fichier en ce moment — réessayez plus tard.",
+    "Ein anderes Programm ändert diese Datei gerade – bitte später erneut versuchen.",
+    "Outro programa está alterando este arquivo agora — tente novamente mais tarde.",
+    "別のプログラムがこのファイルを変更中です。後でもう一度お試しください。",
+    "다른 프로그램이 이 파일을 변경하는 중입니다. 나중에 다시 시도하세요.",
+    "Başka bir program şu anda bu dosyayı değiştiriyor; daha sonra yeniden deneyin."
+  ],
+  "Метки пока не записаны в файл «{0}»: {1}": [
+    "Cues not yet written to file “{0}”: {1}",
+    "标记尚未写入文件“{0}”：{1}",
+    "Las marcas aún no se han escrito en el archivo «{0}»: {1}",
+    "Repères pas encore écrits dans le fichier « {0} » : {1}",
+    "Cues noch nicht in die Datei „{0}“ geschrieben: {1}",
+    "Marcações ainda não gravadas no arquivo “{0}”: {1}",
+    "キューはまだファイル「{0}」に書き込まれていません：{1}",
+    "큐가 아직 파일 ‘{0}’에 기록되지 않았습니다: {1}",
+    "İşaretler henüz “{0}” dosyasına yazılmadı: {1}"
+  ]
+}

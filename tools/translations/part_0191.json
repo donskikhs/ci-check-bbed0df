@@ -1,0 +1,23 @@
+{
+  "Удалить из медиатеки ({0})…": ["Remove from Library ({0})…", "从资料库中删除（{0}）…", "Eliminar de la biblioteca ({0})…", "Supprimer de la bibliothèque ({0})…", "Aus der Mediathek löschen ({0})…", "Remover da biblioteca ({0})…", "ライブラリから削除（{0}）…", "보관함에서 삭제({0})…", "Arşivden sil ({0})…"],
+  "Удалить «{0}» из медиатеки?\n\nЗапись будет удалена из медиатеки и плейлистов. Файл на диске останется, при проверке папки трек не вернётся. Вернуть — «Медиатека» → «Убраны вручную…».": [
+    "Remove “{0}” from the library?\n\nThe entry will be removed from the library and playlists. The file stays on disk, and the track won’t come back when the folder is rescanned. To restore it — Library → Removed manually…",
+    "要从资料库中删除“{0}”吗？\n\n该条目将从资料库和播放列表中删除。磁盘上的文件会保留，检查文件夹时该曲目不会再出现。恢复 —「资料库」→「手动移除的…」。",
+    "¿Eliminar «{0}» de la biblioteca?\n\nLa entrada se eliminará de la biblioteca y de las listas. El archivo permanece en el disco y la pista no volverá al revisar la carpeta. Para recuperarla: Biblioteca → Quitados manualmente…",
+    "Supprimer « {0} » de la bibliothèque ?\n\nL’entrée sera supprimée de la bibliothèque et des listes de lecture. Le fichier reste sur le disque et le morceau ne reviendra pas lors de l’analyse du dossier. Pour le restaurer : Bibliothèque → Retirés manuellement…",
+    "„{0}“ aus der Mediathek löschen?\n\nDer Eintrag wird aus der Mediathek und den Playlists gelöscht. Die Datei bleibt auf dem Datenträger, und beim Prüfen des Ordners kehrt der Titel nicht zurück. Wiederherstellen — Mediathek → Manuell entfernt…",
+    "Remover “{0}” da biblioteca?\n\nO registo será removido da biblioteca e das playlists. O ficheiro fica no disco e a faixa não volta ao verificar a pasta. Para restaurar — Biblioteca → Removidos manualmente…",
+    "「{0}」をライブラリから削除しますか？\n\n項目はライブラリとプレイリストから削除されます。ディスク上のファイルは残り、フォルダの確認でトラックは戻りません。元に戻すには「ライブラリ」→「手動で除外…」。",
+    "\"{0}\"을(를) 보관함에서 삭제할까요?\n\n항목이 보관함과 재생목록에서 삭제됩니다. 디스크의 파일은 남아 있으며, 폴더를 확인해도 트랙이 돌아오지 않습니다. 복원 — 보관함 → 직접 제거됨…",
+    "“{0}” arşivden silinsin mi?\n\nKayıt arşivden ve çalma listelerinden silinecek. Dosya diskte kalır, klasör denetlendiğinde parça geri gelmez. Geri almak için — Arşiv → Elle kaldırılanlar…"],
+  "Удалить {0} из медиатеки?\n\nЗаписи будут удалены из медиатеки и плейлистов. Файлы на диске останутся, при проверке папок треки не вернутся. Вернуть — «Медиатека» → «Убраны вручную…».": [
+    "Remove {0} from the library?\n\nThe entries will be removed from the library and playlists. The files stay on disk, and the tracks won’t come back when folders are rescanned. To restore them — Library → Removed manually…",
+    "要从资料库中删除 {0} 吗？\n\n这些条目将从资料库和播放列表中删除。磁盘上的文件会保留，检查文件夹时这些曲目不会再出现。恢复 —「资料库」→「手动移除的…」。",
+    "¿Eliminar {0} de la biblioteca?\n\nLas entradas se eliminarán de la biblioteca y de las listas. Los archivos permanecen en el disco y las pistas no volverán al revisar las carpetas. Para recuperarlas: Biblioteca → Quitados manualmente…",
+    "Supprimer {0} de la bibliothèque ?\n\nLes entrées seront supprimées de la bibliothèque et des listes de lecture. Les fichiers restent sur le disque et les morceaux ne reviendront pas lors de l’analyse des dossiers. Pour les restaurer : Bibliothèque → Retirés manuellement…",
+    "{0} aus der Mediathek löschen?\n\nDie Einträge werden aus der Mediathek und den Playlists gelöscht. Die Dateien bleiben auf dem Datenträger, und beim Prüfen der Ordner kehren die Titel nicht zurück. Wiederherstellen — Mediathek → Manuell entfernt…",
+    "Remover {0} da biblioteca?\n\nOs registos serão removidos da biblioteca e das playlists. Os ficheiros ficam no disco e as faixas não voltam ao verificar as pastas. Para restaurar — Biblioteca → Removidos manualmente…",
+    "{0}をライブラリから削除しますか？\n\n項目はライブラリとプレイリストから削除されます。ディスク上のファイルは残り、フォルダの確認でトラックは戻りません。元に戻すには「ライブラリ」→「手動で除外…」。",
+    "{0}을(를) 보관함에서 삭제할까요?\n\n항목이 보관함과 재생목록에서 삭제됩니다. 디스크의 파일은 남아 있으며, 폴더를 확인해도 트랙이 돌아오지 않습니다. 복원 — 보관함 → 직접 제거됨…",
+    "{0} arşivden silinsin mi?\n\nKayıtlar arşivden ve çalma listelerinden silinecek. Dosyalar diskte kalır, klasörler denetlendiğinde parçalar geri gelmez. Geri almak için — Arşiv → Elle kaldırılanlar…"]
+}

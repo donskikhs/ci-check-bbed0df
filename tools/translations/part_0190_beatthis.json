@@ -1,0 +1,24 @@
+{
+  "Сетка долей нейросетью": [
+    "Beat grid by neural network",
+    "用神经网络生成节拍网格",
+    "Cuadrícula de tiempos con red neuronal",
+    "Grille de temps par réseau neuronal",
+    "Beatgrid per neuronalem Netz",
+    "Grelha de tempos por rede neural",
+    "ニューラルネットでビートグリッド",
+    "신경망으로 비트그리드",
+    "Sinir ağıyla vuruş ızgarası"
+  ],
+  "Доли и первые доли такта находит нейросеть Beat This! (на 300 треках против сеток Serato — сетка вдвое точнее). Действует на новые анализы; «Проанализировать заново» — пересчитать трек.": [
+    "Beats and downbeats are found by the Beat This! neural network (on 300 tracks against Serato grids the grid was twice as accurate). Applies to new analyses; use “Analyze Again” to recalculate a track.",
+    "节拍和小节首拍由 Beat This! 神经网络识别（在 300 首曲目上与 Serato 网格对比，网格精度提高一倍）。适用于新的分析；使用“重新分析”可重新计算曲目。",
+    "Los tiempos y los primeros tiempos de compás los detecta la red neuronal Beat This! (en 300 pistas frente a cuadrículas de Serato, la cuadrícula fue el doble de precisa). Se aplica a los análisis nuevos; usa «Volver a analizar» para recalcular una pista.",
+    "Les temps et les premiers temps de mesure sont détectés par le réseau neuronal Beat This! (sur 300 morceaux comparés aux grilles Serato, la grille était deux fois plus précise). S’applique aux nouvelles analyses ; « Analyser à nouveau » recalcule un morceau.",
+    "Beats und Taktanfänge findet das neuronale Netz Beat This! (bei 300 Titeln im Vergleich mit Serato-Grids war das Grid doppelt so genau). Gilt für neue Analysen; „Erneut analysieren“ berechnet einen Titel neu.",
+    "Os tempos e os primeiros tempos do compasso são detetados pela rede neural Beat This! (em 300 faixas comparadas com grelhas do Serato, a grelha foi duas vezes mais precisa). Aplica-se a novas análises; use «Analisar novamente» para recalcular uma faixa.",
+    "拍と小節の頭はニューラルネット Beat This! が検出します（Serato のグリッドと 300 曲で比較し、グリッド精度は約 2 倍）。新しい解析に適用され、「再解析」でトラックを再計算できます。",
+    "비트와 마디 첫 박은 신경망 Beat This!가 찾습니다(Serato 그리드와 300곡 비교 시 그리드 정확도 약 2배). 새 분석에 적용되며, 「다시 분석」으로 트랙을 다시 계산할 수 있습니다.",
+    "Vuruşları ve ölçü başlarını Beat This! sinir ağı bulur (300 parçada Serato ızgaralarıyla karşılaştırıldığında ızgara iki kat daha isabetliydi). Yeni analizlere uygulanır; parçayı yeniden hesaplamak için «Yeniden analiz et»i kullanın."
+  ]
+}

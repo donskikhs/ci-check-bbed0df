@@ -1,0 +1,242 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:Donskikh.App"
+             x:Class="Donskikh.App.App"
+             RequestedThemeVariant="Dark">
+    <Application.Resources>
+        <!-- «Лайм на графите» — схема по умолчанию Mac-версии. -->
+        <!-- «Графит» как на Mac (ColorTheme.graphite): окно 121212, панель 181818, полоса 151515, разделитель 262626. -->
+        <SolidColorBrush x:Key="Background" Color="#151515" />
+        <SolidColorBrush x:Key="Surface" Color="#181818" />
+        <SolidColorBrush x:Key="SurfaceHigh" Color="#262626" />
+        <SolidColorBrush x:Key="RowAlt" Color="#1B1B1B" />
+        <SolidColorBrush x:Key="TextPrimary" Color="#ECEFF1" />
+        <SolidColorBrush x:Key="TextSecondary" Color="#9AA1A8" />
+        <SolidColorBrush x:Key="Accent" Color="#B5E655" />
+        <SolidColorBrush x:Key="AccentText" Color="#14170F" />
+        <Color x:Key="SystemAccentColor">#B5E655</Color>
+        <Color x:Key="SystemAccentColorLight1">#B5E655</Color>
+        <Color x:Key="SystemAccentColorLight2">#B5E655</Color>
+        <Color x:Key="SystemAccentColorLight3">#B5E655</Color>
+        <Color x:Key="SystemAccentColorDark1">#B5E655</Color>
+        <Color x:Key="SystemAccentColorDark2">#B5E655</Color>
+        <Color x:Key="SystemAccentColorDark3">#B5E655</Color>
+
+        <local:CamelotBrushConverter x:Key="CamelotBrush" />
+
+        <!-- Значки кнопок (контуры, а не символы шрифта — одинаково на Windows и Mac). -->
+        <StreamGeometry x:Key="IconPlay">M8,5 L19,12 L8,19 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconPause">M6,5 H10 V19 H6 Z M14,5 H18 V19 H14 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconPrevious">M6,5 H8 V19 H6 Z M19,5 L9,12 L19,19 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconStop">M4,4 H20 V20 H4 Z</StreamGeometry>
+        <!-- «Не переходить к следующему»: стрелка упирается в черту. Квадрат — только у «Остановить» (отчёт 10b08d, 16.12). -->
+        <StreamGeometry x:Key="IconStopAfter">M3,11 H12 V7 L17,12 L12,17 V13 H3 Z M18.5,5 H20.5 V19 H18.5 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconNext">M16,5 H18 V19 H16 Z M5,5 L15,12 L5,19 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconAll">M4,6 H15 V8 H4 Z M4,11 H15 V13 H4 Z M4,16 H11 V18 H4 Z M17,6 H21 V8 H19 V16.5 A2.5,2.5 0 1 1 17,14.1 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconOverview">M4,13 H10 V20 H4 Z M14,4 H20 V20 H14 Z M4,4 H10 V10 H4 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconAlbums">M4,4 H11 V11 H4 Z M13,4 H20 V11 H13 Z M4,13 H11 V20 H4 Z M13,13 H20 V20 H13 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconRecentAdded">M5,4 H19 A1,1 0 0 1 20,5 V19 A1,1 0 0 1 19,20 H5 A1,1 0 0 1 4,19 V5 A1,1 0 0 1 5,4 Z M6,6 V18 H18 V6 Z M11,8 H13 V11 H16 V13 H13 V16 H11 V13 H8 V11 H11 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconRecentPlayed">M12,3 A9,9 0 1 1 11.99,3 Z M12,5 A7,7 0 1 0 12.01,5 Z M10,8 L16,12 L10,16 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconHeart">M12,20 L4.5,12.8 A4.6,4.6 0 0 1 12,6.6 A4.6,4.6 0 0 1 19.5,12.8 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconStatistics">M4,20 V12 H8 V20 Z M10,20 V4 H14 V20 Z M16,20 V9 H20 V20 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconChevronDown">M2,7 L4,5 L12,13 L20,5 L22,7 L12,17 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconHistory">M12,3 A9,9 0 1 1 3,12 H5 A7,7 0 1 0 7,7.1 L9,9 H3 V3 L5.6,5.6 A9,9 0 0 1 12,3 Z M11,7 H13 V11.6 L16,13.4 L15,15.1 L11,12.7 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconDuplicates">M8,3 H20 V15 H18 V5 H8 Z M4,8 H16 V20 H4 Z M6,10 V18 H14 V10 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconMissing">M12,3 L22,20 H2 Z M12,7 L5.5,18 H18.5 Z M11,10 H13 V14 H11 Z M11,15.5 H13 V17 H11 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconFolder">M3,6 A1,1 0 0 1 4,5 H9.5 L11.5,7 H20 A1,1 0 0 1 21,8 V18 A1,1 0 0 1 20,19 H4 A1,1 0 0 1 3,18 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconSubfolder">M3,6 A1,1 0 0 1 4,5 H9.5 L11.5,7 H20 A1,1 0 0 1 21,8 V18 A1,1 0 0 1 20,19 H4 A1,1 0 0 1 3,18 Z M5,9 V17 H19 V9 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconPlus">M11,5 H13 V11 H19 V13 H13 V19 H11 V13 H5 V11 H11 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconRefresh">M12,4 A8,8 0 0 1 19.4,9 H17.2 A6,6 0 1 0 18,13 H20 A8,8 0 1 1 12,4 Z M15,4 H21 V10 Z</StreamGeometry>
+        <!-- Нота сдвинута к началу координат: значок вписывается в рамку по центру (раньше уезжал вправо вниз). -->
+        <StreamGeometry x:Key="IconNote">M4,1 H15 V13.5 A2.5,2.5 0 1 1 13,11.1 V5 H6 V15.5 A2.5,2.5 0 1 1 4,13.1 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconShuffle">M3,7 H7 C10,7 11,10 12,12 C13,14 14,17 17,17 H18 V15 L21,18 L18,21 V19 H17 C13,19 11.5,15.5 10.5,13.5 C9.5,11.5 9,9 7,9 H3 Z M3,15 H7 C8,15 8.6,14.5 9.2,13.7 L10.3,15.6 C9.5,16.5 8.5,17 7,17 H3 Z M17,5 H18 V3 L21,6 L18,9 V7 H17 C15.6,7 14.8,7.7 14.1,8.6 L13,6.7 C14,5.6 15.2,5 17,5 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconRepeat">M7,6 H17 V3 L21,7 L17,11 V8 H7 A3,3 0 0 0 4,11 V12 H2 V11 A5,5 0 0 1 7,6 Z M17,18 H7 V21 L3,17 L7,13 V16 H17 A3,3 0 0 0 20,13 V12 H22 V13 A5,5 0 0 1 17,18 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconRepeatOne">M7,6 H17 V3 L21,7 L17,11 V8 H7 A3,3 0 0 0 4,11 V12 H2 V11 A5,5 0 0 1 7,6 Z M17,18 H7 V21 L3,17 L7,13 V16 H17 A3,3 0 0 0 20,13 V12 H22 V13 A5,5 0 0 1 17,18 Z M11,9.5 L13,9 V15 H11.5 V11 L11,11.2 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconQueue">M3,5 H17 V7 H3 Z M3,10 H17 V12 H3 Z M3,15 H11 V17 H3 Z M14,14 L21,17.5 L14,21 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconMedium">M4,5 H20 A1,1 0 0 1 21,6 V18 A1,1 0 0 1 20,19 H4 A1,1 0 0 1 3,18 V6 A1,1 0 0 1 4,5 Z M5,7 V17 H19 V7 Z M7,9 H12 V14 H7 Z M14,10 H17 V11 H14 Z M14,12.5 H17 V13.5 H14 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconMini">M3,9 H21 A1,1 0 0 1 22,10 V15 A1,1 0 0 1 21,16 H3 A1,1 0 0 1 2,15 V10 A1,1 0 0 1 3,9 Z M4,11 V14 H20 V11 Z M6,11.5 H8 V13.5 H6 Z</StreamGeometry>
+        <!-- «Полный плеер»: стрелки наружу по углам -->
+        <StreamGeometry x:Key="IconFull">M3,3 H10 V5 H6.4 L10.7,9.3 L9.3,10.7 L5,6.4 V10 H3 Z M14,3 H21 V10 H19 V6.4 L14.7,10.7 L13.3,9.3 L17.6,5 H14 Z M3,14 H5 V17.6 L9.3,13.3 L10.7,14.7 L6.4,19 H10 V21 H3 Z M19,14 H21 V21 H14 V19 H17.6 L13.3,14.7 L14.7,13.3 L19,17.6 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconPlaylist">M3,5 H15 V7 H3 Z M3,10 H15 V12 H3 Z M3,15 H10 V17 H3 Z M17,5 H21 V7 H19 V16.5 A2.5,2.5 0 1 1 17,14.1 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconSmart">M12,2 L14.2,8.2 L21,9 L15.8,13.4 L17.4,20 L12,16.4 L6.6,20 L8.2,13.4 L3,9 L9.8,8.2 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconEq">M5,4 H7 V10 H9 V13 H7 V20 H5 V13 H3 V10 H5 Z M11,4 H13 V15 H15 V18 H13 V20 H11 V18 H9 V15 H11 Z M17,4 H19 V6 H21 V9 H19 V20 H17 V9 H15 V6 H17 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconPads">M4,4 H9 V9 H4 Z M10,4 H15 V9 H10 Z M16,4 H21 V9 H16 Z M4,10 H9 V15 H4 Z M10,10 H15 V15 H10 Z M16,10 H21 V15 H16 Z M4,16 H9 V21 H4 Z M10,16 H15 V21 H10 Z M16,16 H21 V21 H16 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconSort">M7,4 L11,8 H8 V20 H6 V8 H3 Z M17,20 L13,16 H16 V4 H18 V16 H21 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconVolume">M3,9 H7 L12,5 V19 L7,15 H3 Z M15,8.5 A5,5 0 0 1 15,15.5 L14,14.5 A3.6,3.6 0 0 0 14,9.5 Z</StreamGeometry>
+        <!-- «Без звука» (Mac speaker.slash): динамик и косая черта -->
+        <StreamGeometry x:Key="IconMute">M3,9 H7 L12,5 V19 L7,15 H3 Z M14.6,9.6 L16,8.2 L18,10.2 L20,8.2 L21.4,9.6 L19.4,11.6 L21.4,13.6 L20,15 L18,13 L16,15 L14.6,13.6 L16.6,11.6 Z</StreamGeometry>
+        <!-- «Максимальная громкость» (Mac speaker.wave.3): динамик и три волны -->
+        <StreamGeometry x:Key="IconVolumeMax">M2,9 H5.5 L10,5 V19 L5.5,15 H2 Z M12.6,9.4 A3.4,3.4 0 0 1 12.6,14.6 L11.6,13.6 A2,2 0 0 0 11.6,10.4 Z M15,7 A6.6,6.6 0 0 1 15,17 L14,16 A5.2,5.2 0 0 0 14,8 Z M17.4,4.6 A9.8,9.8 0 0 1 17.4,19.4 L16.4,18.4 A8.4,8.4 0 0 0 16.4,5.6 Z</StreamGeometry>
+        <!-- Устройство вывода: колонка -->
+        <StreamGeometry x:Key="IconOutput">M7,2 H17 A2,2 0 0 1 19,4 V20 A2,2 0 0 1 17,22 H7 A2,2 0 0 1 5,20 V4 A2,2 0 0 1 7,2 Z M7,4 V20 H17 V4 Z M12,5.5 A1.5,1.5 0 1 1 12,8.5 A1.5,1.5 0 1 1 12,5.5 Z M12,10.5 A4,4 0 1 1 12,18.5 A4,4 0 1 1 12,10.5 Z M12,12.5 A2,2 0 1 0 12,16.5 A2,2 0 1 0 12,12.5 Z</StreamGeometry>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+
+        <Style Selector="Window">
+            <!-- Шрифт Windows 11 (как системный на Mac); где его нет — Segoe UI, затем Inter. -->
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, avares://Avalonia.Fonts.Inter/Assets#Inter" />
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#C6F06B" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        </Style>
+        <Style Selector="Button.transport">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="CornerRadius" Value="18" />
+        </Style>
+        <Style Selector="Button.transport PathIcon">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="ToggleButton.transport">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="8" />
+            <Setter Property="CornerRadius" Value="18" />
+        </Style>
+        <Style Selector="ToggleButton.transport PathIcon">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style Selector="ToggleButton.transport:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SurfaceHigh}" />
+        </Style>
+        <Style Selector="ToggleButton.transport:checked PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+        <!-- Крупный круг «играть», как на Mac -->
+        <Style Selector="Button.transport.play">
+            <Setter Property="Width" Value="40" />
+            <Setter Property="Height" Value="40" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.transport.play PathIcon">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+        </Style>
+        <!-- AUTO — капсула -->
+        <Style Selector="ToggleButton.pill">
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceHigh}" />
+        </Style>
+        <Style Selector="Button.transport.accent PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        </Style>
+        <Style Selector="DataGridColumnHeader">
+            <Setter Property="Background" Value="{DynamicResource Surface}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="10,0,4,0" />
+        </Style>
+        <!-- Сузили уже надписи — многоточие, а не обрезанная буква. -->
+        <Style Selector="DataGridColumnHeader TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <!-- Строки как на Mac (0.18.0): выше, без чередования, выбранная и под мышью — скруглённая подложка. -->
+        <Style Selector="DataGridRow /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="RadiusX" Value="6" />
+            <Setter Property="RadiusY" Value="6" />
+            <Setter Property="Margin" Value="4,1" />
+        </Style>
+        <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Fill" Value="{DynamicResource SurfaceHigh}" />
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="DataGridCell">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="ComboBox.flat">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style Selector="TextBox.search">
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="DataGridRow.missing">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="DataGridRow.playing">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!-- Боковая панель -->
+        <Style Selector="TextBlock.section">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="14,14,8,4" />
+        </Style>
+        <Style Selector="ListBox.sidebar, TreeView.sidebar">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.sidebar ListBoxItem">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Margin" Value="6,0" />
+        </Style>
+        <Style Selector=":is(ItemsControl).sidebar PathIcon.item">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector=":is(ItemsControl).sidebar TextBlock.count">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <!-- Выбранный пункт — заливка цветом схемы, текст и значок тёмные (как на Mac). -->
+        <Style Selector="ListBox.sidebar ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="ListBox.sidebar ListBoxItem:selected">
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        </Style>
+        <Style Selector="ListBox.sidebar ListBoxItem:selected PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        </Style>
+        <Style Selector="ListBox.sidebar ListBoxItem:selected TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        </Style>
+        <Style Selector="TreeView.sidebar TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="TreeView.sidebar TreeViewItem:selected /template/ Border#PART_LayoutRoot PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        </Style>
+        <Style Selector="TreeView.sidebar TreeViewItem:selected /template/ Border#PART_LayoutRoot TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        </Style>
+        <Style Selector="Button.sectionHeader">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,6,8,4" />
+            <Setter Property="Margin" Value="0,6,0,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="Button.sectionHeader:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.sectionHeader.collapsed PathIcon.chevron">
+            <Setter Property="RenderTransform" Value="rotate(-90deg)" />
+        </Style>
+        <Style Selector="TreeView.sidebar TreeViewItem">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+        <Style Selector="DataGridRow:selected">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+    </Application.Styles>
+</Application>

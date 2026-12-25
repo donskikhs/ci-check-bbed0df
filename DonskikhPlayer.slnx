@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Donskikh.App/Donskikh.App.csproj" />
+    <Project Path="src/Donskikh.Audio/Donskikh.Audio.csproj" />
+    <Project Path="src/Donskikh.Core/Donskikh.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Donskikh.App.Tests/Donskikh.App.Tests.csproj" />
+    <Project Path="tests/Donskikh.Audio.Tests/Donskikh.Audio.Tests.csproj" />
+    <Project Path="tests/Donskikh.Core.Tests/Donskikh.Core.Tests.csproj" />
+  </Folder>
+</Solution>

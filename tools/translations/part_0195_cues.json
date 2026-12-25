@@ -1,0 +1,134 @@
+{
+ "Расставить hot cue": [
+  "Place Hot Cues",
+  "放置热提示点",
+  "Colocar hot cues",
+  "Placer les hot cues",
+  "Hot Cues setzen",
+  "Colocar hot cues",
+  "ホットキューを配置",
+  "핫 큐 배치",
+  "Hot cue yerleştir"
+ ],
+ "Расставить hot cue…": [
+  "Place Hot Cues…",
+  "放置热提示点…",
+  "Colocar hot cues…",
+  "Placer les hot cues…",
+  "Hot Cues setzen…",
+  "Colocar hot cues…",
+  "ホットキューを配置…",
+  "핫 큐 배치…",
+  "Hot cue yerleştir…"
+ ],
+ "Расставить": [
+  "Place",
+  "放置",
+  "Colocar",
+  "Placer",
+  "Setzen",
+  "Colocar",
+  "配置",
+  "배치",
+  "Yerleştir"
+ ],
+ "Записать метки в теги Serato": [
+  "Write cues to Serato tags",
+  "将提示点写入 Serato 标签",
+  "Escribir marcas en las etiquetas de Serato",
+  "Écrire les repères dans les tags Serato",
+  "Marker in Serato-Tags schreiben",
+  "Gravar marcas nas tags do Serato",
+  "キューを Serato タグに書き込む",
+  "큐를 Serato 태그에 기록",
+  "İşaretleri Serato etiketlerine yaz"
+ ],
+ "Метки встают на начала частей трека — вступление, брейк, подъём, дроп, концовка — по порядку, до 8 на трек. Ваши метки и метки из Serato не меняются: новые занимают только пустые пэды.": [
+  "Cues are placed at the start of track sections — intro, breakdown, build-up, drop, outro — in order, up to 8 per track. Your cues and Serato cues stay unchanged: new ones take only empty pads.",
+  "提示点按顺序放在各段落开头——前奏、间奏、渐强、高潮、尾声——每首最多 8 个。您的提示点和 Serato 中的提示点不会改变：新的只占用空的打击垫。",
+  "Las marcas se colocan al inicio de cada parte —intro, break, subida, drop, final— en orden, hasta 8 por pista. Tus marcas y las de Serato no cambian: las nuevas solo ocupan pads vacíos.",
+  "Les repères sont placés au début des parties — intro, break, montée, drop, outro — dans l'ordre, jusqu'à 8 par piste. Vos repères et ceux de Serato ne changent pas : les nouveaux n'occupent que les pads vides.",
+  "Marker werden an den Anfang der Teile gesetzt – Intro, Break, Build-up, Drop, Outro – der Reihe nach, bis zu 8 pro Titel. Ihre Marker und die aus Serato bleiben unverändert: neue belegen nur leere Pads.",
+  "As marcas ficam no início das partes — intro, break, subida, drop, final — em ordem, até 8 por faixa. Suas marcas e as do Serato não mudam: as novas ocupam só pads vazios.",
+  "キューはパートの頭に順番に置かれます（イントロ、ブレイク、ビルドアップ、ドロップ、アウトロ）、1曲最大8個。既存のキューとSeratoのキューは変わらず、新しいキューは空きパッドだけに入ります。",
+  "큐는 파트 시작에 순서대로 배치됩니다(인트로, 브레이크, 빌드업, 드롭, 아웃트로), 트랙당 최대 8개. 기존 큐와 Serato 큐는 바뀌지 않고, 새 큐는 빈 패드에만 들어갑니다.",
+  "İşaretler bölümlerin başına sırayla konur — giriş, break, yükseliş, drop, çıkış — parça başına en fazla 8. Sizin ve Serato'nun işaretleri değişmez: yeniler yalnızca boş pedlere girer."
+ ],
+ "Метки на начала частей трека: вступление, брейк, дроп… Ваши метки не меняются.": [
+  "Cues at the start of each track section: intro, breakdown, drop… Your cues stay unchanged.",
+  "在每个段落开头放置提示点：前奏、间奏、高潮… 您的提示点不会改变。",
+  "Marcas al inicio de cada parte: intro, break, drop… Tus marcas no cambian.",
+  "Repères au début de chaque partie : intro, break, drop… Vos repères ne changent pas.",
+  "Marker am Anfang jedes Teils: Intro, Break, Drop … Ihre Marker bleiben unverändert.",
+  "Marcas no início de cada parte: intro, break, drop… Suas marcas não mudam.",
+  "各パートの頭にキュー：イントロ、ブレイク、ドロップ… 既存のキューは変わりません。",
+  "각 파트 시작에 큐: 인트로, 브레이크, 드롭… 기존 큐는 바뀌지 않습니다.",
+  "Her bölümün başına işaret: giriş, break, drop… Mevcut işaretleriniz değişmez."
+ ],
+ "Треков: {0}": [
+  "Tracks: {0}",
+  "曲目：{0}",
+  "Pistas: {0}",
+  "Pistes : {0}",
+  "Titel: {0}",
+  "Faixas: {0}",
+  "トラック：{0}",
+  "트랙: {0}",
+  "Parça: {0}"
+ ],
+ "Поставлено меток: {0}, треков: {1}.": [
+  "Cues placed: {0}, tracks: {1}.",
+  "已放置提示点：{0}，曲目：{1}。",
+  "Marcas colocadas: {0}, pistas: {1}.",
+  "Repères placés : {0}, pistes : {1}.",
+  "Gesetzte Marker: {0}, Titel: {1}.",
+  "Marcas colocadas: {0}, faixas: {1}.",
+  "配置したキュー：{0}、トラック：{1}。",
+  "배치한 큐: {0}, 트랙: {1}.",
+  "Yerleştirilen işaret: {0}, parça: {1}."
+ ],
+ "Без частей трека (не проанализированы): {0}. Проанализируйте их заново и повторите.": [
+  "No track sections (not analyzed): {0}. Analyze them again and repeat.",
+  "没有段落（未分析）：{0}。请重新分析后再试。",
+  "Sin partes (no analizadas): {0}. Vuelve a analizarlas y repite.",
+  "Sans parties (non analysées) : {0}. Analysez-les à nouveau et recommencez.",
+  "Ohne Teile (nicht analysiert): {0}. Erneut analysieren und wiederholen.",
+  "Sem partes (não analisadas): {0}. Analise de novo e repita.",
+  "パートなし（未解析）：{0}。再解析してからやり直してください。",
+  "파트 없음(분석 안 됨): {0}. 다시 분석한 뒤 반복하세요.",
+  "Bölümsüz (analiz edilmemiş): {0}. Yeniden analiz edip tekrarlayın."
+ ],
+ "Все 8 пэдов уже заняты: {0}.": [
+  "All 8 pads already used: {0}.",
+  "8 个打击垫已全部占用：{0}。",
+  "Los 8 pads ya están ocupados: {0}.",
+  "Les 8 pads sont déjà occupés : {0}.",
+  "Alle 8 Pads belegt: {0}.",
+  "Os 8 pads já estão ocupados: {0}.",
+  "8つのパッドがすべて使用中：{0}。",
+  "8개 패드가 모두 사용 중: {0}.",
+  "8 pedin hepsi dolu: {0}."
+ ],
+ "В теги не записались: {0}.": [
+  "Not written to tags: {0}.",
+  "未写入标签：{0}。",
+  "No se escribieron en las etiquetas: {0}.",
+  "Non écrits dans les tags : {0}.",
+  "Nicht in Tags geschrieben: {0}.",
+  "Não gravadas nas tags: {0}.",
+  "タグに書き込めなかった：{0}。",
+  "태그에 기록 안 됨: {0}.",
+  "Etiketlere yazılamadı: {0}."
+ ],
+ "Файлы недоступны, метки Serato не прочитать — пропущено: {0}.": [
+  "Files unavailable, Serato cues cannot be read — skipped: {0}.",
+  "文件不可用，无法读取 Serato 提示点，已跳过：{0}。",
+  "Archivos no disponibles, no se pueden leer las marcas de Serato; omitidos: {0}.",
+  "Fichiers indisponibles, repères Serato illisibles — ignorés : {0}.",
+  "Dateien nicht verfügbar, Serato-Marker nicht lesbar – übersprungen: {0}.",
+  "Arquivos indisponíveis, não é possível ler as marcas do Serato — ignorados: {0}.",
+  "ファイルを開けず Serato のキューを読み取れないためスキップ：{0}。",
+  "파일을 사용할 수 없어 Serato 큐를 읽지 못함 — 건너뜀: {0}.",
+  "Dosyalar kullanılamıyor, Serato işaretleri okunamıyor — atlandı: {0}."
+ ]
+}

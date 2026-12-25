@@ -1,0 +1,101 @@
+{
+"30-полосный эквалайзер — кнопка с ползунками. Пресеты можно сохранить, импортировать и экспортировать (файлы совместимы с Mac-версией). ReplayGain выравнивает громкость треков и не меняет файлы.": [
+"The 30-band equalizer is the button with sliders. Presets can be saved, imported and exported (the files are compatible with the Mac version). ReplayGain evens out track loudness and does not change the files.",
+"30 段均衡器——带推子图标的按钮。预设可以保存、导入和导出（文件与 Mac 版兼容）。ReplayGain 统一曲目响度，不会修改文件。",
+"El ecualizador de 30 bandas está en el botón con deslizadores. Los preajustes se pueden guardar, importar y exportar (los archivos son compatibles con la versión de Mac). ReplayGain iguala el volumen de las pistas y no modifica los archivos.",
+"L’égaliseur 30 bandes est le bouton avec des curseurs. Les préréglages peuvent être enregistrés, importés et exportés (fichiers compatibles avec la version Mac). ReplayGain égalise le volume des pistes sans modifier les fichiers.",
+"Der 30-Band-Equalizer ist die Schaltfläche mit Reglern. Presets lassen sich speichern, importieren und exportieren (die Dateien sind mit der Mac-Version kompatibel). ReplayGain gleicht die Lautstärke der Titel an und ändert die Dateien nicht.",
+"O equalizador de 30 bandas fica no botão com controles deslizantes. As predefinições podem ser salvas, importadas e exportadas (os arquivos são compatíveis com a versão para Mac). O ReplayGain iguala o volume das faixas e não altera os arquivos.",
+"30 バンドのイコライザーはスライダーのボタンから開きます。プリセットは保存・読み込み・書き出しができます（ファイルは Mac 版と共通）。ReplayGain は曲の音量をそろえ、ファイルは変更しません。",
+"30밴드 이퀄라이저는 슬라이더 모양 버튼으로 엽니다. 프리셋은 저장, 가져오기, 내보내기가 가능합니다(파일은 Mac 버전과 호환). ReplayGain은 트랙 음량을 맞추며 파일을 바꾸지 않습니다.",
+"30 bantlı ekolayzer kaydırıcılı düğmededir. Ön ayarlar kaydedilebilir, içe ve dışa aktarılabilir (dosyalar Mac sürümüyle uyumludur). ReplayGain parçaların ses düzeyini eşitler, dosyaları değiştirmez."
+],
+"«Добавить папку» (+ у раздела «Папки») — выберите папку с музыкой. Плеер просканирует вложенные папки и прочитает теги. Файлы не копируются и не изменяются. Файлы и папки можно просто перетащить в окно из Проводника.": [
+"“Add folder” (+ next to “Folders”) — choose a music folder. The player scans the subfolders and reads the tags. Files are not copied or changed. You can also just drag files and folders into the window from File Explorer.",
+"“添加文件夹”（“文件夹”旁的 +）——选择音乐文件夹。播放器会扫描子文件夹并读取标签。文件不会被复制或修改。也可以直接从文件资源管理器把文件和文件夹拖进窗口。",
+"«Añadir carpeta» (+ junto a «Carpetas»): elige una carpeta de música. El reproductor examina las subcarpetas y lee las etiquetas. Los archivos no se copian ni se modifican. También puedes arrastrar archivos y carpetas a la ventana desde el Explorador.",
+"« Ajouter un dossier » (+ à côté de « Dossiers ») — choisissez un dossier de musique. Le lecteur parcourt les sous-dossiers et lit les tags. Les fichiers ne sont ni copiés ni modifiés. Vous pouvez aussi glisser fichiers et dossiers dans la fenêtre depuis l’Explorateur.",
+"„Ordner hinzufügen“ (+ bei „Ordner“) – einen Musikordner wählen. Der Player durchsucht die Unterordner und liest die Tags. Dateien werden weder kopiert noch verändert. Dateien und Ordner lassen sich auch einfach aus dem Explorer ins Fenster ziehen.",
+"“Adicionar pasta” (+ ao lado de “Pastas”) — escolha uma pasta de música. O player examina as subpastas e lê as tags. Os arquivos não são copiados nem alterados. Também é possível arrastar arquivos e pastas do Explorador para a janela.",
+"「フォルダを追加」（「フォルダ」の +）で音楽フォルダを選びます。サブフォルダを読み込み、タグを取得します。ファイルはコピーも変更もされません。エクスプローラーからファイルやフォルダをウィンドウにドラッグしても追加できます。",
+"‘폴더 추가’(‘폴더’ 옆 +)로 음악 폴더를 선택하세요. 플레이어가 하위 폴더를 검색하고 태그를 읽습니다. 파일은 복사되거나 변경되지 않습니다. 파일 탐색기에서 파일과 폴더를 창으로 끌어와도 됩니다.",
+"“Klasör ekle” (“Klasörler” yanındaki +) — bir müzik klasörü seçin. Oynatıcı alt klasörleri tarar ve etiketleri okur. Dosyalar kopyalanmaz ve değiştirilmez. Dosya ve klasörleri Dosya Gezgini’nden pencereye sürükleyebilirsiniz de."
+],
+"«Меню» → «Не переходить к следующему треку»: доиграв трек, плеер остановится. Повтор и перемешивание — кнопки рядом с «Играть».": [
+"“Menu” → “Don’t advance to the next track”: the player stops when the track ends. Repeat and shuffle are the buttons next to Play.",
+"“菜单”→“不自动播放下一首”：曲目播完后播放器停止。重复和随机播放是“播放”旁边的按钮。",
+"«Menú» → «No pasar a la siguiente pista»: al terminar la pista, el reproductor se detiene. Repetir y aleatorio son los botones junto a «Reproducir».",
+"« Menu » → « Ne pas passer à la piste suivante » : à la fin de la piste, le lecteur s’arrête. Répétition et lecture aléatoire sont les boutons à côté de « Lecture ».",
+"„Menü“ → „Nicht zum nächsten Titel wechseln“: Nach dem Titel stoppt der Player. Wiederholen und Zufall sind die Schaltflächen neben „Abspielen“.",
+"“Menu” → “Não avançar para a próxima faixa”: ao terminar a faixa, o player para. Repetir e aleatório são os botões ao lado de “Tocar”.",
+"「メニュー」→「次の曲に進まない」：曲が終わると停止します。リピートとシャッフルは再生ボタンの隣にあります。",
+"‘메뉴’ → ‘다음 트랙으로 넘어가지 않기’: 트랙이 끝나면 플레이어가 멈춥니다. 반복과 셔플은 재생 버튼 옆에 있습니다.",
+"“Menü” → “Sonraki parçaya geçme”: parça bitince oynatıcı durur. Tekrar ve karıştırma, Çal düğmesinin yanındaki düğmelerdir."
+],
+"«Обзор» — сводка медиатеки и недавно добавленные. «Альбомы» — сетка обложек: щелчок открывает альбом списком, двойной щелчок — играет.": [
+"“Overview” is a summary of the library and the recently added tracks. “Albums” is a grid of covers: click to open an album as a list, double-click to play it.",
+"“概览”——媒体库摘要和最近添加的曲目。“专辑”——封面网格：单击以列表打开专辑，双击播放。",
+"«Resumen»: datos de la biblioteca y lo añadido recientemente. «Álbumes»: cuadrícula de portadas; un clic abre el álbum como lista, doble clic lo reproduce.",
+"« Vue d’ensemble » : résumé de la bibliothèque et ajouts récents. « Albums » : grille de pochettes ; un clic ouvre l’album en liste, un double-clic le lit.",
+"„Übersicht“ – Zusammenfassung der Mediathek und zuletzt hinzugefügte Titel. „Alben“ – Raster der Cover: Klick öffnet das Album als Liste, Doppelklick spielt es ab.",
+"“Visão geral” — resumo da biblioteca e adicionados recentemente. “Álbuns” — grade de capas: um clique abre o álbum em lista, dois cliques tocam.",
+"「概要」はライブラリのまとめと最近追加した曲。「アルバム」はジャケットの一覧で、クリックでリスト表示、ダブルクリックで再生します。",
+"‘개요’는 라이브러리 요약과 최근 추가 항목입니다. ‘앨범’은 커버 격자로, 클릭하면 목록으로 열고 두 번 클릭하면 재생합니다.",
+"“Genel bakış” — kitaplık özeti ve son eklenenler. “Albümler” — kapak ızgarası: tıklayınca albüm liste olarak açılır, çift tıklayınca çalar."
+],
+"Двойной щелчок по аудиофайлу (если плеер выбран основным) или «Открыть с помощью» — файл добавится в медиатеку и заиграет. Для папки в меню Проводника есть «Добавить в DONSKIKH Media Player».": [
+"Double-click an audio file (if the player is the default) or use “Open with” — the file is added to the library and starts playing. For a folder, File Explorer’s menu has “Add to DONSKIKH Media Player”.",
+"双击音频文件（若播放器为默认程序）或使用“打开方式”——文件会加入媒体库并开始播放。对文件夹，文件资源管理器菜单中有“添加到 DONSKIKH Media Player”。",
+"Doble clic en un archivo de audio (si el reproductor es el predeterminado) o «Abrir con»: el archivo se añade a la biblioteca y empieza a sonar. Para una carpeta, el menú del Explorador tiene «Añadir a DONSKIKH Media Player».",
+"Double-cliquez sur un fichier audio (si le lecteur est l’application par défaut) ou utilisez « Ouvrir avec » : le fichier est ajouté à la bibliothèque et lu. Pour un dossier, le menu de l’Explorateur propose « Ajouter à DONSKIKH Media Player ».",
+"Doppelklick auf eine Audiodatei (wenn der Player Standard ist) oder „Öffnen mit“ – die Datei kommt in die Mediathek und wird abgespielt. Für Ordner gibt es im Explorer-Menü „Zu DONSKIKH Media Player hinzufügen“.",
+"Clique duas vezes num arquivo de áudio (se o player for o padrão) ou use “Abrir com” — o arquivo entra na biblioteca e começa a tocar. Para uma pasta, o menu do Explorador tem “Adicionar ao DONSKIKH Media Player”.",
+"音声ファイルをダブルクリック（既定のアプリの場合）または「プログラムから開く」で、ライブラリに追加されて再生されます。フォルダはエクスプローラーのメニューの「DONSKIKH Media Player に追加」から。",
+"오디오 파일을 두 번 클릭하거나(기본 앱인 경우) ‘연결 프로그램’을 사용하면 라이브러리에 추가되고 재생됩니다. 폴더는 파일 탐색기 메뉴의 ‘DONSKIKH Media Player에 추가’를 사용하세요.",
+"Bir ses dosyasına çift tıklayın (oynatıcı varsayılansa) ya da “Birlikte aç”ı kullanın — dosya kitaplığa eklenir ve çalmaya başlar. Klasör için Dosya Gezgini menüsünde “DONSKIKH Media Player’a ekle” vardır."
+],
+"Задайте правила по названию, исполнителю, BPM, тональности, рейтингу, истории и анализу. Состав обновляется сам.": [
+"Set rules by title, artist, BPM, key, rating, history and analysis. The contents update automatically.",
+"按标题、艺人、BPM、调性、评分、历史和分析设置规则。内容会自动更新。",
+"Define reglas por título, artista, BPM, tonalidad, valoración, historial y análisis. El contenido se actualiza solo.",
+"Définissez des règles par titre, artiste, BPM, tonalité, note, historique et analyse. Le contenu se met à jour tout seul.",
+"Regeln nach Titel, Interpret, BPM, Tonart, Bewertung, Verlauf und Analyse festlegen. Der Inhalt aktualisiert sich selbst.",
+"Defina regras por título, artista, BPM, tom, avaliação, histórico e análise. O conteúdo se atualiza sozinho.",
+"タイトル、アーティスト、BPM、キー、評価、履歴、解析でルールを設定します。内容は自動で更新されます。",
+"제목, 아티스트, BPM, 키, 평점, 기록, 분석으로 규칙을 정하세요. 구성은 자동으로 갱신됩니다.",
+"Başlık, sanatçı, BPM, ton, puan, geçmiş ve analize göre kurallar belirleyin. İçerik kendiliğinden güncellenir."
+],
+"История записывает фактическое прослушивание. В статистике — периоды, время и часто включаемые треки; историю можно выгрузить в CSV.": [
+"History records what was actually listened to. Statistics show periods, listening time and the most played tracks; history can be exported to CSV.",
+"历史记录实际收听情况。统计中有时间段、收听时长和常听曲目；历史可导出为 CSV。",
+"El historial registra lo que realmente se escuchó. Las estadísticas muestran periodos, tiempo y pistas más reproducidas; el historial se puede exportar a CSV.",
+"L’historique enregistre l’écoute réelle. Les statistiques montrent périodes, durée et pistes les plus jouées ; l’historique peut être exporté en CSV.",
+"Der Verlauf erfasst das tatsächliche Hören. Die Statistik zeigt Zeiträume, Hördauer und oft gespielte Titel; der Verlauf lässt sich als CSV exportieren.",
+"O histórico registra o que foi realmente ouvido. As estatísticas mostram períodos, tempo e faixas mais tocadas; o histórico pode ser exportado em CSV.",
+"履歴には実際に聴いた記録が残ります。統計では期間・再生時間・よく聴く曲を確認でき、履歴は CSV に書き出せます。",
+"기록에는 실제로 들은 내용이 남습니다. 통계에서 기간, 시간, 자주 재생한 트랙을 볼 수 있고 기록은 CSV로 내보낼 수 있습니다.",
+"Geçmiş, gerçekten dinleneni kaydeder. İstatistiklerde dönemler, süre ve en çok çalınan parçalar var; geçmiş CSV’ye aktarılabilir."
+],
+"Кнопка AUTO (Ctrl+Alt+A) включает автосведение: следующий трек готовится во второй деке и вступает переходом. Режим и длина перехода — в настройках автосведения (⋯).": [
+"The AUTO button (Ctrl+Alt+A) turns on automix: the next track is prepared on the second deck and comes in with a transition. Mode and transition length are in the automix settings (⋯).",
+"AUTO 按钮（Ctrl+Alt+A）开启自动混音：下一首在第二个卡座准备好并通过过渡进入。模式和过渡长度在自动混音设置（⋯）中。",
+"El botón AUTO (Ctrl+Alt+A) activa la automezcla: la siguiente pista se prepara en el segundo plato y entra con una transición. El modo y la duración están en los ajustes de automezcla (⋯).",
+"Le bouton AUTO (Ctrl+Alt+A) active l’automix : la piste suivante est préparée sur la deuxième platine et entre par une transition. Mode et durée : réglages de l’automix (⋯).",
+"Die Schaltfläche AUTO (Strg+Alt+A) schaltet Automix ein: Der nächste Titel wird im zweiten Deck vorbereitet und mit einem Übergang eingeblendet. Modus und Länge in den Automix-Einstellungen (⋯).",
+"O botão AUTO (Ctrl+Alt+A) liga o automix: a próxima faixa é preparada no segundo deck e entra com uma transição. Modo e duração ficam nas configurações do automix (⋯).",
+"AUTO ボタン（Ctrl+Alt+A）でオートミックスがオンになり、次の曲が2台目のデッキで準備され、トランジションで入ります。モードと長さはオートミックス設定（⋯）で。",
+"AUTO 버튼(Ctrl+Alt+A)으로 오토믹스를 켭니다. 다음 트랙이 두 번째 덱에서 준비되어 전환으로 들어옵니다. 모드와 길이는 오토믹스 설정(⋯)에서 정합니다.",
+"AUTO düğmesi (Ctrl+Alt+A) otomatik miksi açar: sonraki parça ikinci deck’te hazırlanır ve geçişle girer. Mod ve geçiş süresi otomatik miks ayarlarında (⋯)."
+],
+"Кнопка громкости: баланс и устройство вывода. У многоканальной карты можно выбрать пару каналов (1–2, 3–4…).": [
+"The volume button: balance and output device. For a multichannel sound card you can pick a channel pair (1–2, 3–4…).",
+"音量按钮：平衡和输出设备。多声道声卡可选择声道对（1–2、3–4…）。",
+"Botón de volumen: balance y dispositivo de salida. En una tarjeta multicanal se puede elegir el par de canales (1–2, 3–4…).",
+"Bouton du volume : balance et périphérique de sortie. Sur une carte multicanal, on peut choisir la paire de canaux (1–2, 3–4…).",
+"Lautstärke-Schaltfläche: Balance und Ausgabegerät. Bei einer Mehrkanal-Karte lässt sich das Kanalpaar wählen (1–2, 3–4…).",
+"Botão de volume: balanço e dispositivo de saída. Numa placa multicanal é possível escolher o par de canais (1–2, 3–4…).",
+"音量ボタン：バランスと出力デバイス。マルチチャンネルのサウンドカードではチャンネルのペア（1–2、3–4…）を選べます。",
+"볼륨 버튼: 밸런스와 출력 장치. 멀티채널 사운드 카드에서는 채널 쌍(1–2, 3–4…)을 고를 수 있습니다.",
+"Ses düğmesi: denge ve çıkış aygıtı. Çok kanallı ses kartında kanal çifti seçilebilir (1–2, 3–4…)."
+]
+}

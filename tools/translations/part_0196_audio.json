@@ -1,0 +1,24 @@
+{
+ "Прослушка остановлена: звуковое устройство отключилось или сменилось.": [
+  "Preview stopped: the audio device was disconnected or changed.",
+  "试听已停止：音频设备已断开或已更改。",
+  "Preescucha detenida: el dispositivo de audio se desconectó o cambió.",
+  "Préécoute arrêtée : le périphérique audio a été déconnecté ou a changé.",
+  "Vorhören beendet: Das Audiogerät wurde getrennt oder gewechselt.",
+  "Pré-escuta interrompida: o dispositivo de áudio foi desconectado ou mudou.",
+  "試聴を停止しました：オーディオデバイスが切断されたか、変更されました。",
+  "미리 듣기가 중지되었습니다: 오디오 장치가 분리되었거나 변경되었습니다.",
+  "Ön dinleme durduruldu: ses aygıtının bağlantısı kesildi veya aygıt değişti."
+ ],
+ "У «{0}» сейчас нет каналов {1}–{2} — выберите другие каналы для предпрослушки.": [
+  "“{0}” currently has no channels {1}–{2} — choose other channels for the preview.",
+  "“{0}”目前没有通道 {1}–{2} — 请为试听选择其他通道。",
+  "«{0}» no tiene ahora los canales {1}–{2}: elija otros canales para la preescucha.",
+  "« {0} » n’a pas actuellement de canaux {1}–{2} — choisissez d’autres canaux pour la préécoute.",
+  "„{0}“ hat derzeit keine Kanäle {1}–{2} – wählen Sie andere Kanäle zum Vorhören.",
+  "“{0}” não tem agora os canais {1}–{2} — escolha outros canais para a pré-escuta.",
+  "「{0}」には現在チャンネル {1}–{2} がありません。試聴用に別のチャンネルを選択してください。",
+  "‘{0}’에는 현재 채널 {1}–{2}이(가) 없습니다. 미리 듣기에 사용할 다른 채널을 선택하세요.",
+  "“{0}” aygıtında şu anda {1}–{2} kanalları yok — ön dinleme için başka kanallar seçin."
+ ]
+}

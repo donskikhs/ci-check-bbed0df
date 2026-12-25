@@ -1,0 +1,90 @@
+{
+"Закрываю зависший плеер…": [
+"Closing the frozen player…",
+"正在关闭无响应的播放器…",
+"Cerrando el reproductor bloqueado…",
+"Fermeture du lecteur bloqué…",
+"Der eingefrorene Player wird geschlossen…",
+"Fechando o player travado…",
+"応答しないプレーヤーを閉じています…",
+"응답 없는 플레이어를 닫는 중…",
+"Donan oynatıcı kapatılıyor…"
+],
+"Закрыть и открыть заново": [
+"Close and reopen",
+"关闭并重新打开",
+"Cerrar y volver a abrir",
+"Fermer et rouvrir",
+"Schließen und neu öffnen",
+"Fechar e abrir novamente",
+"閉じて開き直す",
+"닫고 다시 열기",
+"Kapat ve yeniden aç"
+],
+"Открытый плеер не отвечает. Закрыть его и открыть плеер заново? Очередь и медиатека сохраняются по ходу работы.": [
+"The open player is not responding. Close it and open the player again? The queue and library are saved as you work.",
+"已打开的播放器没有响应。要关闭它并重新打开播放器吗？队列和媒体库会在使用过程中随时保存。",
+"El reproductor abierto no responde. ¿Cerrarlo y volver a abrir el reproductor? La cola y la biblioteca se guardan mientras trabaja.",
+"Le lecteur ouvert ne répond pas. Le fermer et rouvrir le lecteur ? La file d’attente et la bibliothèque sont enregistrées au fur et à mesure.",
+"Der geöffnete Player reagiert nicht. Schließen und den Player neu öffnen? Warteschlange und Mediathek werden laufend gespeichert.",
+"O player aberto não está respondendo. Fechá-lo e abrir o player novamente? A fila e a biblioteca são salvas enquanto você trabalha.",
+"開いているプレーヤーが応答しません。閉じてプレーヤーを開き直しますか？キューとライブラリは作業中に随時保存されています。",
+"열려 있는 플레이어가 응답하지 않습니다. 닫고 플레이어를 다시 열까요? 대기열과 라이브러리는 작업 중에 계속 저장됩니다.",
+"Açık oynatıcı yanıt vermiyor. Kapatıp oynatıcıyı yeniden açalım mı? Sıra ve kitaplık çalışırken kaydedilir."
+],
+"Плеер не закрывается: он застрял в драйвере (обычно звуковой карты). Отключите и снова подключите звуковую карту — или перезагрузите компьютер. Потом откройте плеер.": [
+"The player does not close: it is stuck in a driver (usually the sound card’s). Disconnect and reconnect the sound card, or restart the computer. Then open the player.",
+"播放器无法关闭：它卡在了驱动程序中（通常是声卡驱动）。请断开并重新连接声卡，或重启电脑，然后再打开播放器。",
+"El reproductor no se cierra: está bloqueado en un controlador (normalmente el de la tarjeta de sonido). Desconecte y vuelva a conectar la tarjeta de sonido, o reinicie el ordenador. Después abra el reproductor.",
+"Le lecteur ne se ferme pas : il est bloqué dans un pilote (généralement celui de la carte son). Débranchez puis rebranchez la carte son, ou redémarrez l’ordinateur. Ouvrez ensuite le lecteur.",
+"Der Player schließt sich nicht: Er hängt in einem Treiber fest (meist dem der Soundkarte). Trennen Sie die Soundkarte und schließen Sie sie wieder an – oder starten Sie den Computer neu. Öffnen Sie dann den Player.",
+"O player não fecha: ele travou em um driver (geralmente o da placa de som). Desconecte e conecte novamente a placa de som, ou reinicie o computador. Depois abra o player.",
+"プレーヤーが閉じません。ドライバー（多くはサウンドカード）で止まっています。サウンドカードを外して接続し直すか、コンピューターを再起動してから、プレーヤーを開いてください。",
+"플레이어가 닫히지 않습니다. 드라이버(보통 사운드 카드)에서 멈췄습니다. 사운드 카드를 분리했다가 다시 연결하거나 컴퓨터를 다시 시작한 뒤 플레이어를 여세요.",
+"Oynatıcı kapanmıyor: bir sürücüde (genellikle ses kartınınkinde) takıldı. Ses kartını çıkarıp yeniden takın veya bilgisayarı yeniden başlatın. Ardından oynatıcıyı açın."
+],
+"показаны первые {0}": [
+"showing the first {0}",
+"显示前 {0} 首",
+"se muestran las primeras {0}",
+"{0} premières affichées",
+"die ersten {0} werden angezeigt",
+"mostrando as primeiras {0}",
+"最初の {0} 件を表示",
+"처음 {0}개 표시",
+"ilk {0} gösteriliyor"
+],
+"«{0}» не отвечает — звук идёт в «{1}».": [
+"“{0}” is not responding — sound goes to “{1}”.",
+"“{0}”没有响应——声音改由“{1}”输出。",
+"«{0}» no responde: el sonido sale por «{1}».",
+"« {0} » ne répond pas — le son passe par « {1} ».",
+"„{0}“ reagiert nicht – der Ton geht an „{1}“.",
+"“{0}” não responde — o som vai para “{1}”.",
+"「{0}」が応答しません — 音声は「{1}」に出力されます。",
+"“{0}”이(가) 응답하지 않습니다 — 소리는 “{1}”(으)로 나갑니다.",
+"“{0}” yanıt vermiyor — ses “{1}” üzerinden çıkıyor."
+],
+"Не удалось найти зависший плеер. Закройте его в диспетчере задач и откройте плеер снова.": [
+"Could not find the frozen player. Close it in Task Manager and open the player again.",
+"找不到无响应的播放器。请在任务管理器中将其关闭，然后重新打开播放器。",
+"No se encontró el reproductor bloqueado. Ciérrelo en el Administrador de tareas y vuelva a abrir el reproductor.",
+"Impossible de trouver le lecteur bloqué. Fermez-le dans le Gestionnaire des tâches, puis rouvrez le lecteur.",
+"Der eingefrorene Player wurde nicht gefunden. Schließen Sie ihn im Task-Manager und öffnen Sie den Player erneut.",
+"Não foi possível encontrar o player travado. Feche-o no Gerenciador de Tarefas e abra o player novamente.",
+"応答しないプレーヤーが見つかりません。タスク マネージャーで閉じてから、プレーヤーを開き直してください。",
+"응답 없는 플레이어를 찾지 못했습니다. 작업 관리자에서 닫은 뒤 플레이어를 다시 여세요.",
+"Donan oynatıcı bulunamadı. Görev Yöneticisi'nden kapatıp oynatıcıyı yeniden açın."
+],
+"Плеер закрывается — подождите, он сохраняет свою работу…": [
+"The player is closing — please wait, it is saving its work…",
+"播放器正在关闭——请稍候，它正在保存工作…",
+"El reproductor se está cerrando: espere, está guardando su trabajo…",
+"Le lecteur se ferme — patientez, il enregistre son travail…",
+"Der Player wird geschlossen – bitte warten, er speichert seine Arbeit…",
+"O player está fechando — aguarde, ele está salvando o trabalho…",
+"プレーヤーを終了しています。作業を保存していますので、お待ちください…",
+"플레이어가 닫히는 중입니다. 작업을 저장하고 있으니 잠시 기다려 주세요…",
+"Oynatıcı kapanıyor — lütfen bekleyin, çalışmasını kaydediyor…"
+]
+}

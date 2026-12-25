@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Окно на Avalonia: одна программа для Windows 10/11 (x64, arm64) и macOS — на Mac её запускаем
+    для разработки и проверки, выпускаем для Windows. Звук — Donskikh.Audio (miniaudio + FFmpeg).
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- net10.0 — общая сборка (Mac для разработки, тесты); windows10 — выпуск для Windows: системная панель медиа (SMTC). -->
+    <TargetFrameworks>net10.0;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Donskikh.App</RootNamespace>
+    <AssemblyName>DONSKIKH Media Player</AssemblyName>
+    <Product>DONSKIKH Media Player</Product>
+    <Company>DONSKIKH</Company>
+    <Copyright>© DONSKIKH</Copyright>
+    <Version>0.19.11</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <!-- Сборка для тестеров (установщик): -p:DonorGateStrict=true — ключи проверок не обходят окно дона (аудит 08.12). -->
+  <PropertyGroup Condition="'$(DonorGateStrict)' == 'true'">
+    <DefineConstants>$(DefineConstants);DONOR_GATE_STRICT</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Donskikh.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Melanchall.DryWetMidi" Version="8.0.3" />
+    <ProjectReference Include="..\Donskikh.Core\Donskikh.Core.csproj" />
+    <ProjectReference Include="..\Donskikh.Audio\Donskikh.Audio.csproj" />
+    <PackageReference Include="Avalonia" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Лицензии сторонних библиотек — рядом с программой, в папке Licenses (MIT, LGPL, OFL требуют копию). -->
+    <None Include="..\..\Licenses\*.txt" Link="Licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\mac.json" />
+    <EmbeddedResource Include="Localization\windows.json" />
+    <EmbeddedResource Include="Assets\app.ico" LogicalName="Donskikh.App.app.ico" />
+  </ItemGroup>
+
+  <!-- Библиотеки Visual C++ (для onnxruntime.dll) — рядом с программой, только в выпуске win-x64 (отчёт тестера 10b08d, 16.12). -->
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64'">
+    <None Include="..\..\native\vcruntime\win-x64\*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- ONNX Runtime кладёт рядом с onnxruntime.dll библиотеки компоновщика (.lib, ~22 МБ): программе они не нужны. -->
+  <Target Name="DropLinkerLibsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.lib'" />
+    </ItemGroup>
+  </Target>
+
+</Project>

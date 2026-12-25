@@ -1,0 +1,65 @@
+# Память, меню среднего плеера, панель задач, отключение карты — scripts/ci/check_player.ps1. Только вручную
+# или во временном репозитории для проверки: итог смотрит человек (итог.txt и снимки).
+name: windows-player
+
+on:
+  workflow_dispatch:
+
+jobs:
+  player:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Публикация (win-x64)
+        run: dotnet publish src/Donskikh.App -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -o artifacts/win-x64
+
+      - name: Виртуальная звуковая карта (Scream) и служба звука
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-Service Audiosrv -StartupType Automatic
+          Start-Service Audiosrv
+          Invoke-WebRequest https://github.com/duncanthrax/scream/releases/download/4.0/Scream4.0.zip -OutFile Scream.zip
+          Expand-Archive Scream.zip -DestinationPath Scream
+          Get-ChildItem -Recurse Scream | Select-Object -First 40 FullName
+          $inf = Get-ChildItem -Recurse Scream -Filter Scream.inf | Where-Object { $_.FullName -match 'x64' } | Select-Object -First 1
+          $cat = Join-Path $inf.DirectoryName "Scream.cat"
+          $devcon = Get-ChildItem -Recurse Scream -Filter devcon-x64.exe | Select-Object -First 1
+          # Каталог драйвера подписывается своим сертификатом, которому доверяет эта (временная) машина.
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=DONSKIKH CI Scream" -CertStoreLocation Cert:\LocalMachine\My
+          Export-Certificate -Cert $cert -FilePath scream.cer | Out-Null
+          Import-Certificate -FilePath scream.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          Import-Certificate -FilePath scream.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher | Out-Null
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $signtool.FullName sign /v /fd SHA256 /sha1 $cert.Thumbprint /sm $cat
+          & $devcon.FullName install $inf.FullName "*Scream"
+          Start-Sleep -Seconds 5
+          Get-CimInstance Win32_SoundDevice | Format-Table Name, Status -AutoSize
+
+      - name: Тестовая музыка (8 треков по 1,8 мин)
+        run: python tools/sound_check.py long artifacts/music
+
+      - name: Проверка плеера
+        shell: pwsh
+        run: ./scripts/ci/check_player.ps1 -Exe "artifacts/win-x64/DONSKIKH Media Player.exe" -Music artifacts/music/long -Out artifacts/player
+
+      - name: Итог
+        if: always()
+        shell: pwsh
+        run: Get-Content artifacts/player/итог.txt
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: player-check
+          retention-days: 3
+          path: artifacts/player

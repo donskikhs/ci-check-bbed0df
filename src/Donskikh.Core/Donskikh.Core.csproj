@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Ядро без привязки к Windows: база, Camelot, сканер, теги, сортировка.
+    Собирается и тестируется на macOS, Linux и Windows.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Donskikh.Core</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Donskikh.Core.Tests" />
+    <InternalsVisibleTo Include="Donskikh.App.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <!-- Модель расстановки hot cue — общий файл с Mac (обучение на метках автора). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\models\CueModel.json" LogicalName="CueModel.json" />
+  </ItemGroup>
+
+</Project>

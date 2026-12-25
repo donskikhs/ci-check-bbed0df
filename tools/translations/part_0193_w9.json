@@ -1,0 +1,35 @@
+{
+  "Нет доступных действий": [
+    "No actions available",
+    "没有可用操作",
+    "No hay acciones disponibles",
+    "Aucune action disponible",
+    "Keine Aktionen verfügbar",
+    "Nenhuma ação disponível",
+    "利用できる操作はありません",
+    "사용 가능한 작업 없음",
+    "Kullanılabilir işlem yok"
+  ],
+  "Волна": [
+    "Waveform",
+    "波形",
+    "Forma de onda",
+    "Forme d’onde",
+    "Wellenform",
+    "Forma de onda",
+    "波形",
+    "파형",
+    "Dalga formu"
+  ],
+  "Волна и метки в списке": [
+    "Waveform and cues in list",
+    "列表中显示波形和标记",
+    "Forma de onda y marcas en la lista",
+    "Forme d’onde et repères dans la liste",
+    "Wellenform und Cues in der Liste",
+    "Forma de onda e marcadores na lista",
+    "リストに波形とキューを表示",
+    "목록에 파형과 큐 표시",
+    "Listede dalga formu ve işaretler"
+  ]
+}

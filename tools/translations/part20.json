@@ -1,0 +1,24 @@
+{
+"Напишите боту сообщества «ключ» — он пришлёт код из 6 знаков. Введите его здесь: ключ будет работать только на этом компьютере.": [
+"Send the community bot the word «ключ» and it will reply with a 6-character code. Enter it here: the key will work only on this computer.",
+"给社区机器人发送「ключ」，它会回复一个 6 位代码。在此输入：密钥只在这台电脑上有效。",
+"Envía al bot de la comunidad la palabra «ключ» y te responderá con un código de 6 caracteres. Introdúcelo aquí: la clave solo funcionará en este equipo.",
+"Envoyez au bot de la communauté le mot « ключ » : il répondra par un code à 6 caractères. Saisissez-le ici : la clé ne fonctionnera que sur cet ordinateur.",
+"Schicken Sie dem Community-Bot das Wort „ключ“ – er antwortet mit einem 6-stelligen Code. Geben Sie ihn hier ein: Der Schlüssel funktioniert nur auf diesem Computer.",
+"Envie ao bot da comunidade a palavra «ключ» e ele responderá com um código de 6 caracteres. Digite-o aqui: a chave funcionará apenas neste computador.",
+"コミュニティのボットに「ключ」と送ると、6 文字のコードが届きます。ここに入力してください。キーはこのコンピューターでのみ有効です。",
+"커뮤니티 봇에 «ключ»를 보내면 6자리 코드를 보내 줍니다. 여기에 입력하세요. 키는 이 컴퓨터에서만 작동합니다.",
+"Topluluk botuna «ключ» kelimesini gönderin, 6 karakterlik bir kod yollayacak. Kodu buraya girin: anahtar yalnızca bu bilgisayarda çalışır."
+],
+"Это закрытая проверка плеера для донов сообщества. Подтвердите, что вы дон: напишите боту сообщества «ключ» — он пришлёт код из 6 знаков. Подтвердить нужно один раз: ключ будет работать только на этом компьютере.": [
+"This is a closed test of the player for community dons. Confirm that you are a don: send the community bot the word «ключ» and it will reply with a 6-character code. You only need to confirm once: the key will work only on this computer.",
+"这是面向社区 dons 的播放器封闭测试。请确认您是 don：给社区机器人发送「ключ」，它会回复一个 6 位代码。只需确认一次：密钥只在这台电脑上有效。",
+"Es una prueba cerrada del reproductor para los dons de la comunidad. Confirma que eres don: envía al bot de la comunidad la palabra «ключ» y te responderá con un código de 6 caracteres. Solo hay que confirmarlo una vez: la clave funcionará únicamente en este equipo.",
+"C'est un test fermé du lecteur pour les dons de la communauté. Confirmez que vous êtes don : envoyez au bot de la communauté le mot « ключ », il répondra par un code à 6 caractères. Une seule confirmation suffit : la clé ne fonctionnera que sur cet ordinateur.",
+"Dies ist ein geschlossener Test des Players für Dons der Community. Bestätigen Sie, dass Sie Don sind: Schicken Sie dem Community-Bot das Wort „ключ“ – er antwortet mit einem 6-stelligen Code. Die Bestätigung ist nur einmal nötig: Der Schlüssel funktioniert nur auf diesem Computer.",
+"Este é um teste fechado do player para os dons da comunidade. Confirme que você é don: envie ao bot da comunidade a palavra «ключ» e ele responderá com um código de 6 caracteres. Basta confirmar uma vez: a chave funcionará apenas neste computador.",
+"これはコミュニティのドン向けのクローズドテストです。ドンであることを確認してください：コミュニティのボットに「ключ」と送ると6文字のコードが届きます。確認は一度だけで、キーはこのコンピューターでのみ有効です。",
+"커뮤니티 돈을 위한 플레이어 비공개 테스트입니다. 돈임을 확인해 주세요: 커뮤니티 봇에 «ключ»라고 보내면 6자리 코드를 보내 줍니다. 확인은 한 번만 하면 되며, 키는 이 컴퓨터에서만 작동합니다.",
+"Bu, topluluk donları için oynatıcının kapalı testidir. Don olduğunuzu onaylayın: topluluk botuna «ключ» kelimesini gönderin, 6 karakterlik bir kod yollayacak. Yalnızca bir kez onaylamanız yeterli: anahtar sadece bu bilgisayarda çalışır."
+]
+}

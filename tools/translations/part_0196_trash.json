@@ -1,0 +1,24 @@
+{
+  "лист CUE или папка не читается, и нельзя проверить, не нужен ли им этот файл: {0}": [
+    "a CUE sheet or folder cannot be read, so it is impossible to check whether it needs this file: {0}",
+    "无法读取 CUE 文件或文件夹，因此无法确认它是否需要此文件：{0}",
+    "no se puede leer una hoja CUE o una carpeta, así que no es posible comprobar si necesita este archivo: {0}",
+    "une feuille CUE ou un dossier est illisible, impossible de vérifier si ce fichier lui est nécessaire : {0}",
+    "ein CUE-Sheet oder Ordner ist nicht lesbar, daher lässt sich nicht prüfen, ob diese Datei dafür gebraucht wird: {0}",
+    "não foi possível ler uma folha CUE ou pasta, por isso não dá para verificar se ela precisa deste arquivo: {0}",
+    "CUEシートまたはフォルダを読み取れず、このファイルが必要かどうか確認できません：{0}",
+    "CUE 시트 또는 폴더를 읽을 수 없어 이 파일이 필요한지 확인할 수 없습니다: {0}",
+    "bir CUE dosyası veya klasör okunamıyor, bu dosyaya ihtiyaç duyup duymadığı denetlenemiyor: {0}"
+  ],
+  "в последний момент файл заменили, и в Корзину попала замена — верните её из Корзины Windows; запись оставлена в медиатеке. Место в Корзине: {0}": [
+    "the file was replaced at the last moment, and the replacement went to the Recycle Bin — restore it from the Windows Recycle Bin; the record was kept in the library. Location in the Recycle Bin: {0}",
+    "文件在最后一刻被替换，进入回收站的是替换后的文件——请从 Windows 回收站还原；媒体库中的记录已保留。回收站中的位置：{0}",
+    "el archivo se reemplazó en el último momento y a la papelera fue el reemplazo: restáurelo desde la papelera de Windows; el registro se conservó en la biblioteca. Ubicación en la papelera: {0}",
+    "le fichier a été remplacé au dernier moment et c’est le remplaçant qui est allé dans la corbeille — restaurez-le depuis la corbeille Windows ; l’entrée est conservée dans la bibliothèque. Emplacement dans la corbeille : {0}",
+    "die Datei wurde im letzten Moment ersetzt, und der Ersatz kam in den Papierkorb – stellen Sie ihn aus dem Windows-Papierkorb wieder her; der Eintrag blieb in der Mediathek. Ort im Papierkorb: {0}",
+    "o arquivo foi substituído no último momento e o substituto foi para a Lixeira — restaure-o pela Lixeira do Windows; o registro foi mantido na biblioteca. Local na Lixeira: {0}",
+    "直前にファイルが置き換えられ、置き換え後のファイルがごみ箱に入りました。Windowsのごみ箱から元に戻してください。ライブラリの記録は残っています。ごみ箱内の場所：{0}",
+    "마지막 순간에 파일이 교체되어 교체된 파일이 휴지통으로 들어갔습니다. Windows 휴지통에서 복원하세요. 라이브러리 항목은 유지됩니다. 휴지통 내 위치: {0}",
+    "dosya son anda değiştirildi ve Geri Dönüşüm Kutusu’na yeni dosya gitti — onu Windows Geri Dönüşüm Kutusu’ndan geri yükleyin; kayıt kitaplıkta bırakıldı. Geri Dönüşüm Kutusu’ndaki yeri: {0}"
+  ]
+}

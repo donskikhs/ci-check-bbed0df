@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Звук без привязки к одной системе: декодирование (FFmpeg), пересчёт частоты, деки, вывод (miniaudio).
+    На Windows miniaudio играет через WASAPI, на Mac — через CoreAudio: один и тот же код слышно на обеих.
+    Обе библиотеки приходят из пакетов SoundFlow (MIT) с готовыми .dll/.dylib для win-x64, win-arm64, osx.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Donskikh.Audio</RootNamespace>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Donskikh.App.Tests" />
+    <InternalsVisibleTo Include="Donskikh.Audio.Tests" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
+    <PackageReference Include="NAudio.Wasapi" Version="3.3.0" />
+    <PackageReference Include="SoundFlow" Version="1.4.2" />
+    <PackageReference Include="SoundFlow.Codecs.FFMpeg" Version="1.4.2" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Donskikh.Core\Donskikh.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Модель Beat This! (CPJKU, MIT) для сетки долей — рядом с программой, в папке models. Перевод — scripts/beat_this/. -->
+  <ItemGroup>
+    <None Include="..\..\models\BeatThisSmall.onnx" Link="models\BeatThisSmall.onnx" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

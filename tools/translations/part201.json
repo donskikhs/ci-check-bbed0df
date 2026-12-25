@@ -1,0 +1,7 @@
+{
+"Двойной щелчок — открыть папку, правый щелчок — меню. Файлы на диске не удаляются.": ["Double-click opens a folder, right-click shows the menu. Files on disk are never deleted.", "双击打开文件夹，右键显示菜单。磁盘上的文件不会被删除。", "Doble clic abre la carpeta, clic derecho muestra el menú. Los archivos del disco no se eliminan.", "Double-clic pour ouvrir le dossier, clic droit pour le menu. Les fichiers sur le disque ne sont pas supprimés.", "Doppelklick öffnet den Ordner, Rechtsklick zeigt das Menü. Dateien auf der Festplatte werden nicht gelöscht.", "Clique duplo abre a pasta, clique direito mostra o menu. Os arquivos no disco não são excluídos.", "ダブルクリックでフォルダを開き、右クリックでメニュー。ディスク上のファイルは削除されません。", "더블 클릭하면 폴더가 열리고, 오른쪽 클릭하면 메뉴가 나옵니다. 디스크의 파일은 삭제되지 않습니다.", "Çift tıklama klasörü açar, sağ tıklama menüyü gösterir. Diskteki dosyalar silinmez."],
+"Есть нечитаемые файлы": ["Has unreadable files", "含无法读取的文件", "Hay archivos ilegibles", "Fichiers illisibles", "Unlesbare Dateien", "Há arquivos ilegíveis", "読み込めないファイルあり", "읽을 수 없는 파일 있음", "Okunamayan dosyalar var"],
+"Недоступна": ["Unavailable", "不可用", "No disponible", "Indisponible", "Nicht verfügbar", "Indisponível", "利用不可", "사용 불가", "Erişilemiyor"],
+"Ожидает проверки": ["Waiting for scan", "等待扫描", "Pendiente de escanear", "En attente d'analyse", "Wartet auf Prüfung", "Aguardando verificação", "スキャン待ち", "검사 대기 중", "Tarama bekleniyor"],
+"Проверена": ["Scanned", "已扫描", "Escaneada", "Analysé", "Geprüft", "Verificada", "スキャン日時", "검사됨", "Tarandı"]
+}

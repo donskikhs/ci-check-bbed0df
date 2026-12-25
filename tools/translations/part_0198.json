@@ -1,0 +1,233 @@
+{
+ "Понятно": [
+  "OK",
+  "好",
+  "Entendido",
+  "Compris",
+  "Verstanden",
+  "Entendi",
+  "了解",
+  "확인",
+  "Anladım"
+ ],
+ "Порядок в умном плейлисте определяют его правила. Чтобы расставить треки по-своему, добавьте их в обычный плейлист.": [
+  "The order in a smart playlist is set by its rules. To arrange tracks your own way, add them to a regular playlist.",
+  "智能播放列表中的顺序由其规则决定。如需自行排列曲目，请将它们添加到普通播放列表。",
+  "El orden de una lista inteligente lo determinan sus reglas. Para ordenar las pistas a tu manera, añádelas a una lista normal.",
+  "L’ordre d’une playlist intelligente est défini par ses règles. Pour classer les morceaux à votre façon, ajoutez-les à une playlist normale.",
+  "Die Reihenfolge in einer intelligenten Playlist wird durch ihre Regeln bestimmt. Um die Titel selbst anzuordnen, fügen Sie sie einer normalen Playlist hinzu.",
+  "A ordem numa playlist inteligente é definida pelas suas regras. Para organizar as faixas à sua maneira, adicione-as a uma playlist normal.",
+  "スマートプレイリストの順序はルールによって決まります。曲を自由に並べ替えるには、通常のプレイリストに追加してください。",
+  "스마트 플레이리스트의 순서는 규칙에 따라 정해집니다. 트랙을 원하는 순서로 배열하려면 일반 플레이리스트에 추가하세요.",
+  "Akıllı çalma listesindeki sırayı kuralları belirler. Parçaları istediğiniz gibi sıralamak için onları normal bir çalma listesine ekleyin."
+ ],
+ "Порядок треков сейчас не изменить": [
+  "Tracks Can’t Be Reordered Now",
+  "当前无法更改曲目顺序",
+  "Ahora no se puede cambiar el orden de las pistas",
+  "Impossible de changer l’ordre des morceaux pour le moment",
+  "Titelreihenfolge kann gerade nicht geändert werden",
+  "Não é possível mudar a ordem das faixas agora",
+  "現在、曲の順序を変更できません",
+  "지금은 트랙 순서를 바꿀 수 없습니다",
+  "Parça sırası şu anda değiştirilemiyor"
+ ],
+ "Решить позже": [
+  "Decide Later",
+  "稍后决定",
+  "Decidir más tarde",
+  "Décider plus tard",
+  "Später entscheiden",
+  "Decidir depois",
+  "後で決める",
+  "나중에 결정",
+  "Sonra karar ver"
+ ],
+ "Список отсортирован по колонке. Верните собственный порядок списка, и треки снова можно будет перетаскивать.": [
+  "The list is sorted by a column. Return to the list’s own order to drag tracks again.",
+  "列表正按某一列排序。恢复列表自身的顺序后，即可再次拖动曲目。",
+  "La lista está ordenada por una columna. Vuelve al orden propio de la lista para poder arrastrar pistas de nuevo.",
+  "La liste est triée par une colonne. Revenez à l’ordre propre de la liste pour pouvoir de nouveau faire glisser les morceaux.",
+  "Die Liste ist nach einer Spalte sortiert. Kehren Sie zur eigenen Reihenfolge der Liste zurück, um Titel wieder ziehen zu können.",
+  "A lista está ordenada por uma coluna. Volte à ordem própria da lista para poder arrastar as faixas novamente.",
+  "リストは列で並べ替えられています。リスト本来の順序に戻すと、再び曲をドラッグできます。",
+  "목록이 열 기준으로 정렬되어 있습니다. 목록 자체 순서로 되돌리면 트랙을 다시 드래그할 수 있습니다.",
+  "Liste bir sütuna göre sıralanmış. Parçaları yeniden sürükleyebilmek için listenin kendi sırasına dönün."
+ ],
+ "нет метки": [
+  "no cue",
+  "无标记",
+  "sin marca",
+  "aucun repère",
+  "kein Cue",
+  "sem marca",
+  "キューなし",
+  "큐 없음",
+  "işaret yok"
+ ],
+ "(за концом трека: в плеере её не будет видно)": [
+  "(past the end of the track: it won't be visible in the player)",
+  "（位于曲目结尾之后：播放器中不会显示）",
+  "(después del final de la pista: no se verá en el reproductor)",
+  "(après la fin du morceau : il ne sera pas visible dans le lecteur)",
+  "(hinter dem Titelende: im Player nicht sichtbar)",
+  "(depois do fim da faixa: não ficará visível no player)",
+  "（曲の終わりより後：プレーヤーには表示されません）",
+  "(트랙 끝 이후: 플레이어에 표시되지 않습니다)",
+  "(parçanın sonundan sonra: oynatıcıda görünmez)"
+ ],
+ "В файле несколько разных наборов меток или тегов — какой верный, не узнать. Файл не изменён.": [
+  "The file contains several different sets of cues or tags, and there is no way to tell which one is right. The file was not changed.",
+  "文件中有多组不同的标记或标签，无法判断哪一组正确。文件未更改。",
+  "El archivo contiene varios conjuntos distintos de marcas o etiquetas y no se puede saber cuál es el correcto. El archivo no se ha modificado.",
+  "Le fichier contient plusieurs jeux différents de repères ou de tags, impossible de savoir lequel est le bon. Le fichier n’a pas été modifié.",
+  "Die Datei enthält mehrere verschiedene Sätze von Cues oder Tags; welcher richtig ist, lässt sich nicht feststellen. Die Datei wurde nicht geändert.",
+  "O arquivo contém vários conjuntos diferentes de marcações ou tags, e não há como saber qual é o correto. O arquivo não foi alterado.",
+  "ファイルに異なるキューまたはタグのセットが複数あり、どれが正しいか判断できません。ファイルは変更されていません。",
+  "파일에 서로 다른 큐 또는 태그 세트가 여러 개 있어 어느 것이 맞는지 알 수 없습니다. 파일은 변경되지 않았습니다.",
+  "Dosyada birden fazla farklı işaret veya etiket kümesi var; hangisinin doğru olduğu anlaşılamıyor. Dosya değiştirilmedi."
+ ],
+ "Из плеера": [
+  "From the player",
+  "使用播放器中的",
+  "Del reproductor",
+  "Du lecteur",
+  "Aus dem Player",
+  "Do player",
+  "プレーヤーのもの",
+  "플레이어의 것",
+  "Oynatıcıdan"
+ ],
+ "Из файла (Serato)": [
+  "From the file (Serato)",
+  "使用文件中的（Serato）",
+  "Del archivo (Serato)",
+  "Du fichier (Serato)",
+  "Aus der Datei (Serato)",
+  "Do arquivo (Serato)",
+  "ファイルのもの（Serato）",
+  "파일의 것(Serato)",
+  "Dosyadan (Serato)"
+ ],
+ "Какие метки оставить?": [
+  "Which cues should be kept?",
+  "要保留哪些标记？",
+  "¿Qué marcas conservar?",
+  "Quels repères conserver ?",
+  "Welche Cues sollen bleiben?",
+  "Quais marcações manter?",
+  "どのキューを残しますか？",
+  "어떤 큐를 유지할까요?",
+  "Hangi işaretler kalsın?"
+ ],
+ "Метка {0} — в плеере: {1}; в файле: {2}": [
+  "Cue {0} — in the player: {1}; in the file: {2}",
+  "标记 {0} — 播放器中：{1}；文件中：{2}",
+  "Marca {0} — en el reproductor: {1}; en el archivo: {2}",
+  "Repère {0} — dans le lecteur : {1} ; dans le fichier : {2}",
+  "Cue {0} – im Player: {1}; in der Datei: {2}",
+  "Marcação {0} — no player: {1}; no arquivo: {2}",
+  "キュー {0} — プレーヤー：{1}、ファイル：{2}",
+  "큐 {0} — 플레이어: {1}; 파일: {2}",
+  "İşaret {0} — oynatıcıda: {1}; dosyada: {2}"
+ ],
+ "Петля {0} — в плеере: {1}; в файле: {2}": [
+  "Loop {0} — in the player: {1}; in the file: {2}",
+  "循环 {0} — 播放器中：{1}；文件中：{2}",
+  "Bucle {0} — en el reproductor: {1}; en el archivo: {2}",
+  "Boucle {0} — dans le lecteur : {1} ; dans le fichier : {2}",
+  "Loop {0} – im Player: {1}; in der Datei: {2}",
+  "Loop {0} — no player: {1}; no arquivo: {2}",
+  "ループ {0} — プレーヤー：{1}、ファイル：{2}",
+  "루프 {0} — 플레이어: {1}; 파일: {2}",
+  "Döngü {0} — oynatıcıda: {1}; dosyada: {2}"
+ ],
+ "Метки Serato в файле повреждены — файл не изменён.": [
+  "The Serato cues in the file are damaged. The file was not changed.",
+  "文件中的 Serato 标记已损坏，文件未更改。",
+  "Las marcas de Serato del archivo están dañadas; el archivo no se ha modificado.",
+  "Les repères Serato du fichier sont endommagés ; le fichier n’a pas été modifié.",
+  "Die Serato-Cues in der Datei sind beschädigt. Die Datei wurde nicht geändert.",
+  "As marcações do Serato no arquivo estão danificadas; o arquivo não foi alterado.",
+  "ファイル内の Serato キューが破損しています。ファイルは変更されていません。",
+  "파일의 Serato 큐가 손상되었습니다. 파일은 변경되지 않았습니다.",
+  "Dosyadaki Serato işaretleri bozuk; dosya değiştirilmedi."
+ ],
+ "Метки изменены и в Serato, и в плеере — выбрать": [
+  "Cues were changed in both Serato and the player: choose",
+  "Serato 和播放器中的标记都已更改，请选择",
+  "Las marcas cambiaron en Serato y en el reproductor: elegir",
+  "Repères modifiés dans Serato et dans le lecteur : choisir",
+  "Cues in Serato und im Player geändert – auswählen",
+  "Marcações alteradas no Serato e no player: escolher",
+  "Serato とプレーヤーの両方でキューが変更されました。選択してください",
+  "Serato와 플레이어 양쪽에서 큐가 변경됨: 선택",
+  "İşaretler hem Serato’da hem oynatıcıda değişti: seçin"
+ ],
+ "Метки изменены и в Serato, и в плеере: {0}. Файлы не тронуты — откройте трек и нажмите «≠» у меток.": [
+  "Cues changed in both Serato and the player: {0}. The files were not touched. Open the track and click “≠” next to the cues.",
+  "Serato 和播放器中的标记都已更改：{0}。文件未改动，请打开曲目并点击标记旁的“≠”。",
+  "Marcas cambiadas en Serato y en el reproductor: {0}. Los archivos no se han tocado; abra la pista y pulse «≠» junto a las marcas.",
+  "Repères modifiés dans Serato et dans le lecteur : {0}. Les fichiers n’ont pas été touchés ; ouvrez le morceau et cliquez sur « ≠ » à côté des repères.",
+  "Cues in Serato und im Player geändert: {0}. Die Dateien wurden nicht verändert. Öffnen Sie den Titel und klicken Sie bei den Cues auf „≠“.",
+  "Marcações alteradas no Serato e no player: {0}. Os arquivos não foram tocados; abra a faixa e clique em “≠” ao lado das marcações.",
+  "Serato とプレーヤーの両方でキューが変更されました：{0}。ファイルは変更していません。曲を開き、キューの横の「≠」をクリックしてください。",
+  "Serato와 플레이어 양쪽에서 변경된 큐: {0}. 파일은 그대로입니다. 트랙을 열고 큐 옆의 ‘≠’를 누르세요.",
+  "Hem Serato’da hem oynatıcıda değişen işaretler: {0}. Dosyalara dokunulmadı; parçayı açıp işaretlerin yanındaki “≠” düğmesine tıklayın."
+ ],
+ "Метки успели измениться — выберите ещё раз.": [
+  "The cues have changed in the meantime. Please choose again.",
+  "标记在此期间已更改，请重新选择。",
+  "Las marcas han cambiado mientras tanto; elija de nuevo.",
+  "Les repères ont changé entre-temps ; choisissez à nouveau.",
+  "Die Cues haben sich inzwischen geändert. Bitte erneut auswählen.",
+  "As marcações mudaram nesse meio-tempo; escolha de novo.",
+  "その間にキューが変更されました。もう一度選択してください。",
+  "그사이 큐가 변경되었습니다. 다시 선택하세요.",
+  "İşaretler bu arada değişti; yeniden seçin."
+ ],
+ "Метки этого трека изменены и в Serato, и в плеере. Нажмите «≠» у меток, чтобы выбрать.": [
+  "This track's cues were changed in both Serato and the player. Click “≠” next to the cues to choose.",
+  "此曲目的标记在 Serato 和播放器中都已更改。点击标记旁的“≠”进行选择。",
+  "Las marcas de esta pista cambiaron en Serato y en el reproductor. Pulse «≠» junto a las marcas para elegir.",
+  "Les repères de ce morceau ont été modifiés dans Serato et dans le lecteur. Cliquez sur « ≠ » à côté des repères pour choisir.",
+  "Die Cues dieses Titels wurden in Serato und im Player geändert. Klicken Sie bei den Cues auf „≠“, um auszuwählen.",
+  "As marcações desta faixa foram alteradas no Serato e no player. Clique em “≠” ao lado das marcações para escolher.",
+  "この曲のキューは Serato とプレーヤーの両方で変更されました。キューの横の「≠」をクリックして選択してください。",
+  "이 트랙의 큐가 Serato와 플레이어 양쪽에서 변경되었습니다. 큐 옆의 ‘≠’를 눌러 선택하세요.",
+  "Bu parçanın işaretleri hem Serato’da hem oynatıcıda değişti. Seçmek için işaretlerin yanındaki “≠” düğmesine tıklayın."
+ ],
+ "Плеер закрывается дольше обычного: он сохраняет работу или застрял в драйвере. Подождите ещё — или закройте его и откройте заново.": [
+  "The player is taking longer than usual to close: it is saving your work or is stuck in a driver. Wait a little longer, or close it and open it again.",
+  "播放器关闭时间比平时长：它正在保存工作，或卡在驱动程序中。请再等一会儿，或将其关闭后重新打开。",
+  "El reproductor tarda más de lo normal en cerrarse: está guardando el trabajo o se ha quedado bloqueado en un controlador. Espere un poco más o ciérrelo y vuelva a abrirlo.",
+  "Le lecteur met plus de temps que d’habitude à se fermer : il enregistre votre travail ou est bloqué dans un pilote. Patientez encore, ou fermez-le et rouvrez-le.",
+  "Der Player braucht zum Schließen länger als sonst: Er speichert Ihre Arbeit oder hängt in einem Treiber. Warten Sie noch etwas oder schließen Sie ihn und öffnen Sie ihn neu.",
+  "O player está demorando mais que o normal para fechar: está salvando o trabalho ou travou em um driver. Aguarde mais um pouco ou feche-o e abra novamente.",
+  "プレーヤーの終了に通常より時間がかかっています。作業を保存しているか、ドライバーで停止しています。もう少し待つか、閉じて開き直してください。",
+  "플레이어 종료가 평소보다 오래 걸립니다. 작업을 저장 중이거나 드라이버에서 멈췄습니다. 조금 더 기다리거나 닫고 다시 여세요.",
+  "Oynatıcının kapanması her zamankinden uzun sürüyor: çalışmanızı kaydediyor ya da bir sürücüde takıldı. Biraz daha bekleyin veya kapatıp yeniden açın."
+ ],
+ "Трек «{0}»: эти метки изменены и в Serato, и в плеере.": [
+  "Track “{0}”: these cues were changed in both Serato and the player.",
+  "曲目“{0}”：这些标记在 Serato 和播放器中都已更改。",
+  "Pista «{0}»: estas marcas cambiaron en Serato y en el reproductor.",
+  "Morceau « {0} » : ces repères ont été modifiés dans Serato et dans le lecteur.",
+  "Titel „{0}“: Diese Cues wurden in Serato und im Player geändert.",
+  "Faixa “{0}”: estas marcações foram alteradas no Serato e no player.",
+  "曲「{0}」：これらのキューは Serato とプレーヤーの両方で変更されました。",
+  "트랙 ‘{0}’: 이 큐들은 Serato와 플레이어 양쪽에서 변경되었습니다.",
+  "“{0}” parçası: bu işaretler hem Serato’da hem oynatıcıda değişti."
+ ],
+ "цвет {0}": [
+  "color {0}",
+  "颜色 {0}",
+  "color {0}",
+  "couleur {0}",
+  "Farbe {0}",
+  "cor {0}",
+  "色 {0}",
+  "색상 {0}",
+  "renk {0}"
+ ]
+}

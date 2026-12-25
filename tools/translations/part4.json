@@ -1,0 +1,123 @@
+{
+" · не читается: {0}": [
+" · unreadable: {0}",
+" · 无法读取：{0}",
+" · sin leer: {0}",
+" · illisibles : {0}",
+" · nicht lesbar: {0}",
+" · ilegíveis: {0}",
+" · 読み取れない：{0}",
+" · 읽지 못함: {0}",
+" · okunamayan: {0}"
+],
+"{0} трека": [
+"{0} track",
+"{0} 首曲目",
+"{0} pista",
+"{0} piste",
+"{0} Titel",
+"{0} faixa",
+"{0} トラック",
+"{0}개 트랙",
+"{0} parça"
+],
+"Будет проанализировано заново: {0}.": [
+"Will be analyzed again: {0}.",
+"将重新分析：{0}。",
+"Se volverán a analizar: {0}.",
+"Seront analysées à nouveau : {0}.",
+"Wird erneut analysiert: {0}.",
+"Serão analisadas novamente: {0}.",
+"再解析します：{0}",
+"다시 분석합니다: {0}.",
+"Yeniden analiz edilecek: {0}."
+],
+"В «{0}» добавлено: {1}.": [
+"Added to “{0}”: {1}.",
+"已添加到“{0}”：{1}。",
+"Añadido a «{0}»: {1}.",
+"Ajouté à « {0} » : {1}.",
+"Zu „{0}“ hinzugefügt: {1}.",
+"Adicionado a “{0}”: {1}.",
+"「{0}」に追加：{1}",
+"“{0}”에 추가됨: {1}.",
+"“{0}” listesine eklendi: {1}."
+],
+"Громкость рассчитана для {0}.": [
+"Loudness calculated for {0}.",
+"已计算响度：{0}。",
+"Volumen calculado para {0}.",
+"Volume calculé pour {0}.",
+"Lautheit berechnet für {0}.",
+"Volume calculado para {0}.",
+"音量を計算しました：{0}",
+"음량 계산 완료: {0}.",
+"Ses düzeyi hesaplandı: {0}."
+],
+"Плейлист «{0}»: все {1} найдены в медиатеке.": [
+"Playlist “{0}”: all {1} found in the library.",
+"播放列表“{0}”：全部 {1} 均在资料库中找到。",
+"Lista «{0}»: las {1} están en la biblioteca.",
+"Playlist « {0} » : les {1} sont dans la bibliothèque.",
+"Playlist „{0}“: alle {1} in der Mediathek gefunden.",
+"Playlist “{0}”: todas as {1} encontradas na biblioteca.",
+"プレイリスト「{0}」：{1} すべてがライブラリにあります。",
+"재생목록 “{0}”: {1} 모두 라이브러리에 있습니다.",
+"“{0}” çalma listesi: {1} parçanın tümü kütüphanede bulundu."
+],
+"Подходит: {0}": [
+"Matching: {0}",
+"符合：{0}",
+"Coinciden: {0}",
+"Correspondent : {0}",
+"Passend: {0}",
+"Correspondem: {0}",
+"一致：{0}",
+"일치: {0}",
+"Eşleşen: {0}"
+],
+"Сохранено: {0} — {1}.": [
+"Saved: {0} — {1}.",
+"已保存：{0} — {1}。",
+"Guardado: {0} — {1}.",
+"Enregistré : {0} — {1}.",
+"Gespeichert: {0} — {1}.",
+"Salvo: {0} — {1}.",
+"保存しました：{0} — {1}",
+"저장됨: {0} — {1}.",
+"Kaydedildi: {0} — {1}."
+],
+"Сохранено: {0} — {1}. Файл открывается и в Mac-версии.": [
+"Saved: {0} — {1}. The file also opens in the Mac version.",
+"已保存：{0} — {1}。该文件也可在 Mac 版中打开。",
+"Guardado: {0} — {1}. El archivo también se abre en la versión para Mac.",
+"Enregistré : {0} — {1}. Le fichier s’ouvre aussi dans la version Mac.",
+"Gespeichert: {0} — {1}. Die Datei öffnet sich auch in der Mac-Version.",
+"Salvo: {0} — {1}. O arquivo também abre na versão para Mac.",
+"保存しました：{0} — {1}。Mac 版でも開けます。",
+"저장됨: {0} — {1}. Mac 버전에서도 열 수 있습니다.",
+"Kaydedildi: {0} — {1}. Dosya Mac sürümünde de açılır."
+],
+"Убрать {0} из медиатеки?\n\nФайлы на диске останутся.": [
+"Remove {0} from the library?\n\nFiles stay on disk.",
+"从资料库中移除 {0}？\n\n磁盘上的文件保留。",
+"¿Quitar {0} de la biblioteca?\n\nLos archivos se quedan en el disco.",
+"Retirer {0} de la bibliothèque ?\n\nLes fichiers restent sur le disque.",
+"{0} aus der Mediathek entfernen?\n\nDateien bleiben auf der Festplatte.",
+"Remover {0} da biblioteca?\n\nOs arquivos ficam no disco.",
+"{0} をライブラリから削除しますか？\n\nディスク上のファイルは残ります。",
+"{0}을(를) 라이브러리에서 제거할까요?\n\n디스크의 파일은 유지됩니다.",
+"{0} kütüphaneden kaldırılsın mı?\n\nDosyalar diskte kalır."
+],
+"Умный плейлист «{0}» импортирован: подходит {1}.": [
+"Smart playlist “{0}” imported: {1} match.",
+"智能播放列表“{0}”已导入：符合 {1}。",
+"Lista inteligente «{0}» importada: coinciden {1}.",
+"Playlist intelligente « {0} » importée : {1} correspondent.",
+"Intelligente Playlist „{0}“ importiert: {1} passend.",
+"Playlist inteligente “{0}” importada: {1} correspondem.",
+"スマートプレイリスト「{0}」を読み込みました：{1} が一致。",
+"스마트 재생목록 “{0}” 가져옴: {1} 일치.",
+"“{0}” akıllı listesi içe aktarıldı: {1} eşleşiyor."
+]
+}

@@ -1,0 +1,101 @@
+{
+  "Синхронизировать с Traktor…": [
+    "Sync with Traktor…",
+    "与 Traktor 同步…",
+    "Sincronizar con Traktor…",
+    "Synchroniser avec Traktor…",
+    "Mit Traktor abgleichen…",
+    "Sincronizar com o Traktor…",
+    "Traktor と同期…",
+    "Traktor와 동기화…",
+    "Traktor ile eşitle…"
+  ],
+  "Синхронизация с Traktor: выберите папку Native Instruments (обычно Документы → Native Instruments)": [
+    "Sync with Traktor: choose the Native Instruments folder (usually Documents → Native Instruments)",
+    "与 Traktor 同步：选择 Native Instruments 文件夹（通常在 文档 → Native Instruments）",
+    "Sincronizar con Traktor: elige la carpeta Native Instruments (normalmente Documentos → Native Instruments)",
+    "Synchro avec Traktor : choisissez le dossier Native Instruments (généralement Documents → Native Instruments)",
+    "Abgleich mit Traktor: Ordner Native Instruments wählen (meist Dokumente → Native Instruments)",
+    "Sincronizar com o Traktor: escolha a pasta Native Instruments (geralmente Documentos → Native Instruments)",
+    "Traktor と同期：Native Instruments フォルダを選択（通常は ドキュメント → Native Instruments）",
+    "Traktor와 동기화: Native Instruments 폴더 선택(보통 문서 → Native Instruments)",
+    "Traktor ile eşitle: Native Instruments klasörünü seçin (genellikle Belgeler → Native Instruments)"
+  ],
+  "Синхронизация с Traktor: выберите файл collection.nml": [
+    "Sync with Traktor: choose the collection.nml file",
+    "与 Traktor 同步：选择 collection.nml 文件",
+    "Sincronizar con Traktor: elige el archivo collection.nml",
+    "Synchro avec Traktor : choisissez le fichier collection.nml",
+    "Abgleich mit Traktor: Datei collection.nml wählen",
+    "Sincronizar com o Traktor: escolha o arquivo collection.nml",
+    "Traktor と同期：collection.nml ファイルを選択",
+    "Traktor와 동기화: collection.nml 파일 선택",
+    "Traktor ile eşitle: collection.nml dosyasını seçin"
+  ],
+  "Найдена библиотека Traktor:": [
+    "Traktor library found:",
+    "已找到 Traktor 资料库：",
+    "Biblioteca de Traktor encontrada:",
+    "Bibliothèque Traktor trouvée :",
+    "Traktor-Bibliothek gefunden:",
+    "Biblioteca do Traktor encontrada:",
+    "Traktor のライブラリが見つかりました：",
+    "Traktor 라이브러리를 찾았습니다:",
+    "Traktor kitaplığı bulundu:"
+  ],
+  "Выбрать папку…": [
+    "Choose folder…",
+    "选择文件夹…",
+    "Elegir carpeta…",
+    "Choisir un dossier…",
+    "Ordner wählen…",
+    "Escolher pasta…",
+    "フォルダを選択…",
+    "폴더 선택…",
+    "Klasör seç…"
+  ],
+  "Выбрать файл .nml…": [
+    "Choose .nml file…",
+    "选择 .nml 文件…",
+    "Elegir archivo .nml…",
+    "Choisir un fichier .nml…",
+    ".nml-Datei wählen…",
+    "Escolher arquivo .nml…",
+    ".nml ファイルを選択…",
+    ".nml 파일 선택…",
+    ".nml dosyası seç…"
+  ],
+  "Библиотека Traktor прочитана не до конца. Закройте Traktor и синхронизируйте снова.": [
+    "The Traktor library could not be read completely. Close Traktor and sync again.",
+    "未能完整读取 Traktor 资料库。请关闭 Traktor 后重新同步。",
+    "La biblioteca de Traktor no se ha leído por completo. Cierra Traktor y vuelve a sincronizar.",
+    "La bibliothèque Traktor n’a pas été lue en entier. Fermez Traktor et synchronisez à nouveau.",
+    "Die Traktor-Bibliothek wurde nicht vollständig gelesen. Schließe Traktor und gleiche erneut ab.",
+    "A biblioteca do Traktor não foi lida por completo. Feche o Traktor e sincronize novamente.",
+    "Traktor のライブラリを最後まで読み込めませんでした。Traktor を終了してから、もう一度同期してください。",
+    "Traktor 라이브러리를 끝까지 읽지 못했습니다. Traktor를 종료하고 다시 동기화하세요.",
+    "Traktor kitaplığı tam okunamadı. Traktor'u kapatıp yeniden eşitleyin."
+  ],
+  "Здесь нет библиотеки Traktor. Выберите папку «Native Instruments» (обычно «Документы → Native Instruments») или файл collection.nml.": [
+    "There is no Traktor library here. Choose the “Native Instruments” folder (usually “Documents → Native Instruments”) or the collection.nml file.",
+    "此处没有 Traktor 资料库。请选择“Native Instruments”文件夹（通常在“文档 → Native Instruments”）或 collection.nml 文件。",
+    "Aquí no hay biblioteca de Traktor. Elige la carpeta «Native Instruments» (normalmente «Documentos → Native Instruments») o el archivo collection.nml.",
+    "Aucune bibliothèque Traktor ici. Choisissez le dossier « Native Instruments » (généralement « Documents → Native Instruments ») ou le fichier collection.nml.",
+    "Hier ist keine Traktor-Bibliothek. Wähle den Ordner „Native Instruments“ (meist „Dokumente → Native Instruments“) oder die Datei collection.nml.",
+    "Não há biblioteca do Traktor aqui. Escolha a pasta “Native Instruments” (geralmente “Documentos → Native Instruments”) ou o arquivo collection.nml.",
+    "ここに Traktor のライブラリはありません。「Native Instruments」フォルダ（通常は「ドキュメント → Native Instruments」）または collection.nml ファイルを選んでください。",
+    "여기에는 Traktor 라이브러리가 없습니다. ‘Native Instruments’ 폴더(보통 ‘문서 → Native Instruments’) 또는 collection.nml 파일을 선택하세요.",
+    "Burada Traktor kitaplığı yok. “Native Instruments” klasörünü (genellikle “Belgeler → Native Instruments”) veya collection.nml dosyasını seçin."
+  ],
+  "Выберите папку «Native Instruments» — плеер прочитает из неё плейлисты и рейтинг Traktor (в Traktor ничего не меняется). Свежие изменения видны после закрытия Traktor.": [
+    "Choose the “Native Instruments” folder — the player will read Traktor playlists and ratings from it (nothing changes in Traktor). Recent changes appear after you close Traktor.",
+    "选择“Native Instruments”文件夹——播放器将从中读取 Traktor 的播放列表和评分（Traktor 中不会有任何更改）。关闭 Traktor 后才能看到最新更改。",
+    "Elige la carpeta «Native Instruments»: el reproductor leerá de ella las listas y la valoración de Traktor (en Traktor no cambia nada). Los cambios recientes se ven al cerrar Traktor.",
+    "Choisissez le dossier « Native Instruments » : le lecteur y lira les playlists et les notes de Traktor (rien ne change dans Traktor). Les changements récents apparaissent après la fermeture de Traktor.",
+    "Wähle den Ordner „Native Instruments“ – der Player liest daraus Playlists und Bewertungen von Traktor (in Traktor ändert sich nichts). Neue Änderungen erscheinen nach dem Schließen von Traktor.",
+    "Escolha a pasta “Native Instruments” — o player lerá as playlists e a classificação do Traktor (nada muda no Traktor). As mudanças recentes aparecem depois de fechar o Traktor.",
+    "「Native Instruments」フォルダを選んでください。プレーヤーはそこから Traktor のプレイリストと評価を読み込みます（Traktor 側は変更されません）。最近の変更は Traktor の終了後に反映されます。",
+    "‘Native Instruments’ 폴더를 선택하세요. 플레이어가 Traktor의 재생목록과 별점을 읽어 옵니다(Traktor는 변경되지 않습니다). 최근 변경 사항은 Traktor를 종료한 뒤에 보입니다.",
+    "“Native Instruments” klasörünü seçin — oynatıcı Traktor çalma listelerini ve puanlarını buradan okur (Traktor'da hiçbir şey değişmez). Son değişiklikler Traktor kapatıldıktan sonra görünür."
+  ]
+}

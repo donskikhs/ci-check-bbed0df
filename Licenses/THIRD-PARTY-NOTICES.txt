@@ -1,0 +1,66 @@
+DONSKIKH Media Player для Windows — сторонние компоненты / Third-party components
+=================================================================================
+
+Программа использует перечисленные ниже библиотеки. Их авторские права сохраняются за авторами.
+The program uses the libraries listed below. Copyright remains with their authors.
+
+Лицензия MIT / MIT License (полный текст — в конце этого файла / full text at the end of this file)
+------------------------------------------------------------------------------------------------
+- Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.Controls.DataGrid, Avalonia.Fonts.Inter 12.x —
+  Copyright 2013-2026 © The AvaloniaUI Project. https://avaloniaui.net
+- NAudio.Wasapi 3.3 — © Mark Heath. https://github.com/naudio/NAudio
+- SoundFlow, SoundFlow.Codecs.FFMpeg 1.4.2 — Copyright (c) 2025 LSXPrime. https://github.com/LSXPrime/SoundFlow
+- Melanchall.DryWetMidi 8.0.3 — Copyright © Melanchall. https://github.com/melanchall/drywetmidi
+- BouncyCastle.Cryptography 2.7.0 — Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc.
+  https://www.bouncycastle.org
+- Microsoft.Data.Sqlite, .NET runtime — Copyright (c) .NET Foundation and Contributors. https://github.com/dotnet
+- Microsoft.ML.OnnxRuntime 1.32 (запуск модели Beat This! / runs the Beat This! model) — Copyright (c) Microsoft Corporation.
+  https://github.com/microsoft/onnxruntime
+- Beat This! small0 (модель долей и первых долей такта / beat and downbeat model, файл models/BeatThisSmall.onnx) —
+  Copyright (c) 2024 Institute of Computational Perception, JKU Linz. https://github.com/CPJKU/beat_this
+  (полный текст — LICENSE-BeatThis.txt рядом с этим файлом)
+
+Лицензия Apache 2.0 / Apache License 2.0
+----------------------------------------
+- SQLitePCLRaw (зависимость Microsoft.Data.Sqlite) — Copyright 2014-2024 SourceGear, LLC.
+  https://github.com/ericsink/SQLitePCL.raw — текст лицензии: https://www.apache.org/licenses/LICENSE-2.0
+
+Общественное достояние / Public domain
+--------------------------------------
+- SQLite — https://www.sqlite.org/copyright.html
+
+GNU Lesser General Public License 2.1 (полный текст — LICENSE-LGPL-2.1.txt рядом с этим файлом)
+--------------------------------------------------------------------------------------------
+- TagLibSharp 2.3.0 — Copyright (c) 2006-2007 Brian Nickel, Copyright (c) 2009-2020 other contributors.
+  Исходный код / source: https://github.com/mono/taglib-sharp (тег v2.3.0). Файл в программе: TagLibSharp.dll.
+- FFmpeg (внутри soundflow-ffmpeg.dll из SoundFlow.Codecs.FFMpeg 1.4.2) — Copyright (c) the FFmpeg developers.
+  Собран без GPL и nonfree (--disable-gpl --disable-nonfree, по сведениям SoundFlow).
+  Исходный код FFmpeg: https://ffmpeg.org/download.html; обёртка SoundFlow: https://github.com/LSXPrime/SoundFlow
+  FFmpeg is a trademark of Fabrice Bellard.
+
+Право на замену библиотек LGPL / Replacing the LGPL libraries
+- TagLibSharp.dll и soundflow-ffmpeg.dll — отдельные файлы в папке программы, их можно заменить совместимой сборкой.
+  TagLibSharp.dll and soundflow-ffmpeg.dll are separate files in the program folder and may be replaced with
+  a compatible build.
+
+SIL Open Font License 1.1 (полный текст — LICENSE-OFL-1.1.txt рядом с этим файлом)
+--------------------------------------------------------------------------------
+- Шрифт Inter / Inter typeface (в Avalonia.Fonts.Inter) — Copyright (c) 2016 The Inter Project Authors.
+  https://github.com/rsms/inter
+
+---------------------------------------------------------------------------------------------------------------
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of
+the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

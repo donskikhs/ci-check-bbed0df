@@ -1,0 +1,13 @@
+{
+  "На новом месте в медиатеке уже есть «{0}». Уберите из медиатеки то, что там добавлено, и укажите новое место снова: метки, оценки и плейлисты прежней папки сохранятся.": [
+    "The library already has “{0}” at the new location. Remove what was added there from the library and set the new location again: the cues, ratings and playlists of the old folder will be kept.",
+    "媒体库在新位置已有“{0}”。请先从媒体库中移除那里已添加的内容，然后重新指定新位置：原文件夹的标记点、评分和播放列表都会保留。",
+    "La biblioteca ya tiene «{0}» en la nueva ubicación. Quita de la biblioteca lo que se añadió allí e indica de nuevo la ubicación: se conservarán las marcas, valoraciones y listas de la carpeta anterior.",
+    "La bibliothèque contient déjà « {0} » au nouvel emplacement. Retirez de la bibliothèque ce qui y a été ajouté, puis indiquez de nouveau l’emplacement : les repères, notes et playlists de l’ancien dossier seront conservés.",
+    "Am neuen Ort ist „{0}“ bereits in der Mediathek. Entfernen Sie das dort Hinzugefügte aus der Mediathek und geben Sie den neuen Ort erneut an: Cues, Bewertungen und Playlists des bisherigen Ordners bleiben erhalten.",
+    "A biblioteca já tem “{0}” no novo local. Remova da biblioteca o que foi adicionado ali e indique o novo local outra vez: os cues, as avaliações e as playlists da pasta anterior serão mantidos.",
+    "新しい場所の「{0}」はすでにライブラリにあります。そこに追加した項目をライブラリから外してから、もう一度新しい場所を指定してください。元のフォルダのキュー、評価、プレイリストは保持されます。",
+    "새 위치의 ‘{0}’이(가) 이미 라이브러리에 있습니다. 그곳에 추가된 항목을 라이브러리에서 제거한 뒤 새 위치를 다시 지정하세요. 이전 폴더의 큐, 평점, 재생목록은 유지됩니다.",
+    "Yeni konumdaki “{0}” kitaplıkta zaten var. Oraya eklenenleri kitaplıktan kaldırın ve yeni konumu yeniden belirtin: eski klasörün işaretleri, puanları ve çalma listeleri korunur."
+  ]
+}

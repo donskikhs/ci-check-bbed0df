@@ -1,0 +1,75 @@
+using Avalonia;
+using Avalonia.Media;
+
+namespace Donskikh.App;
+
+/// <summary>Волна нового трека во время перехода: его уровни, место в нём (0–1) и сколько перехода прошло (0–1).</summary>
+public sealed record IncomingWave(float[] Levels, double Progress, double Mix)
+{
+    /// <summary>Уходящий трек бледнеет, новый проявляется — к концу перехода его волна уже на месте.</summary>
+    public double OutgoingOpacity => 1 - 0.8 * Math.Clamp(Mix, 0, 1);
+    public double Opacity => 0.3 + 0.7 * Math.Clamp(Mix, 0, 1);
+}
+
+/// <summary>
+/// Столбики волны строятся один раз на трек и размер (Mac 1.1.14, «ноутбук греется»): кадр — две готовые фигуры
+/// (сыгранная часть — обрезкой), а не пересчёт по столбику.
+/// </summary>
+internal sealed class WaveBars
+{
+    private const double BarWidth = 2, BarGap = 1;
+    private StreamGeometry? _bars;
+    private float[]? _levels;
+    private Size _size;
+
+    /// <summary>Сколько раз строились столбики (для теста: не каждый кадр).</summary>
+    public int Built { get; private set; }
+
+    /// <param name="inset">На сколько самый высокий столбик ниже отведённой высоты.</param>
+    public StreamGeometry Get(float[] levels, double w, double h, double inset)
+    {
+        var size = new Size(w, h);
+        if (_bars != null && ReferenceEquals(_levels, levels) && _size == size) return _bars;
+        var count = Math.Max(1, (int)(w / (BarWidth + BarGap)));
+        var bars = new Audio.Waveform(levels).Resampled(count);
+        var step = w / count;
+        var geometry = new StreamGeometry();
+        using (var g = geometry.Open())
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var barH = Math.Max(1.5, bars[i] * (h - inset));
+                var r = new Rect(i * step, h / 2 - barH / 2, Math.Max(1, step - BarGap), barH);
+                g.BeginFigure(r.TopLeft, true);
+                g.LineTo(r.TopRight);
+                g.LineTo(r.BottomRight);
+                g.LineTo(r.BottomLeft);
+                g.EndFigure(true);
+            }
+        }
+        (_bars, _levels, _size) = (geometry, levels, size);
+        Built++;
+        return geometry;
+    }
+
+    /// <summary>Волна и сыгранная часть; рисовать в координатах полосы волны (0…h).</summary>
+    public void Draw(DrawingContext context, float[] levels, double w, double h, double inset, double progress, IBrush rest, IBrush played)
+    {
+        var bars = Get(levels, w, h, inset);
+        context.DrawGeometry(rest, null, bars);
+        if (progress <= 0) return;
+        using (context.PushClip(new Rect(0, 0, w * progress, h))) context.DrawGeometry(played, null, bars);
+    }
+
+    /// <summary>Волна нового трека поверх побледневшей уходящей, с меткой места.</summary>
+    public void DrawIncoming(DrawingContext context, IncomingWave wave, double top, double w, double h, double inset, IBrush rest, IBrush played)
+    {
+        using (context.PushOpacity(wave.Opacity))
+        using (context.PushTransform(Matrix.CreateTranslation(0, top)))
+        {
+            var progress = Math.Clamp(wave.Progress, 0, 1);
+            Draw(context, wave.Levels, w, h, inset, progress, rest, played);
+            context.FillRectangle(Brushes.White, new Rect(Math.Clamp(w * progress - 1, 0, Math.Max(0, w - 2)), 0, 2, h));
+        }
+    }
+}

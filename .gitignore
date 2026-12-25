@@ -1,0 +1,10 @@
+bin/
+obj/
+artifacts/
+installer/Output/
+*.user
+.vs/
+TestResults/
+
+# Файлы для прослушивания (музыка автора) — не в репозиторий
+Для проверки/

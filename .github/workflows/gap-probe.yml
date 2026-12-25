@@ -1,0 +1,25 @@
+name: gap-probe
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: windows-latest
+    env: { DOTNET_CLI_TELEMETRY_OPTOUT: 1 }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with: { dotnet-version: '10.0.x' }
+      - run: dotnet build tools/gapprobe -c Release -o probe
+      - name: probe
+        shell: pwsh
+        run: |
+          [Console]::OutputEncoding=[Text.Encoding]::UTF8
+          $r=@()
+          foreach($hog in 0,4,8){ foreach($c in @("0","Lowest","0"),@("1","Lowest","0"),@("1","Lowest","1"),@("1","BelowNormal","0"),@("1","BelowNormal","1"),@("2","Lowest","0"),@("2","BelowNormal","0")){
+            $h=$null; if($hog){ $h=Start-Process python -ArgumentList "tools/gapprobe/hog.py",$hog,"75" -PassThru -WindowStyle Hidden }
+            $o = & ./probe/gapprobe.exe 30 0 $c[0] $c[1] $c[2] 2>&1 | Out-String
+            $r += "hog=$hog " + $o.Trim(); Write-Host $r[-1]
+            if($h){ taskkill /T /F /PID $h.Id | Out-Null }
+          } }
+          Set-Content probe.txt $r -Encoding utf8

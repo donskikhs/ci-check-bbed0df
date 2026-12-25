@@ -1,0 +1,35 @@
+{
+"Метки и петли (Ctrl+Alt+C)": [
+"Cues and loops (Ctrl+Alt+C)",
+"标记和循环 (Ctrl+Alt+C)",
+"Marcas y bucles (Ctrl+Alt+C)",
+"Repères et boucles (Ctrl+Alt+C)",
+"Cues und Loops (Ctrl+Alt+C)",
+"Marcas e loops (Ctrl+Alt+C)",
+"キューとループ (Ctrl+Alt+C)",
+"큐와 루프 (Ctrl+Alt+C)",
+"İşaretler ve döngüler (Ctrl+Alt+C)"
+],
+"Метки, петли и Beat Jump": [
+"Cues, loops and Beat Jump",
+"标记、循环与 Beat Jump",
+"Marcas, bucles y Beat Jump",
+"Repères, boucles et Beat Jump",
+"Cues, Loops und Beat Jump",
+"Marcas, loops e Beat Jump",
+"キュー、ループ、Beat Jump",
+"큐, 루프, Beat Jump",
+"İşaretler, döngüler ve Beat Jump"
+],
+"Панель над плеером: 1–8 — метки (hot cue). Щелчок по пустой ячейке — метка в текущем месте, по занятой — переход к ней (или клавиши 1–8); Shift+щелчок — удалить. «Нач.», «Кон.» и «Петля» — своя петля; 1–32 — петля на столько долей; стрелки — Beat Jump. Скрыть или показать панель — меню DJ → «Метки и петли». Метки на увеличенной волне и границы трека — правый щелчок по треку → «Границы и метки…».": [
+"The bar above the player: 1–8 are hot cues. Click an empty pad to set a cue at the current position, a filled one to jump to it (or keys 1–8); Shift+click deletes. “In”, “Out” and “Loop” make your own loop; 1–32 loop that many beats; the arrows are Beat Jump. Show or hide the bar in the DJ menu → “Cues and loops”. Cues on the zoomed waveform and track bounds: right-click a track → “Bounds and cues…”.",
+"播放器上方的面板：1–8 为热标记。点击空格在当前位置设置标记，点击已有标记跳转（或按 1–8）；Shift+点击删除。“入点”“出点”“循环”可自定义循环；1–32 按拍数循环；箭头为 Beat Jump。在 DJ 菜单 →“标记与循环”中显示或隐藏面板。放大波形上的标记和曲目边界：右键曲目 →“边界与标记…”。",
+"Barra sobre el reproductor: 1–8 son hot cues. Clic en una celda vacía: marca en la posición actual; en una ocupada: salto a ella (o teclas 1–8); Mayús+clic la borra. «Ent.», «Sal.» y «Bucle»: tu propio bucle; 1–32: bucle de tantos tiempos; las flechas son Beat Jump. Mostrar u ocultar la barra: menú DJ → «Marcas y bucles». Marcas en la onda ampliada y límites de la pista: clic derecho en la pista → «Límites y marcas…».",
+"Barre au-dessus du lecteur : 1–8 sont les hot cues. Clic sur une case vide : repère à la position actuelle ; sur une case remplie : saut vers lui (ou touches 1–8) ; Maj+clic le supprime. « Déb. », « Fin » et « Boucle » : votre boucle ; 1–32 : boucle de autant de temps ; les flèches font le Beat Jump. Afficher ou masquer la barre : menu DJ → « Repères et boucles ». Repères sur la forme d'onde agrandie et limites du morceau : clic droit sur le morceau → « Limites et repères… ».",
+"Leiste über dem Player: 1–8 sind Hot Cues. Klick auf ein leeres Feld setzt einen Cue an der aktuellen Stelle, auf ein belegtes springt dorthin (oder Tasten 1–8); Umschalt+Klick löscht. „Anf.“, „Ende“ und „Loop“ – eigener Loop; 1–32 – Loop über so viele Schläge; die Pfeile sind Beat Jump. Leiste ein- oder ausblenden: Menü DJ → „Cues und Loops“. Cues auf der vergrößerten Wellenform und Titelgrenzen: Rechtsklick auf den Titel → „Grenzen und Cues…“.",
+"Barra acima do player: 1–8 são hot cues. Clique numa célula vazia para marcar a posição atual, numa ocupada para saltar até ela (ou teclas 1–8); Shift+clique apaga. «Ini.», «Fim» e «Loop»: seu próprio loop; 1–32: loop de tantos tempos; as setas são Beat Jump. Mostrar ou ocultar a barra: menu DJ → «Marcas e loops». Marcas na onda ampliada e limites da faixa: clique direito na faixa → «Limites e marcas…».",
+"プレーヤー上のバー：1–8 はホットキュー。空のパッドをクリックすると現在位置にキュー、設定済みならそこへジャンプ（1–8 キーでも可）。Shift+クリックで削除。「開始」「終了」「ループ」で自分のループ、1–32 はその拍数のループ、矢印は Beat Jump。バーの表示/非表示は DJ メニュー →「キューとループ」。拡大波形上のキューと曲の範囲は、曲を右クリック →「範囲とキュー…」。",
+"플레이어 위의 막대: 1–8은 핫 큐입니다. 빈 칸을 클릭하면 현재 위치에 큐, 채워진 칸은 그 위치로 이동(또는 1–8 키), Shift+클릭은 삭제. «시작», «끝», «루프»로 직접 루프, 1–32는 그만큼의 박자 루프, 화살표는 Beat Jump. 막대 보이기/숨기기: DJ 메뉴 → «큐와 루프». 확대 파형의 큐와 트랙 범위: 트랙 오른쪽 클릭 → «범위와 큐…».",
+"Oynatıcının üstündeki çubuk: 1–8 hot cue'lardır. Boş hücreye tıklamak geçerli konuma işaret koyar, dolu olana tıklamak oraya atlar (veya 1–8 tuşları); Shift+tık siler. «Baş.», «Son» ve «Döngü» — kendi döngünüz; 1–32 — o kadar vuruşluk döngü; oklar Beat Jump'tır. Çubuğu göster/gizle: DJ menüsü → «İşaretler ve döngüler». Büyütülmüş dalga formunda işaretler ve parça sınırları: parçaya sağ tıklayın → «Sınırlar ve işaretler…»."
+]
+}

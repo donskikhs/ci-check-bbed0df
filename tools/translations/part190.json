@@ -1,0 +1,19 @@
+{
+ "В этом списке нет треков": ["This list has no tracks", "此列表中没有曲目", "Esta lista no tiene pistas", "Cette liste ne contient aucun morceau", "Diese Liste enthält keine Titel", "Esta lista não tem faixas", "このリストには曲がありません", "이 목록에 트랙이 없습니다", "Bu listede parça yok"],
+ "Выйти из программы": ["Quit", "退出", "Salir", "Quitter", "Beenden", "Sair", "終了", "종료", "Çık"],
+ "Закрыть программу": ["Quit the app", "退出程序", "Cerrar la aplicación", "Quitter l’application", "Programm beenden", "Fechar o aplicativo", "アプリを終了", "앱 종료", "Uygulamayı kapat"],
+ "Какой список показать": ["Which list to show", "显示哪个列表", "Qué lista mostrar", "Liste à afficher", "Welche Liste anzeigen", "Qual lista mostrar", "表示するリスト", "표시할 목록", "Gösterilecek liste"],
+ "Метки (HOT CUE)": ["Cues (HOT CUE)", "标记 (HOT CUE)", "Marcas (HOT CUE)", "Repères (HOT CUE)", "Marker (HOT CUE)", "Marcas (HOT CUE)", "キュー (HOT CUE)", "큐 (HOT CUE)", "İşaretler (HOT CUE)"],
+ "Очередь пуста — дважды щёлкните трек в любом списке": ["The queue is empty — double-click a track in any list", "队列为空 — 在任意列表中双击曲目", "La cola está vacía: haz doble clic en una pista de cualquier lista", "La file d’attente est vide — double-cliquez sur un morceau dans une liste", "Die Warteschlange ist leer – doppelklicken Sie auf einen Titel in einer beliebigen Liste", "A fila está vazia — clique duas vezes em uma faixa em qualquer lista", "キューは空です — いずれかのリストで曲をダブルクリックしてください", "대기열이 비어 있습니다 — 아무 목록에서 트랙을 두 번 클릭하세요", "Sıra boş — herhangi bir listede bir parçaya çift tıklayın"],
+ "Панель меток": ["Cue panel", "标记面板", "Panel de marcas", "Panneau des repères", "Marker-Leiste", "Painel de marcas", "キューパネル", "큐 패널", "İşaret paneli"],
+ "Панель меток: что показывать": ["Cue panel: what to show", "标记面板：显示内容", "Panel de marcas: qué mostrar", "Panneau des repères : éléments affichés", "Marker-Leiste: was anzeigen", "Painel de marcas: o que mostrar", "キューパネル：表示する項目", "큐 패널: 표시할 항목", "İşaret paneli: neler gösterilsin"],
+ "Поиск в списке (Ctrl+F)": ["Search in list (Ctrl+F)", "在列表中搜索 (Ctrl+F)", "Buscar en la lista (Ctrl+F)", "Rechercher dans la liste (Ctrl+F)", "In der Liste suchen (Strg+F)", "Pesquisar na lista (Ctrl+F)", "リスト内を検索 (Ctrl+F)", "목록에서 검색 (Ctrl+F)", "Listede ara (Ctrl+F)"],
+ "Показать то, что играет": ["Show what is playing", "显示正在播放的内容", "Mostrar lo que se está reproduciendo", "Afficher ce qui est en lecture", "Anzeigen, was gerade läuft", "Mostrar o que está tocando", "再生中のものを表示", "재생 중인 항목 보기", "Çalanı göster"],
+ "Полный плеер с медиатекой": ["Full player with library", "带媒体库的完整播放器", "Reproductor completo con biblioteca", "Lecteur complet avec bibliothèque", "Vollständiger Player mit Mediathek", "Player completo com biblioteca", "ライブラリ付きフルプレーヤー", "라이브러리가 있는 전체 플레이어", "Kitaplıklı tam oynatıcı"],
+ "Поставить метку здесь": ["Set cue here", "在此处设置标记", "Poner marca aquí", "Placer un repère ici", "Marker hier setzen", "Colocar marca aqui", "ここにキューを設定", "여기에 큐 설정", "Buraya işaret koy"],
+ "Предыдущий список": ["Previous list", "上一个列表", "Lista anterior", "Liste précédente", "Vorherige Liste", "Lista anterior", "前のリスト", "이전 목록", "Önceki liste"],
+ "Развернуть: средний плеер": ["Expand: medium player", "展开：中型播放器", "Ampliar: reproductor mediano", "Agrandir : lecteur moyen", "Vergrößern: mittlerer Player", "Expandir: player médio", "拡大：ミディアムプレーヤー", "확장: 중간 플레이어", "Genişlet: orta oynatıcı"],
+ "Свернуть": ["Minimize", "最小化", "Minimizar", "Réduire", "Minimieren", "Minimizar", "最小化", "최소화", "Simge durumuna küçült"],
+ "Следующий список": ["Next list", "下一个列表", "Lista siguiente", "Liste suivante", "Nächste Liste", "Próxima lista", "次のリスト", "다음 목록", "Sonraki liste"],
+ "Сохранённые петли": ["Saved loops", "已保存的循环", "Bucles guardados", "Boucles enregistrées", "Gespeicherte Loops", "Loops salvos", "保存済みループ", "저장된 루프", "Kayıtlı döngüler"]
+}

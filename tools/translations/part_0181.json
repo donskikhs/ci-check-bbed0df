@@ -1,0 +1,79 @@
+{
+  "Цвет…": [
+    "Color…",
+    "颜色…",
+    "Color…",
+    "Couleur…",
+    "Farbe…",
+    "Cor…",
+    "色…",
+    "색상…",
+    "Renk…"
+  ],
+  "Обновления Windows доступны по подтверждённому ключу дона.": [
+    "Windows updates are available with a confirmed donor key.",
+    "Windows 更新需要已确认的捐助者密钥。",
+    "Las actualizaciones de Windows están disponibles con una clave de donante confirmada.",
+    "Les mises à jour Windows sont disponibles avec une clé de donateur confirmée.",
+    "Windows-Updates sind mit einem bestätigten Spenderschlüssel verfügbar.",
+    "As atualizações do Windows estão disponíveis com uma chave de doador confirmada.",
+    "Windows のアップデートは確認済みのドナーキーで利用できます。",
+    "Windows 업데이트는 확인된 후원자 키로 이용할 수 있습니다.",
+    "Windows güncellemeleri onaylı bağışçı anahtarıyla kullanılabilir."
+  ],
+  "Подтвердите доступ дона, чтобы скачать обновление.": [
+    "Confirm donor access to download the update.",
+    "请确认捐助者身份以下载更新。",
+    "Confirma el acceso de donante para descargar la actualización.",
+    "Confirmez l’accès donateur pour télécharger la mise à jour.",
+    "Bestätigen Sie den Spenderzugang, um das Update herunterzuladen.",
+    "Confirme o acesso de doador para baixar a atualização.",
+    "アップデートをダウンロードするにはドナーアクセスを確認してください。",
+    "업데이트를 다운로드하려면 후원자 인증을 해 주세요.",
+    "Güncellemeyi indirmek için bağışçı erişimini onaylayın."
+  ],
+  "Сервер не выдал ссылку на установщик Windows.": [
+    "The server did not provide a link to the Windows installer.",
+    "服务器未提供 Windows 安装程序的链接。",
+    "El servidor no proporcionó el enlace al instalador de Windows.",
+    "Le serveur n’a pas fourni de lien vers le programme d’installation Windows.",
+    "Der Server hat keinen Link zum Windows-Installationsprogramm geliefert.",
+    "O servidor não forneceu o link para o instalador do Windows.",
+    "サーバーが Windows インストーラーのリンクを返しませんでした。",
+    "서버가 Windows 설치 프로그램 링크를 제공하지 않았습니다.",
+    "Sunucu Windows yükleyicisinin bağlantısını vermedi."
+  ],
+  "Сервер отвечает, но канал обновлений Windows ещё недоступен.": [
+    "The server responds, but the Windows update channel is not available yet.",
+    "服务器有响应，但 Windows 更新通道尚不可用。",
+    "El servidor responde, pero el canal de actualizaciones de Windows aún no está disponible.",
+    "Le serveur répond, mais le canal de mises à jour Windows n’est pas encore disponible.",
+    "Der Server antwortet, aber der Windows-Updatekanal ist noch nicht verfügbar.",
+    "O servidor responde, mas o canal de atualizações do Windows ainda não está disponível.",
+    "サーバーは応答していますが、Windows のアップデートチャンネルはまだ利用できません。",
+    "서버는 응답하지만 Windows 업데이트 채널은 아직 사용할 수 없습니다.",
+    "Sunucu yanıt veriyor ancak Windows güncelleme kanalı henüz kullanılamıyor."
+  ],
+  "Сервер отклонил ключ дона для этого компьютера.": [
+    "The server rejected the donor key for this computer.",
+    "服务器拒绝了此电脑的捐助者密钥。",
+    "El servidor rechazó la clave de donante para este equipo.",
+    "Le serveur a refusé la clé de donateur pour cet ordinateur.",
+    "Der Server hat den Spenderschlüssel für diesen Computer abgelehnt.",
+    "O servidor recusou a chave de doador para este computador.",
+    "サーバーはこのコンピューターのドナーキーを拒否しました。",
+    "서버가 이 컴퓨터의 후원자 키를 거부했습니다.",
+    "Sunucu bu bilgisayar için bağışçı anahtarını reddetti."
+  ],
+  "Баланс и устройство вывода": [
+    "Balance and output device",
+    "平衡与输出设备",
+    "Balance y dispositivo de salida",
+    "Balance et périphérique de sortie",
+    "Balance und Ausgabegerät",
+    "Balanço e dispositivo de saída",
+    "バランスと出力デバイス",
+    "밸런스 및 출력 장치",
+    "Denge ve çıkış aygıtı"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+"{0} — переставить": ["{0} — move here", "{0} — 移到此处", "{0} — mover aquí", "{0} — déplacer ici", "{0} — hierher verschieben", "{0} — mover para cá", "{0} — ここへ移動", "{0} — 여기로 이동", "{0} — buraya taşı"],
+"Перейти к метке": ["Go to cue", "跳转到标记", "Ir a la marca", "Aller au repère", "Zum Cue springen", "Ir para a marca", "キューへ移動", "큐로 이동", "İşarete git"],
+"Поставить метку здесь": ["Set cue here", "在此设置标记", "Poner marca aquí", "Placer un repère ici", "Cue hier setzen", "Marcar aqui", "ここにキューを設定", "여기에 큐 설정", "Buraya işaret koy"],
+"Удалить метку": ["Delete cue", "删除标记", "Eliminar marca", "Supprimer le repère", "Cue löschen", "Excluir marca", "キューを削除", "큐 삭제", "İşareti sil"],
+"Музыкальная библиотека": ["Music Library", "音乐库", "Biblioteca musical", "Bibliothèque musicale", "Musikbibliothek", "Biblioteca musical", "ミュージックライブラリ", "음악 라이브러리", "Müzik kitaplığı"],
+"Медиатека": ["Library", "资料库", "Biblioteca", "Bibliothèque", "Mediathek", "Biblioteca", "ライブラリ", "보관함", "Arşiv"],
+"Папки": ["Folders", "文件夹", "Carpetas", "Dossiers", "Ordner", "Pastas", "フォルダ", "폴더", "Klasörler"],
+"Плейлисты": ["Playlists", "播放列表", "Listas", "Playlists", "Playlists", "Playlists", "プレイリスト", "플레이리스트", "Çalma listeleri"],
+"Закреплённые": ["Pinned", "已固定", "Fijados", "Épinglés", "Angeheftet", "Fixados", "ピン留め", "고정됨", "Sabitlenenler"]
+}

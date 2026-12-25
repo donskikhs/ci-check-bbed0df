@@ -1,0 +1,347 @@
+# Проверка звука по-настоящему на Windows (облако): виртуальная звуковая карта (Scream), плеер играет
+# тестовую музыку, звук с устройства записывается (WASAPI loopback) и проверяется: склейка без пауз и щелчков,
+# переход автосведения. Плюс панель «Сейчас играет» (SMTC), глобальная горячая клавиша и японский интерфейс.
+# Отдельно от основной сборки: зависит от драйвера виртуальной карты.
+name: windows-sound
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  sound:
+    runs-on: windows-latest
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 1
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Публикация (win-x64)
+        run: dotnet publish src/Donskikh.App -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -o artifacts/win-x64
+
+      - name: Виртуальная звуковая карта (Scream) и служба звука
+        shell: powershell
+        run: |
+          $ErrorActionPreference = "Stop"
+          Set-Service Audiosrv -StartupType Automatic
+          Start-Service Audiosrv
+          Invoke-WebRequest https://github.com/duncanthrax/scream/releases/download/4.0/Scream4.0.zip -OutFile Scream.zip
+          Expand-Archive Scream.zip -DestinationPath Scream
+          Get-ChildItem -Recurse Scream | Select-Object -First 40 FullName
+          $inf = Get-ChildItem -Recurse Scream -Filter Scream.inf | Where-Object { $_.FullName -match 'x64' } | Select-Object -First 1
+          $cat = Join-Path $inf.DirectoryName "Scream.cat"
+          $devcon = Get-ChildItem -Recurse Scream -Filter devcon-x64.exe | Select-Object -First 1
+          # Каталог драйвера подписывается своим сертификатом, которому доверяет эта (временная) машина.
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=DONSKIKH CI Scream" -CertStoreLocation Cert:\LocalMachine\My
+          Export-Certificate -Cert $cert -FilePath scream.cer | Out-Null
+          Import-Certificate -FilePath scream.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          Import-Certificate -FilePath scream.cer -CertStoreLocation Cert:\LocalMachine\TrustedPublisher | Out-Null
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $signtool.FullName sign /v /fd SHA256 /sha1 $cert.Thumbprint /sm $cat
+          & $devcon.FullName install $inf.FullName "*Scream"
+          Start-Sleep -Seconds 5
+          Get-CimInstance Win32_SoundDevice | Format-Table Name, Status -AutoSize
+
+      - name: «Не переходить к следующему треку» — тест окна с настоящим звуком
+        run: dotnet test tests/Donskikh.App.Tests -c Release --filter "FullyQualifiedName~StopAfterTrack" --logger "console;verbosity=normal"
+
+      - name: Тестовая музыка
+        run: python tools/sound_check.py make artifacts/music
+
+      - name: Склейка без пауз (3 куска одного синуса)
+        shell: pwsh
+        env:
+          DONSKIKH_LIBRARY_NAME: SoundGapless
+        run: |
+          New-Item -ItemType Directory -Force artifacts/sound | Out-Null
+          $rec = Join-Path (Resolve-Path artifacts/sound).Path "gapless.wav"
+          $music = (Resolve-Path artifacts/music/gapless).Path
+          $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$music`"", "--play", "--record", "`"$rec`"", "--run-seconds", "10") -PassThru
+          if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id; throw "Плеер не закрылся сам" }
+          $log = Join-Path $env:LOCALAPPDATA "DONSKIKH\Media Player\Libraries\SoundGapless\Logs\player.log"
+          Copy-Item $log artifacts/sound/gapless.log; Get-Content $log | Select-Object -Last 25
+          python tools/sound_check.py check $rec 7.5 0.05 --name "склейка" --sine 440
+          if ($LASTEXITCODE -ne 0) { throw "Склейка — ошибка" }
+
+      - name: Плеер работает 3 минуты и закрывается крестиком (отчёт тестера 02.12)
+        shell: pwsh
+        run: |
+          # Как у человека: не «проверочное» закрытие по таймеру, а крестик окна (WM_CLOSE). Вопрос «Закрыть?» выключен.
+          $data = Join-Path (Resolve-Path artifacts).Path "close-test"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content -Path (Join-Path $data "ui.json") -Value '{"confirmQuit":false}' -Encoding utf8
+          $env:DONSKIKH_DATA_DIR = $data
+          $music = (Resolve-Path artifacts/music/gapless).Path
+          $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$music`"", "--play", "--repeat-all") -PassThru
+          $fail = @()
+          for ($i = 0; $i -lt 18; $i++) { Start-Sleep 10; if ($p.HasExited) { $fail += "плеер пропал через $(($i + 1) * 10) с (код $($p.ExitCode))"; break } }
+          if (-not $p.HasExited) {
+            $null = $p.CloseMainWindow()
+            $sw = [Diagnostics.Stopwatch]::StartNew()
+            if (-not $p.WaitForExit(15000)) { $fail += "после крестика процесс не завершился за 15 с"; Stop-Process -Id $p.Id -Force }
+            else { Write-Host "Закрылся за $($sw.ElapsedMilliseconds) мс, код $($p.ExitCode)" }
+          }
+          $log = Get-ChildItem $data -Recurse -Filter player.log | Select-Object -First 1
+          Copy-Item $log.FullName artifacts/sound/close-test.log
+          Get-Content $log.FullName | Select-Object -Last 30
+          if (-not (Select-String -Path $log.FullName -Pattern "Медиатека закрыта" -Quiet)) { $fail += "в журнале нет «Медиатека закрыта»" }
+          # Второй запуск: прошлый должен считаться закрытым нормально, горячие клавиши — свободны.
+          $p2 = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--run-seconds", "8") -PassThru
+          if (-not $p2.WaitForExit(60000)) { Stop-Process -Id $p2.Id -Force; $fail += "второй запуск не закрылся" }
+          $tail = Get-Content $log.FullName | Select-Object -Last 40
+          if ($tail -match "завершился неожиданно") { $fail += "второй запуск: «прошлый завершился неожиданно»" }
+          if ($tail -match "Горячие клавиши заняты") { $fail += "второй запуск: горячие клавиши заняты" }
+          if ($tail -match "Ещё один процесс плеера") { $fail += "второй запуск: остался прежний процесс" }
+          $env:DONSKIKH_DATA_DIR = ""
+          if ($fail) { throw ("Закрытие: " + ($fail -join "; ")) }
+
+      - name: Автосведение — кроссфейд
+        shell: pwsh
+        env:
+          DONSKIKH_LIBRARY_NAME: SoundAutomix
+        run: |
+          $rec = Join-Path (Resolve-Path artifacts/sound).Path "automix.wav"
+          $music = (Resolve-Path artifacts/music/automix).Path
+          $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$music`"", "--play", "--automix", "crossfade", "--record", "`"$rec`"", "--run-seconds", "17") -PassThru
+          if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id; throw "Плеер не закрылся сам" }
+          $log = Join-Path $env:LOCALAPPDATA "DONSKIKH\Media Player\Libraries\SoundAutomix\Logs\player.log"
+          Copy-Item $log artifacts/sound/automix.log; Get-Content $log | Select-Object -Last 25
+          # Два трека по 8 с с наложением 3 с — около 13 с звучания; без наложения было бы 16 с.
+          python tools/sound_check.py check $rec 13 1.0 --name "автосведение"
+          if ($LASTEXITCODE -ne 0) { throw "Автосведение — ошибка" }
+
+      - name: Склейка в FLAC, MP3 и M4A (AAC) — те же 3 куска синуса
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress | Out-Null
+          $fail = @()
+          foreach ($f in @(@{ ext = "flac"; args = @("-c:a", "flac") }, @{ ext = "mp3"; args = @("-c:a", "libmp3lame", "-b:a", "320k") }, @{ ext = "m4a"; args = @("-c:a", "aac", "-b:a", "256k") })) {
+            $dir = New-Item -ItemType Directory -Force "artifacts/music/gapless-$($f.ext)"
+            foreach ($wav in Get-ChildItem artifacts/music/gapless/*.wav) {
+              ffmpeg -hide_banner -loglevel error -y -i $wav.FullName @($f.args) (Join-Path $dir ($wav.BaseName + "." + $f.ext))
+            }
+            $env:DONSKIKH_LIBRARY_NAME = "Gapless-$($f.ext)"
+            $rec = Join-Path (Resolve-Path artifacts/sound).Path "gapless-$($f.ext).wav"
+            # Сначала анализ (иначе облачная машина занята им во время записи и запись теряет куски), затем игра.
+            $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$($dir.FullName)`"", "--wait-analysis", "--play", "--record", "`"$rec`"", "--run-seconds", "10") -PassThru
+            if (-not $p.WaitForExit(120000)) { Stop-Process -Id $p.Id; throw "Плеер не закрылся сам" }
+            Copy-Item (Join-Path $env:LOCALAPPDATA "DONSKIKH\Media Player\Libraries\Gapless-$($f.ext)\Logs\player.log") "artifacts/sound/gapless-$($f.ext).log"
+            # MP3: каждый кусок сжат отдельно — край куска воспроизводится не идеально (свойство формата);
+            # точность склейки проверяется по фазе синуса — до отсчёта.
+            $extra = @("--sine", "440"); if ($f.ext -eq "mp3") { $extra += "--lossy" }
+            python tools/sound_check.py check $rec 7.5 0.05 --name "склейка $($f.ext)" @extra
+            if ($LASTEXITCODE -ne 0) { $fail += $f.ext }
+          }
+          if ($fail.Count -gt 0) { throw "Склейка с паузой или щелчком: $($fail -join ', ')" }
+
+      - name: Бит-сведение — бочка 124 и 128 BPM
+        shell: pwsh
+        env:
+          DONSKIKH_LIBRARY_NAME: SoundBeats
+        run: |
+          python tools/sound_check.py beats artifacts/music
+          $rec = Join-Path (Resolve-Path artifacts/sound).Path "beatmatch.wav"
+          $music = (Resolve-Path artifacts/music/beats).Path
+          # Анализ находит темп и сетку; переход 4 такта, начало — за 20 с до конца первого трека.
+          $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$music`"", "--wait-analysis", "--play", "--automix", "beatmatch:4", "--seek-end", "20", "--record", "`"$rec`"", "--run-seconds", "30") -PassThru
+          if (-not $p.WaitForExit(240000)) { Stop-Process -Id $p.Id; throw "Плеер не закрылся сам" }
+          $log = Join-Path $env:LOCALAPPDATA "DONSKIKH\Media Player\Libraries\SoundBeats\Logs\player.log"
+          Copy-Item $log artifacts/sound/beatmatch.log; Get-Content $log | Select-String "Анализ перед|ереход|Проверка закончена"
+          if (-not (Select-String -Path $log -Pattern "Переход выполнен: beatmatch" -Quiet)) { throw "Бит-сведение не выполнено" }
+          python tools/sound_check.py beatcheck $rec --name "бит-сведение" --after 3
+          if ($LASTEXITCODE -ne 0) { throw "Бит-сведение — удары двоятся или пропадают" }
+
+      - name: Сведение по строению трека — вступление, «дроп», концовка
+        shell: pwsh
+        env:
+          DONSKIKH_LIBRARY_NAME: SoundDance
+        run: |
+          python tools/sound_check.py dance artifacts/music
+          $rec = Join-Path (Resolve-Path artifacts/sound).Path "structure.wav"
+          $music = (Resolve-Path artifacts/music/dance).Path
+          $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$music`"", "--wait-analysis", "--play", "--automix", "beatmatch", "--seek-end", "45", "--record", "`"$rec`"", "--run-seconds", "45") -PassThru
+          if (-not $p.WaitForExit(240000)) { Stop-Process -Id $p.Id; throw "Плеер не закрылся сам" }
+          $log = Join-Path $env:LOCALAPPDATA "DONSKIKH\Media Player\Libraries\SoundDance\Logs\player.log"
+          Copy-Item $log artifacts/sound/structure.log; Get-Content $log | Select-String "Анализ перед|ереход|Проверка закончена"
+          # Анализ находит строение, планировщик выбирает переход по нему (на «дроп» или по вступлению), переход выполняется.
+          if (-not (Select-String -Path $log -Pattern "Переход подготовлен: beatmatch \((drop|structure)\)" -Quiet)) { throw "Переход не по строению трека" }
+          if (-not (Select-String -Path $log -Pattern "Переход выполнен: beatmatch" -Quiet)) { throw "Переход не выполнен" }
+
+      - name: Панель «Сейчас играет» и горячая клавиша
+        shell: pwsh
+        run: |
+          # Обычный запуск, не по сценарию: с W7 запуски с --run-seconds панель медиа и сочетания нарочно не берут
+          # (чтобы проверки не отнимали их у настоящего плеера). Своя папка данных, вопрос о выходе выключен.
+          $data = Join-Path (Resolve-Path artifacts).Path "media-test"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content -Path (Join-Path $data "ui.json") -Value '{"confirmQuit":false}' -Encoding utf8
+          $env:DONSKIKH_DATA_DIR = $data
+          $music = (Resolve-Path artifacts/music/automix).Path
+          $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$music`"", "--play", "--repeat-all") -PassThru
+          Start-Sleep -Seconds 8
+          powershell -ExecutionPolicy Bypass -File scripts/ci/media_check.ps1
+          Start-Sleep -Seconds 3
+          $p.Refresh()
+          if ($p.MainWindowHandle -ne [IntPtr]::Zero) { $null = $p.CloseMainWindow() }
+          if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id -Force; throw "Плеер не закрылся" }
+          $env:DONSKIKH_DATA_DIR = ""
+          $log = Join-Path $data "Logs\player.log"
+          Copy-Item $log artifacts/sound/media.log; Get-Content $log | Select-Object -Last 25
+          $text = Get-Content $log -Raw
+          $smtc = $text -match "SMTC\) подключена"
+          $hotkey = $text -match "Горячая клавиша: PlayPause"
+          $paused = $text -match "Выход, звук до закрытия: дека \d основная Paused"
+          Write-Host "Итог: SMTC подключена — $smtc; горячая клавиша дошла — $hotkey; после неё пауза — $paused"
+          if (-not ($smtc -and $hotkey -and $paused)) { throw "Панель медиа или горячая клавиша не сработали" }
+
+      - name: Выключение Windows — плеер сохраняет очередь и выходит чисто (0.17.0)
+        shell: pwsh
+        run: |
+          # Как при выключении, перезагрузке и выходе из учётной записи: WM_QUERYENDSESSION, затем WM_ENDSESSION.
+          $data = Join-Path (Resolve-Path artifacts).Path "shutdown-test"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content -Path (Join-Path $data "ui.json") -Value '{"confirmQuit":false}' -Encoding utf8
+          $env:DONSKIKH_DATA_DIR = $data
+          $music = (Resolve-Path artifacts/music/gapless).Path
+          Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr SendMessage(System.IntPtr h, uint m, System.IntPtr w, System.IntPtr l);'
+          $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$music`"", "--play", "--repeat-all") -PassThru
+          Start-Sleep 12
+          $p.Refresh()
+          $h = $p.MainWindowHandle
+          if ($h -eq [IntPtr]::Zero) { Stop-Process -Id $p.Id -Force; throw "нет окна плеера" }
+          $ok = [W.U]::SendMessage($h, 0x11, [IntPtr]::Zero, [IntPtr]::new(0x80000000))
+          Write-Host "WM_QUERYENDSESSION → $ok"
+          $null = [W.U]::SendMessage($h, 0x16, [IntPtr]1, [IntPtr]::new(0x80000000))
+          # После WM_ENDSESSION Windows сама снимает процесс — здесь то же, через 3 с.
+          if (-not $p.WaitForExit(3000)) { Stop-Process -Id $p.Id -Force }
+          $log = Get-ChildItem $data -Recurse -Filter player.log | Select-Object -First 1
+          Copy-Item $log.FullName artifacts/sound/shutdown-test.log
+          Get-Content $log.FullName | Select-Object -Last 20
+          $fail = @()
+          if ($ok -eq [IntPtr]::Zero) { $fail += "плеер запретил завершение работы" }
+          if (-not (Select-String -Path $log.FullName -Pattern "Windows завершает работу \(выход из учётной записи\) — сохраняю очередь" -Quiet)) { $fail += "нет записи о сохранении очереди" }
+          if (-not (Select-String -Path $log.FullName -Pattern "Медиатека закрыта" -Quiet)) { $fail += "медиатека не закрыта до снятия процесса" }
+          # Следующий запуск: прошлый закрылся нормально.
+          $p2 = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--run-seconds", "8") -PassThru
+          if (-not $p2.WaitForExit(60000)) { Stop-Process -Id $p2.Id -Force; $fail += "второй запуск не закрылся" }
+          if ((Get-Content $log.FullName | Select-Object -Last 40) -match "завершился неожиданно") { $fail += "после выключения: «прошлый завершился неожиданно»" }
+          $env:DONSKIKH_DATA_DIR = ""
+          if ($fail) { throw ("Выключение: " + ($fail -join "; ")) }
+
+      - name: Перезапуск (смена языка, восстановление копии) — новый плеер ждёт выхода прежнего (0.17.0)
+        shell: pwsh
+        run: |
+          $data = Join-Path (Resolve-Path artifacts).Path "restart-test"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          Set-Content -Path (Join-Path $data "ui.json") -Value '{"confirmQuit":false}' -Encoding utf8
+          $env:DONSKIKH_DATA_DIR = $data
+          $exe = "artifacts/win-x64/DONSKIKH Media Player.exe"
+          $first = Start-Process $exe -PassThru
+          Start-Sleep 8
+          # Как Restart(): новый запуск с --restarted-from, прежний закрывается после.
+          $second = Start-Process $exe -ArgumentList @("--restarted-from", "$($first.Id)") -PassThru
+          Start-Sleep 2
+          $null = $first.CloseMainWindow()
+          if (-not $first.WaitForExit(15000)) { Stop-Process -Id $first.Id -Force; throw "прежний плеер не закрылся" }
+          Start-Sleep 10
+          $alive = -not $second.HasExited
+          $null = $second.CloseMainWindow()
+          if (-not $second.WaitForExit(15000)) { Stop-Process -Id $second.Id -Force }
+          $env:DONSKIKH_DATA_DIR = ""
+          $log = Get-ChildItem $data -Recurse -Filter player.log | Select-Object -First 1
+          Copy-Item $log.FullName artifacts/sound/restart.log
+          Get-Content $log.FullName | Select-String "запущен|Медиатека открыта|второй запуск|закрыта"
+          if (-not $alive) { throw "Перезапущенный плеер закрылся сам (посчитал себя вторым запуском)" }
+          $opened = (Select-String -Path $log.FullName -Pattern "Медиатека открыта").Count
+          if ($opened -ne 2) { throw "Медиатека открывалась $opened раз, ждали 2 (прежний и перезапущенный)" }
+
+      - name: Один плеер — второй запуск и ссылка ключа дона
+        shell: pwsh
+        env:
+          DONSKIKH_LIBRARY_NAME: Single
+        run: |
+          $exe = "artifacts/win-x64/DONSKIKH Media Player.exe"
+          # Своя папка данных: проверочная сборка пропускает окно дона (оно теперь стоит до медиатеки).
+          # Что без ключа медиатека не открывается — проверяет windows.yml на сборке для тестеров.
+          $data = Join-Path (Resolve-Path artifacts).Path "single-data"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          $env:DONSKIKH_DATA_DIR = $data
+          $log = Join-Path $data "Libraries\Single\Logs\player.log"
+          $first = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 8
+          # Обычный второй запуск: открытый плеер — на передний план, второй сразу закрывается.
+          $second = Start-Process $exe -PassThru
+          if (-not $second.WaitForExit(20000)) { Stop-Process -Id $second.Id; throw "Второй запуск не закрылся" }
+          # Второй запуск со ссылкой ключа: ключ проверяется, медиатека второй раз не открывается.
+          $third = Start-Process $exe -ArgumentList "donskikh://confirm?t=not-a-key" -PassThru
+          Start-Sleep -Seconds 6
+          Stop-Process -Id $third.Id -ErrorAction SilentlyContinue
+          Stop-Process -Id $first.Id -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 1
+          Copy-Item $log artifacts/sound/single.log
+          Get-Content $log | Select-String "запущен|Медиатека открыта|второй запуск|Ключ дона"
+          $opened = (Select-String -Path $log -Pattern "Медиатека открыта").Count
+          if ($opened -ne 1) { throw "Медиатека открывалась $opened раз — второй плеер не должен её открывать" }
+          if (-not (Select-String -Path $log -Pattern "второй запуск закрыт" -Quiet)) { throw "Второй запуск не закрылся сам" }
+          if (-not (Select-String -Path $log -Pattern "Ключ дона не подошёл" -Quiet)) { throw "Ссылка ключа не дошла" }
+
+      - name: Открыть файл из Проводника — холодный запуск и передача открытому плееру
+        shell: pwsh
+        env:
+          DONSKIKH_LIBRARY_NAME: OpenFiles
+        run: |
+          $exe = "artifacts/win-x64/DONSKIKH Media Player.exe"
+          # Своя папка данных: проверочная сборка пропускает окно дона (оно теперь стоит до медиатеки).
+          # Что без ключа медиатека не открывается — проверяет windows.yml на сборке для тестеров.
+          $data = Join-Path (Resolve-Path artifacts).Path "openfiles-data"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          $env:DONSKIKH_DATA_DIR = $data
+          $log = Join-Path $data "Libraries\OpenFiles\Logs\player.log"
+          $a = (Resolve-Path artifacts/music/gapless).Path
+          $files = Get-ChildItem $a -Filter *.wav | Sort-Object Name
+          # Плеер открыт; двойной щелчок по файлу = новый запуск с путём: он передаёт файл открытому и закрывается.
+          $first = Start-Process $exe -PassThru
+          Start-Sleep -Seconds 8
+          $second = Start-Process $exe -ArgumentList "`"$($files[0].FullName)`"" -PassThru
+          if (-not $second.WaitForExit(20000)) { Stop-Process -Id $second.Id; throw "Второй запуск с файлом не закрылся" }
+          Start-Sleep -Seconds 4
+          Stop-Process -Id $first.Id -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 1
+          Copy-Item $log artifacts/sound/open-files.log
+          Get-Content $log | Select-String "переданы пути|Открыто из Проводника|Перетащено|Медиатека открыта"
+          if (-not (Select-String -Path $log -Pattern "Открытому плееру переданы пути: 1" -Quiet)) { throw "Второй запуск не передал файл" }
+          if (-not (Select-String -Path $log -Pattern "Открыто из Проводника: 1" -Quiet)) { throw "Открытый плеер не принял файл" }
+          if ((Select-String -Path $log -Pattern "Медиатека открыта").Count -ne 1) { throw "Второй запуск открыл медиатеку" }
+
+      - name: Японский интерфейс — снимок окна
+        shell: pwsh
+        env:
+          DONSKIKH_LIBRARY_NAME: Japanese
+          DONSKIKH_LANGUAGE: ja
+        run: |
+          $music = (Resolve-Path tests/Donskikh.Core.Tests/Fixtures).Path
+          $shot = Join-Path (Resolve-Path artifacts/sound).Path "japanese.png"
+          $p = Start-Process "artifacts/win-x64/DONSKIKH Media Player.exe" -ArgumentList @("--import", "`"$music`"", "--screenshot", "`"$shot`"") -PassThru
+          if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id; throw "Плеер не закрылся сам" }
+          if (-not (Test-Path $shot)) { throw "Нет снимка" }
+
+      - name: Файлы «sound-check» — в Cloud.ru
+        if: always() && vars.CLOUDRU_S3_KEY_ID != ''
+        shell: pwsh
+        env:
+          CLOUDRU_S3_KEY_ID: ${{ vars.CLOUDRU_S3_KEY_ID }}
+          CLOUDRU_S3_SECRET: ${{ secrets.CLOUDRU_S3_SECRET }}
+        run: ./scripts/ci/s3_upload.ps1 -Name sound-check -Path artifacts/sound
+
+      - uses: actions/upload-artifact@v5
+        if: always() && vars.CLOUDRU_S3_KEY_ID == ''
+        with:
+          name: sound-check
+          retention-days: 3   # бесплатное место Actions — 500 МБ (переполнилось 28.11.2026)
+          path: artifacts/sound

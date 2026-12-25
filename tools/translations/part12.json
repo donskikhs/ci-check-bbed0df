@@ -1,0 +1,79 @@
+{
+"Медиатека сохранена: {0}\n\nНа другом компьютере: «Меню» → «Перенос на другой компьютер» → «Открыть медиатеку из файла…». Музыку перенесите отдельно; если папки там лежат по другому пути — щёлкните папку правой кнопкой → «Указать новое место папки…».": [
+"Library saved: {0}\n\nOn the other computer: “Menu” → “Move to another computer” → “Open library from file…”. Copy the music separately; if the folders are at a different path there, right-click a folder → “Locate folder…”.",
+"媒体库已保存：{0}\n\n在另一台电脑上：“菜单”→“迁移到另一台电脑”→“从文件打开媒体库…”。音乐请单独复制；若文件夹路径不同，右键单击文件夹→“指定文件夹的新位置…”。",
+"Biblioteca guardada: {0}\n\nEn el otro ordenador: «Menú» → «Pasar a otro ordenador» → «Abrir biblioteca desde archivo…». Copia la música aparte; si allí las carpetas están en otra ruta, clic derecho en la carpeta → «Indicar la nueva ubicación de la carpeta…».",
+"Bibliothèque enregistrée : {0}\n\nSur l’autre ordinateur : « Menu » → « Transfert vers un autre ordinateur » → « Ouvrir une bibliothèque depuis un fichier… ». Copiez la musique séparément ; si les dossiers y ont un autre chemin, clic droit sur le dossier → « Indiquer le nouvel emplacement du dossier… ».",
+"Mediathek gespeichert: {0}\n\nAm anderen Computer: „Menü“ → „Auf anderen Computer übertragen“ → „Mediathek aus Datei öffnen…“. Die Musik separat kopieren; liegen die Ordner dort woanders – Rechtsklick auf den Ordner → „Neuen Ort des Ordners angeben…“.",
+"Biblioteca salva: {0}\n\nNo outro computador: “Menu” → “Transferir para outro computador” → “Abrir biblioteca de um arquivo…”. Copie as músicas à parte; se lá as pastas estiverem em outro caminho, clique com o botão direito na pasta → “Indicar o novo local da pasta…”.",
+"ライブラリを保存しました：{0}\n\n別のコンピュータで「メニュー」→「別のコンピュータへ移行」→「ファイルからライブラリを開く…」。音楽は別途コピーしてください。フォルダの場所が異なる場合は、フォルダを右クリック→「フォルダの新しい場所を指定…」。",
+"라이브러리를 저장했습니다: {0}\n\n다른 컴퓨터에서: ‘메뉴’ → ‘다른 컴퓨터로 옮기기’ → ‘파일에서 라이브러리 열기…’. 음악은 따로 복사하세요. 폴더 경로가 다르면 폴더를 마우스 오른쪽 버튼으로 클릭 → ‘폴더의 새 위치 지정…’.",
+"Kitaplık kaydedildi: {0}\n\nDiğer bilgisayarda: “Menü” → “Başka bilgisayara taşı” → “Kitaplığı dosyadan aç…”. Müziği ayrıca kopyalayın; klasörler orada başka yoldaysa klasöre sağ tıklayın → “Klasörün yeni yerini belirt…”."
+],
+"Перетащите треки или файлы из Проводника на плейлист. В обычном плейлисте порядок меняется перетаскиванием, работают Ctrl+C, Ctrl+X и Ctrl+V. Скопированные треки вставляются и в Проводник, Telegram, почту — файлами.": [
+"Drag tracks or files from File Explorer onto a playlist. In a regular playlist the order changes by dragging, and Ctrl+C, Ctrl+X and Ctrl+V work. Copied tracks can also be pasted into File Explorer, Telegram or email as files.",
+"把曲目或文件资源管理器中的文件拖到播放列表上。普通播放列表可拖动调整顺序，支持 Ctrl+C、Ctrl+X 和 Ctrl+V。复制的曲目也能以文件形式粘贴到文件资源管理器、Telegram 或邮件中。",
+"Arrastra pistas o archivos del Explorador a una lista. En una lista normal el orden se cambia arrastrando, y funcionan Ctrl+C, Ctrl+X y Ctrl+V. Las pistas copiadas también se pegan como archivos en el Explorador, Telegram o el correo.",
+"Glissez des pistes ou des fichiers de l’Explorateur sur une playlist. Dans une playlist ordinaire, l’ordre se change par glisser-déposer, et Ctrl+C, Ctrl+X et Ctrl+V fonctionnent. Les pistes copiées se collent aussi comme fichiers dans l’Explorateur, Telegram ou un e-mail.",
+"Titel oder Dateien aus dem Explorer auf eine Playlist ziehen. In einer normalen Playlist ändert man die Reihenfolge per Ziehen, Strg+C, Strg+X und Strg+V funktionieren. Kopierte Titel lassen sich als Dateien auch in Explorer, Telegram oder E-Mail einfügen.",
+"Arraste faixas ou arquivos do Explorador para uma playlist. Numa playlist comum a ordem muda arrastando, e Ctrl+C, Ctrl+X e Ctrl+V funcionam. As faixas copiadas também podem ser coladas como arquivos no Explorador, no Telegram ou no e-mail.",
+"曲やエクスプローラーのファイルをプレイリストにドラッグします。通常のプレイリストではドラッグで順番を変えられ、Ctrl+C・Ctrl+X・Ctrl+V が使えます。コピーした曲はエクスプローラー、Telegram、メールにファイルとして貼り付けられます。",
+"트랙이나 파일 탐색기의 파일을 재생목록으로 끌어 놓으세요. 일반 재생목록에서는 끌어서 순서를 바꾸고 Ctrl+C, Ctrl+X, Ctrl+V를 쓸 수 있습니다. 복사한 트랙은 파일 탐색기, Telegram, 메일에 파일로 붙여 넣을 수도 있습니다.",
+"Parçaları veya Dosya Gezgini’ndeki dosyaları bir çalma listesine sürükleyin. Normal listede sıra sürükleyerek değişir; Ctrl+C, Ctrl+X ve Ctrl+V çalışır. Kopyalanan parçalar Dosya Gezgini’ne, Telegram’a veya e-postaya dosya olarak da yapıştırılabilir."
+],
+"Плеер раз в сутки сохраняет копию медиатеки; восстановить — «Меню» → «Резервные копии медиатеки…». Перенос на другой компьютер — «Меню» → «Перенос на другой компьютер». Музыка на диске не копируется: если там папка лежит по другому пути — правой кнопкой по папке → «Указать новое место папки…».": [
+"The player saves a copy of the library once a day; to restore it — “Menu” → “Library backups…”. To move to another computer — “Menu” → “Move to another computer”. Music on disk is not copied: if a folder is at a different path there — right-click the folder → “Locate folder…”.",
+"播放器每天保存一次媒体库副本；恢复——“菜单”→“媒体库备份…”。迁移到另一台电脑——“菜单”→“迁移到另一台电脑”。磁盘上的音乐不会被复制：若那里的文件夹路径不同——右键单击文件夹→“指定文件夹的新位置…”。",
+"El reproductor guarda una copia de la biblioteca una vez al día; para restaurarla: «Menú» → «Copias de seguridad de la biblioteca…». Para pasar a otro ordenador: «Menú» → «Pasar a otro ordenador». La música del disco no se copia: si allí una carpeta está en otra ruta, clic derecho en ella → «Indicar la nueva ubicación de la carpeta…».",
+"Le lecteur enregistre une copie de la bibliothèque une fois par jour ; pour la restaurer : « Menu » → « Sauvegardes de la bibliothèque… ». Pour changer d’ordinateur : « Menu » → « Transfert vers un autre ordinateur ». La musique n’est pas copiée : si un dossier y a un autre chemin, clic droit dessus → « Indiquer le nouvel emplacement du dossier… ».",
+"Der Player sichert die Mediathek einmal täglich; wiederherstellen über „Menü“ → „Sicherungen der Mediathek…“. Umzug auf einen anderen Computer: „Menü“ → „Auf anderen Computer übertragen“. Musik wird nicht kopiert: Liegt ein Ordner dort woanders – Rechtsklick auf den Ordner → „Neuen Ort des Ordners angeben…“.",
+"O player salva uma cópia da biblioteca uma vez por dia; para restaurar — “Menu” → “Backups da biblioteca…”. Para mudar de computador — “Menu” → “Transferir para outro computador”. As músicas do disco não são copiadas: se lá uma pasta estiver em outro caminho — clique com o botão direito nela → “Indicar o novo local da pasta…”.",
+"ライブラリのコピーは1日1回自動保存されます。復元は「メニュー」→「ライブラリのバックアップ…」。別のコンピュータへは「メニュー」→「別のコンピュータへ移行」。音楽ファイルはコピーされません。フォルダの場所が違う場合はフォルダを右クリック→「フォルダの新しい場所を指定…」。",
+"플레이어는 하루에 한 번 라이브러리 사본을 저장합니다. 복원은 ‘메뉴’ → ‘라이브러리 백업…’. 다른 컴퓨터로 옮기려면 ‘메뉴’ → ‘다른 컴퓨터로 옮기기’. 디스크의 음악은 복사되지 않습니다. 폴더 경로가 다르면 폴더를 마우스 오른쪽 버튼으로 클릭 → ‘폴더의 새 위치 지정…’.",
+"Oynatıcı günde bir kez kitaplığın kopyasını kaydeder; geri yüklemek için “Menü” → “Kitaplık yedekleri…”. Başka bilgisayara geçmek için “Menü” → “Başka bilgisayara taşı”. Diskteki müzik kopyalanmaz: orada klasör başka yoldaysa klasöre sağ tıklayın → “Klasörün yeni yerini belirt…”."
+],
+"Подключите диск или верните файл, затем «Проверить папку». Плеер не удаляет отсутствующие записи сам — они собраны в разделе «Не найдены на диске».": [
+"Connect the drive or put the file back, then use “Check folder”. The player does not remove missing entries by itself — they are collected under “Not found on disk”.",
+"连接磁盘或放回文件，然后“检查文件夹”。播放器不会自行删除缺失的条目——它们集中在“磁盘上未找到”中。",
+"Conecta el disco o devuelve el archivo y luego «Comprobar carpeta». El reproductor no elimina solo las entradas ausentes: se reúnen en «No encontrados en el disco».",
+"Branchez le disque ou remettez le fichier, puis « Vérifier le dossier ». Le lecteur ne supprime pas seul les entrées manquantes — elles sont regroupées dans « Introuvables sur le disque ».",
+"Laufwerk anschließen oder Datei zurücklegen, dann „Ordner prüfen“. Der Player entfernt fehlende Einträge nicht selbst – sie stehen unter „Nicht auf dem Datenträger“.",
+"Conecte o disco ou devolva o arquivo e depois “Verificar pasta”. O player não remove sozinho os itens ausentes — eles ficam em “Não encontrados no disco”.",
+"ドライブを接続するかファイルを戻してから「フォルダを確認」。見つからない項目は自動では削除されず、「ディスク上に見つかりません」にまとめられます。",
+"드라이브를 연결하거나 파일을 되돌린 뒤 ‘폴더 확인’을 누르세요. 없는 항목은 자동으로 삭제되지 않고 ‘디스크에서 찾을 수 없음’에 모입니다.",
+"Diski bağlayın veya dosyayı geri koyun, sonra “Klasörü denetle”. Oynatıcı eksik kayıtları kendisi silmez — bunlar “Diskte bulunamadı” bölümünde toplanır."
+],
+"Пробел — играть/пауза, Ctrl+→ / Ctrl+← — следующий/предыдущий, Ctrl+F — поиск, Enter — играть выбранный, Ctrl+Alt+A — автосведение, F1 — справка. Глобальные сочетания (работают в любой программе) — «Меню» → «Горячие клавиши…».": [
+"Space — play/pause, Ctrl+→ / Ctrl+← — next/previous, Ctrl+F — search, Enter — play the selected track, Ctrl+Alt+A — automix, F1 — help. Global shortcuts (work in any app) — “Menu” → “Hotkeys…”.",
+"空格——播放/暂停，Ctrl+→ / Ctrl+←——下一首/上一首，Ctrl+F——搜索，Enter——播放所选，Ctrl+Alt+A——自动混音，F1——帮助。全局快捷键（在任何程序中可用）——“菜单”→“快捷键…”。",
+"Espacio: reproducir/pausa; Ctrl+→ / Ctrl+←: siguiente/anterior; Ctrl+F: buscar; Enter: reproducir la seleccionada; Ctrl+Alt+A: automezcla; F1: ayuda. Atajos globales (en cualquier programa): «Menú» → «Atajos de teclado…».",
+"Espace — lecture/pause, Ctrl+→ / Ctrl+← — suivante/précédente, Ctrl+F — recherche, Entrée — lire la sélection, Ctrl+Alt+A — automix, F1 — aide. Raccourcis globaux (dans toute application) : « Menu » → « Raccourcis clavier… ».",
+"Leertaste – Abspielen/Pause, Strg+→ / Strg+← – nächster/vorheriger, Strg+F – Suche, Enter – Auswahl abspielen, Strg+Alt+A – Automix, F1 – Hilfe. Globale Tastenkürzel (in jedem Programm): „Menü“ → „Tastenkürzel…“.",
+"Espaço — tocar/pausar, Ctrl+→ / Ctrl+← — próxima/anterior, Ctrl+F — pesquisar, Enter — tocar a selecionada, Ctrl+Alt+A — automix, F1 — ajuda. Atalhos globais (em qualquer programa) — “Menu” → “Atalhos de teclado…”.",
+"スペース：再生/一時停止、Ctrl+→ / Ctrl+←：次/前、Ctrl+F：検索、Enter：選択した曲を再生、Ctrl+Alt+A：オートミックス、F1：ヘルプ。グローバルショートカット（どのアプリでも有効）は「メニュー」→「ホットキー…」。",
+"스페이스 — 재생/일시정지, Ctrl+→ / Ctrl+← — 다음/이전, Ctrl+F — 검색, Enter — 선택 항목 재생, Ctrl+Alt+A — 오토믹스, F1 — 도움말. 전역 단축키(모든 앱에서 작동)는 ‘메뉴’ → ‘단축키…’.",
+"Boşluk — çal/duraklat, Ctrl+→ / Ctrl+← — sonraki/önceki, Ctrl+F — ara, Enter — seçileni çal, Ctrl+Alt+A — otomatik miks, F1 — yardım. Genel kısayollar (her programda çalışır) — “Menü” → “Kısayol tuşları…”."
+],
+"Текущая медиатека этого компьютера будет заменена медиатекой из файла (перед этим плеер сохранит её резервную копию). Плеер перезапустится.": [
+"This computer’s current library will be replaced with the library from the file (the player backs it up first). The player will restart.",
+"此电脑当前的媒体库将被文件中的媒体库替换（之前播放器会先备份）。播放器将重新启动。",
+"La biblioteca actual de este ordenador se sustituirá por la del archivo (antes el reproductor guardará una copia de seguridad). El reproductor se reiniciará.",
+"La bibliothèque actuelle de cet ordinateur sera remplacée par celle du fichier (le lecteur en fait d’abord une sauvegarde). Le lecteur va redémarrer.",
+"Die aktuelle Mediathek dieses Computers wird durch die aus der Datei ersetzt (vorher legt der Player eine Sicherung an). Der Player startet neu.",
+"A biblioteca atual deste computador será substituída pela do arquivo (antes o player faz um backup). O player será reiniciado.",
+"このコンピュータの現在のライブラリはファイルのライブラリに置き換わります（先にバックアップを保存します）。プレーヤーは再起動します。",
+"이 컴퓨터의 현재 라이브러리가 파일의 라이브러리로 바뀝니다(그 전에 백업을 저장합니다). 플레이어가 다시 시작됩니다.",
+"Bu bilgisayardaki mevcut kitaplık, dosyadaki kitaplıkla değiştirilecek (önce oynatıcı yedeğini alır). Oynatıcı yeniden başlayacak."
+],
+"Щёлкните папку или плейлист правой кнопкой → «Закрепить вверху» — он появится в разделе «Закреплённые». Порядок — «Выше» и «Ниже».": [
+"Right-click a folder or playlist → “Pin to top” — it appears under “Pinned”. Change the order with “Move up” and “Move down”.",
+"右键单击文件夹或播放列表 →“固定到顶部”——它会出现在“已固定”中。用“上移”和“下移”调整顺序。",
+"Clic derecho en una carpeta o lista → «Fijar arriba»: aparecerá en «Fijados». El orden se cambia con «Subir» y «Bajar».",
+"Clic droit sur un dossier ou une playlist → « Épingler en haut » : il apparaît dans « Épinglés ». L’ordre se change avec « Monter » et « Descendre ».",
+"Rechtsklick auf Ordner oder Playlist → „Oben anheften“ – er erscheint unter „Angeheftet“. Reihenfolge mit „Nach oben“ und „Nach unten“.",
+"Clique com o botão direito numa pasta ou playlist → “Fixar no topo” — ela aparece em “Fixados”. A ordem muda com “Mover para cima” e “Mover para baixo”.",
+"フォルダやプレイリストを右クリック→「上部にピン留め」で「ピン留め」に表示されます。順番は「上へ」「下へ」で変えられます。",
+"폴더나 재생목록을 마우스 오른쪽 버튼으로 클릭 → ‘맨 위에 고정’ — ‘고정됨’에 나타납니다. 순서는 ‘위로’와 ‘아래로’로 바꿉니다.",
+"Bir klasöre veya çalma listesine sağ tıklayın → “Üste sabitle” — “Sabitlenenler” bölümünde görünür. Sıra “Yukarı” ve “Aşağı” ile değişir."
+]
+}
