@@ -23,6 +23,14 @@ public partial class MainWindow
     private static readonly (int W, int H, string Name)[] TourSizes =
         [(1093, 614, "w1093"), (1280, 720, "w1280"), (1024, 640, "w1024"), (960, 600, "w960"), (1093, 614, "w1093-again")];
 
+    /// <summary>Проверка не мешает работать за основным экраном: есть второй монитор — обход идёт на нём.</summary>
+    private void MoveToSpareScreen()
+    {
+        if (Screens.All.FirstOrDefault(s => !s.IsPrimary) is not { } spare) return;
+        Position = new PixelPoint(spare.WorkingArea.X + 40, spare.WorkingArea.Y + 40);
+        AppLog.Info($"Обход окон — на втором экране: {spare.Bounds}, масштаб {spare.Scaling:0.##}");
+    }
+
     internal async Task RunUiTourAsync(string folder)
     {
         Directory.CreateDirectory(folder);
@@ -62,6 +70,7 @@ public partial class MainWindow
             await Settle(150);
         }
 
+        MoveToSpareScreen();
         AppLog.Info($"Обход окон: {folder}");
         ShowCuePads(true);
         await Settle(1500); // первая отрисовка окна (иначе первый снимок пустой)

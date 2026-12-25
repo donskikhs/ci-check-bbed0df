@@ -103,7 +103,7 @@ public sealed class QualityCheckTests : IDisposable
         Assert.Equal(new[] { Suspicious, Genuine, Suspicious, Genuine, Suspicious, null }.AsEnumerable(), await Saved(library));
         Assert.Equal(tracks.Take(5).Select(t => t.Id).Order(), updated.Order());
         Assert.InRange(most, 1, QualityCheckService.Concurrency);
-        Assert.All(priorities, p => Assert.Equal(ThreadPriority.Normal, p)); // ниже — сборка мусора останавливает звук (LowPriority)
+        Assert.All(priorities, p => Assert.Equal(ThreadPriority.Normal, p)); // ниже — сборка мусора останавливает звук (BackgroundThreads)
         Assert.Null(progress.Last());
         Assert.Equal((6, 6), (progress.ToArray()[^2]!.Processed, progress.ToArray()[^2]!.Total));
     }

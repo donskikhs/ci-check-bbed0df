@@ -261,7 +261,7 @@ public sealed class AnalysisService
                         AppLog.Warn($"Анализ трека шёл {watch.Elapsed.TotalSeconds:0} с: «{Path.GetFileName(track.FilePath)}», длина {track.Duration / 60:0} мин");
                 }
             })
-            { IsBackground = true, Name = L.T("Анализ BPM") }; // приоритет обычный — см. LowPriority
+            { IsBackground = true, Name = L.T("Анализ BPM") }; // приоритет обычный — см. BackgroundThreads
             thread.Start();
             return thread;
         }).ToList();

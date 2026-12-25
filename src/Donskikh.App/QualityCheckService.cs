@@ -182,7 +182,7 @@ public sealed class QualityCheckService(LibraryService library)
         }
     }
 
-    /// <summary>Чтение и спектр — в своём потоке, по одному. Приоритет обычный: ниже нельзя, см. <see cref="Audio.LowPriority"/>.</summary>
+    /// <summary>Чтение и спектр — в своём потоке, по одному. Приоритет обычный: ниже нельзя, см. <see cref="BackgroundThreads"/>.</summary>
     private Task<(Track, Outcome)> StartMeasure(Track track, CancellationToken ct)
     {
         var done = new TaskCompletionSource<(Track, Outcome)>(TaskCreationOptions.RunContinuationsAsynchronously);

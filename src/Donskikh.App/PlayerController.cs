@@ -707,7 +707,7 @@ public sealed partial class PlayerController : IDisposable
 
     /// <summary>
     /// Отдельный поток, по одной волне за раз. Приоритет обычный: пониженный останавливал бы звук на сборке мусора
-    /// (<see cref="Audio.LowPriority"/>). Ответ — в потоке окна.
+    /// (<see cref="BackgroundThreads"/>). Ответ — в потоке окна.
     /// </summary>
     private void BuildWaveform(WaveKey key, CancellationToken ct, Action<float[]> done, Action? failed = null) =>
         new Thread(() =>

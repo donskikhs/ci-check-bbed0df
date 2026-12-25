@@ -17,7 +17,7 @@ jobs:
         run: |
           [Console]::OutputEncoding=[Text.Encoding]::UTF8
           $r=@()
-          foreach($hog in 4,8){ foreach($c in @("0","Normal"),@("1","Lowest"),@("1","Normal"),@("2","Lowest"),@("2","Normal")){
+          foreach($hog in 4,8){ foreach($c in @("1","Normal"),@("2","Normal"),@("2","Lowest")){
             $o = & ./probe/gapprobe.exe 30 0 $c[0] $c[1] 0 $hog 2>&1 | Out-String
             $r += "hog=$hog " + $o.Trim(); Write-Host $r[-1]
           } }
