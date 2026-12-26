@@ -32,6 +32,9 @@ public partial class MainWindow
             source.AddHandler(PointerMovedEvent, OnOrderPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
             source.AddHandler(PointerReleasedEvent, (_, _) => _orderPress = null, RoutingStrategies.Tunnel, handledEventsToo: true);
         }
+        TrackGrid.AddHandler(PointerPressedEvent, OnGroupPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        TrackGrid.AddHandler(PointerMovedEvent, OnOrderPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+        TrackGrid.AddHandler(PointerReleasedEvent, (_, _) => _orderPress = null, RoutingStrategies.Tunnel, handledEventsToo: true);
         DragDrop.SetAllowDrop(PinnedList, true);
         PinnedList.AddHandler(DragDrop.DragOverEvent, OnPinDragOver);
         PinnedList.AddHandler(DragDrop.DropEvent, OnPinDrop);
@@ -56,7 +59,7 @@ public partial class MainWindow
         var order = RootFolders().Select(r => r.Id).ToList();
         var next = MoveTo(order, moved, target);
         if (next.SequenceEqual(order)) return;
-        await ChangeAsync(r => r.ReorderFolders(next));
+        await ChangePlaylistsAsync(r => r.ReorderFolders(next));
     }
 
     /// <summary>Плейлисты — только среди соседей одного уровня (в другую папку плейлистов — пунктом меню).</summary>
@@ -65,7 +68,7 @@ public partial class MainWindow
         if (SiblingPlaylists(PlaylistTree.ItemsSource as IEnumerable<SidebarNode>, moved, target) is not { } siblings) return;
         var next = MoveTo(siblings, moved, target);
         if (next.SequenceEqual(siblings)) return;
-        await ChangeAsync(r => r.ReorderPlaylists(next));
+        await ChangePlaylistsAsync(r => r.ReorderPlaylists(next));
     }
 
     private static List<long>? SiblingPlaylists(IEnumerable<SidebarNode>? level, long a, long b)
@@ -88,6 +91,28 @@ public partial class MainWindow
     }
 
     // ── Начало перетаскивания плейлиста или закреплённого ────────────────────
+
+    /// <summary>Заголовок подпапки в списке, за который взялись (голосовое 26.12: «разделы нельзя менять местами»).</summary>
+    private void OnGroupPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        _orderPress = null;
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.ClickCount > 1 || SubfolderAt(e.Source) is not { } id) return;
+        if (Find(PlaylistTree.ItemsSource as IEnumerable<SidebarNode> ?? [], $"playlist:{id}") is not { } node) return;
+        _orderPress = e;
+        _orderNode = node;
+        _orderSource = TrackGrid;
+        _orderStart = e.GetPosition(this);
+    }
+
+    /// <summary>Раздел тащат на другой раздел (на заголовок или на любую его строку): что и на чьё место; null — нельзя.</summary>
+    private (long Moved, long Target)? GroupMoveUnder(object? sender, DragEventArgs e)
+    {
+        if (sender != TrackGrid || PlaylistDragOf(e) is not { } drag) return null;
+        var target = SubfolderAt(e.Source)
+            ?? ((e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true)?.DataContext as TrackRow)?.PlaylistId;
+        return target is { } id && id != drag.PlaylistId
+               && SiblingPlaylists(PlaylistTree.ItemsSource as IEnumerable<SidebarNode>, drag.PlaylistId, id) != null ? (drag.PlaylistId, id) : null;
+    }
 
     private void OnOrderPointerPressed(object? sender, PointerPressedEventArgs e)
     {

@@ -225,6 +225,9 @@ public sealed partial class Deck : IDisposable
         DisposeLater([old]);
     }
 
+    /// <summary>Метка заранее открытого следующего трека (для проверок).</summary>
+    internal object? NextTag { get { lock (_gate) return _next?.Tag; } }
+
     /// <summary>Убрать заранее открытый следующий трек (очередь поменялась).</summary>
     public void ClearNext()
     {

@@ -188,8 +188,7 @@ public sealed partial class PlayerController
                 return;
             }
             // Очередь изменилась (правка, перемешивание, повтор) — подготовленный переход устарел.
-            var stillNext = _service.HasTransition && _queue.PeekNextIndex() == prepared.Index
-                && prepared.Index < _queue.Tracks.Count && _queue.Tracks[prepared.Index].Id == prepared.Track.Id;
+            var stillNext = _service.HasTransition && NextTrackId == prepared.Track.Id;
             if (!stillNext)
             {
                 AppLog.Info("Подготовленный переход устарел — отменён");
@@ -326,7 +325,7 @@ public sealed partial class PlayerController
         var resolved = index < _queue.Tracks.Count && _queue.Tracks[index].Id == id ? index : _queue.Tracks.ToList().FindIndex(t => t.Id == id);
         if (resolved < 0)
         {
-            _queue.PlayNext([track]);
+            _queue.PlayNext([track], byHand: false);
             resolved = _queue.Tracks.ToList().FindIndex(t => t.Id == id);
         }
         if (resolved >= 0) _queue.MoveTo(resolved);

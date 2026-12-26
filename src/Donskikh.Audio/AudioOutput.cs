@@ -17,6 +17,8 @@ public sealed class AudioOutput : IDisposable
 {
     public const int SampleRate = 48000;
     public const int Channels = 2;
+    /// <summary>Запас звука у карты: 5 × 20 мс.</summary>
+    internal const uint PeriodMs = 20, PeriodCount = 5;
 
     private readonly object _gate = new();
     private MiniAudioEngine _engine; // оборванная карта уходит со своим движком (Abandon), новая открывается на новом
@@ -159,9 +161,10 @@ public sealed class AudioOutput : IDisposable
             _state = new State(false, system, name == null, pair, channels);
             check?.Invoke(name == null, pair);
             var format = new AudioFormat { Format = SampleFormat.F32, Channels = channels, SampleRate = SampleRate };
-            // 3 × 20 мс: запас против недобора звука на загруженном компьютере (облако, 2 ядра: провалы 10–20 мс при
-            // 3 × 10 мс, 26.11 и 01.12). Слышимое место учитывает эту задержку (Deck.LivePosition).
-            var config = new MiniAudioDeviceConfig { PeriodSizeInMilliseconds = 20, Periods = 3 };
+            // Запас против недобора звука на загруженном компьютере (облако, 2 ядра: провалы 10–20 мс при 3 × 10 мс, 26.11
+            // и 01.12; ноутбук тестера: за вечер десятки по 61–100 мс при 3 × 20 мс, отчёт 1d7b35). Слышимое место учитывает
+            // эту задержку (Deck.LivePosition).
+            var config = new MiniAudioDeviceConfig { PeriodSizeInMilliseconds = PeriodMs, Periods = PeriodCount };
             Deck.OutputLatencySeconds = config.PeriodSizeInMilliseconds * config.Periods / 1000.0;
             var component = new DeckComponent(_engine, format, _deck, pair) { Name = "Deck A" };
             try

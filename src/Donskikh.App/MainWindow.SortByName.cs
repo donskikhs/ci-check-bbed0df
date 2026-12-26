@@ -29,7 +29,7 @@ public partial class MainWindow
     internal async Task SortFoldersByNameAsync()
     {
         IReadOnlyList<long>? before = null;
-        await ChangeAsync(r => before = r.SortFoldersByName());
+        await ChangePlaylistsAsync(r => before = r.SortFoldersByName());
         if (before != null) _folderOrderBefore = before; // уже по имени — прежний порядок для отмены остаётся
         StatusText.Text = L.T("Папки упорядочены по имени.");
     }
@@ -38,14 +38,14 @@ public partial class MainWindow
     {
         if (_folderOrderBefore is not { } before) return;
         _folderOrderBefore = null;
-        await ChangeAsync(r => r.ReorderFolders(before));
+        await ChangePlaylistsAsync(r => r.ReorderFolders(before));
         StatusText.Text = L.T("Порядок папок — как был.");
     }
 
     internal async Task SortPlaylistsByNameAsync()
     {
         IReadOnlyList<long>? before = null;
-        await ChangeAsync(r => before = r.SortPlaylistsByName());
+        await ChangePlaylistsAsync(r => before = r.SortPlaylistsByName());
         if (before != null) _playlistOrderBefore = before; // уже по имени — прежний порядок для отмены остаётся
         StatusText.Text = L.T("Плейлисты упорядочены по имени.");
     }
@@ -54,7 +54,7 @@ public partial class MainWindow
     {
         if (_playlistOrderBefore is not { } before) return;
         _playlistOrderBefore = null;
-        await ChangeAsync(r => r.ReorderPlaylists(before));
+        await ChangePlaylistsAsync(r => r.ReorderPlaylists(before));
         StatusText.Text = L.T("Порядок плейлистов — как был.");
     }
 }

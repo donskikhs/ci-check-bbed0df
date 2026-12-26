@@ -37,22 +37,22 @@ public static class RepeatModeExtensions
 }
 
 /// <summary>Сохраняемое состояние очереди — восстанавливается после перезапуска (формат как на Mac).</summary>
-public sealed record PlaybackSnapshot(IReadOnlyList<long> TrackIds, int? CurrentIndex, double Position)
+public sealed record PlaybackSnapshot(IReadOnlyList<long> TrackIds, int? CurrentIndex, double Position, bool EditedByHand = false)
 {
     public string Serialize() => string.Join(';',
         string.Join(',', TrackIds.Select(id => id.ToString(CultureInfo.InvariantCulture))),
         CurrentIndex?.ToString(CultureInfo.InvariantCulture) ?? "",
-        Position.ToString("0.###", CultureInfo.InvariantCulture));
+        Position.ToString("0.###", CultureInfo.InvariantCulture)) + (EditedByHand ? ";h" : "");
 
     public static PlaybackSnapshot? Parse(string? text)
     {
         var parts = text?.Split(';');
-        if (parts is not { Length: 3 }) return null;
+        if (parts is not { Length: 3 or 4 }) return null;
         var ids = parts[0].Split(',', StringSplitOptions.RemoveEmptyEntries)
             .Select(s => long.TryParse(s, CultureInfo.InvariantCulture, out var id) ? id : -1).Where(id => id > 0).ToList();
         int? index = int.TryParse(parts[1], CultureInfo.InvariantCulture, out var i) ? i : null;
         var position = double.TryParse(parts[2], CultureInfo.InvariantCulture, out var p) ? Math.Max(0, p) : 0;
-        return new PlaybackSnapshot(ids, index, position);
+        return new PlaybackSnapshot(ids, index, position, parts is [.., _, "h"] && parts.Length == 4);
     }
 }
 
@@ -79,6 +79,12 @@ public sealed class PlaybackQueue(Random? random = null)
     /// <summary>Очередь правили вручную (вставка, «Играть следующим», удаление, перестановка, «Выстроить») —
     /// она больше не идёт за порядком своего плейлиста или папки (Mac 1.1.13, <c>isDetachedFromSource</c>).</summary>
     public bool IsDetachedFromSource { get; private set; }
+
+    /// <summary>Порядок собран руками, а не взят из списка: такая очередь ни к какому плейлисту сама не привязывается, даже
+    /// если её сохранили плейлистом и правят его для другого вечера. Помнится и после перезапуска.</summary>
+    public bool IsEditedByHand { get; private set; }
+
+    private void DetachByHand() => IsDetachedFromSource = IsEditedByHand = true;
 
     public bool IsShuffleEnabled
     {
@@ -113,14 +119,14 @@ public sealed class PlaybackQueue(Random? random = null)
         _tracks = tracks.ToList();
         CurrentIndex = index >= 0 && index < _tracks.Count ? index : (_tracks.Count == 0 ? null : 0);
         Epoch++;
-        IsDetachedFromSource = false;
+        IsDetachedFromSource = IsEditedByHand = false;
         RebuildShuffleOrder();
     }
 
     public void Clear()
     {
         Epoch++;
-        IsDetachedFromSource = false;
+        IsDetachedFromSource = IsEditedByHand = false;
         _tracks = [];
         CurrentIndex = null;
         _shuffleOrder = [];
@@ -151,7 +157,7 @@ public sealed class PlaybackQueue(Random? random = null)
     public void Insert(IReadOnlyList<Track> tracks, int? offset = null)
     {
         if (tracks.Count == 0) return;
-        IsDetachedFromSource = true;
+        DetachByHand();
         var position = Math.Clamp(offset ?? _tracks.Count, 0, _tracks.Count);
         var wasEmpty = CurrentIndex == null;
         _tracks.InsertRange(position, tracks);
@@ -166,9 +172,10 @@ public sealed class PlaybackQueue(Random? random = null)
     }
 
     /// <summary>«Играть следующим»: треки сразу за текущим; при перемешивании — следующими по порядку.</summary>
-    public void PlayNext(IReadOnlyList<Track> tracks)
+    public void PlayNext(IReadOnlyList<Track> tracks, bool byHand = true)
     {
         if (tracks.Count == 0) return;
+        var link = (IsDetachedFromSource, IsEditedByHand);
         var position = CurrentIndex is { } c ? c + 1 : _tracks.Count;
         Insert(tracks, position);
         if (_shuffle && CurrentIndex is { } current && _shuffleOrder.Count == _tracks.Count)
@@ -178,6 +185,7 @@ public sealed class PlaybackQueue(Random? random = null)
             _shuffleOrder.RemoveAll(added.Contains);
             _shuffleOrder.InsertRange(_shuffleOrder.IndexOf(current) + 1, added);
         }
+        if (!byHand) (IsDetachedFromSource, IsEditedByHand) = link; // плеер вернул трек, доигравший после перехода
     }
 
     /// <summary>
@@ -202,6 +210,13 @@ public sealed class PlaybackQueue(Random? random = null)
             if (row >= 0) found.Add(row);
         }
         if (found.Count == tracks.Count && found.SequenceEqual(upcoming.Take(tracks.Count))) return false;
+        if (_shuffle && _shuffleOrder.Count == _tracks.Count && found.SequenceEqual(Enumerable.Range(current + 1, tracks.Count)))
+        {
+            // Очередь уже пошла за списком — сменить нужно только порядок перемешивания, и связь со списком цела.
+            _shuffleOrder.RemoveAll(found.Contains);
+            _shuffleOrder.InsertRange(_shuffleOrder.IndexOf(current) + 1, found);
+            return true;
+        }
         RemoveAt(found);
         PlayNext(tracks);
         return true;
@@ -212,7 +227,7 @@ public sealed class PlaybackQueue(Random? random = null)
     {
         var valid = offsets.Where(i => i >= 0 && i < _tracks.Count && i != CurrentIndex).Distinct().OrderBy(i => i).ToList();
         if (valid.Count == 0) return false;
-        IsDetachedFromSource = true;
+        DetachByHand();
         if (CurrentIndex is { } current) CurrentIndex = current - valid.Count(i => i < current);
         var set = valid.ToHashSet();
         _tracks = _tracks.Where((_, i) => !set.Contains(i)).ToList();
@@ -224,14 +239,16 @@ public sealed class PlaybackQueue(Random? random = null)
     public void RemoveTracks(IReadOnlySet<long> ids)
     {
         if (ids.Count == 0) return;
+        var link = (IsDetachedFromSource, IsEditedByHand);
         RemoveAt(_tracks.Select((t, i) => (t, i)).Where(x => ids.Contains(x.t.Id)).Select(x => x.i).ToList());
+        (IsDetachedFromSource, IsEditedByHand) = link; // это не ручная правка: из плейлиста трек исчез тоже
     }
 
     /// <summary>Перестановка строк (перетаскивание); играющий трек остаётся текущим.</summary>
     public void Move(IReadOnlyCollection<int> source, int destination)
     {
         if (source.Count == 0) return;
-        IsDetachedFromSource = true;
+        DetachByHand();
         var positions = Enumerable.Range(0, _tracks.Count).ToList();
         var moving = source.Where(i => i >= 0 && i < positions.Count).Distinct().OrderBy(i => i).ToList();
         var insertAt = destination - moving.Count(i => i < destination);
@@ -261,6 +278,34 @@ public sealed class PlaybackQueue(Random? random = null)
         for (var n = 0; n < positions.Count; n++) newIndexOf[positions[n]] = n;
         if (current is { } c) CurrentIndex = newIndexOf[c];
         RemapShuffleOrder(old => newIndexOf[old]);
+        return true;
+    }
+
+    /// <summary>
+    /// Плейлист, из которого играет очередь, изменился как угодно (добавили, убрали, переставили) — очередь становится такой
+    /// же, <paramref name="index"/> — место играющего трека в ней. Он не прерывается, связь с источником не рвётся.
+    /// Отчёт 1d7b35: после первого добавления очередь жила отдельно, и новые треки пропускались. false — менять нечего.
+    /// </summary>
+    public bool FollowSource(IReadOnlyList<Track> tracks, int index)
+    {
+        if (CurrentTrack is not { } playing || index < 0 || index >= tracks.Count || tracks[index].Id != playing.Id) return false;
+        if (index == CurrentIndex && tracks.Select(t => t.Id).SequenceEqual(_tracks.Select(t => t.Id))) return false;
+        var places = new Dictionary<long, int>(tracks.Count);
+        for (var i = 0; i < tracks.Count; i++) if (!places.TryAdd(tracks[i].Id, i)) return false; // в очереди из списка повторов нет
+        var old = _tracks;
+        var known = old.Select(t => t.Id).ToHashSet();
+        _tracks = tracks.ToList();
+        CurrentIndex = index;
+        RemapShuffleOrder(i => places.TryGetValue(old[i].Id, out var at) ? at : null,
+            Enumerable.Range(0, tracks.Count).Where(i => !known.Contains(tracks[i].Id)).ToList());
+        return true;
+    }
+
+    /// <summary>Очередь — ровно этот плейлист (после перезапуска): снова идёт за ним. Собранная руками — нет.</summary>
+    public bool Attach(IReadOnlyList<long> ids)
+    {
+        if (IsEditedByHand || _tracks.Count < 2 || !_tracks.Select(t => t.Id).SequenceEqual(ids)) return false;
+        IsDetachedFromSource = false;
         return true;
     }
 
@@ -354,7 +399,7 @@ public sealed class PlaybackQueue(Random? random = null)
     // ── Состояние ─────────────────────────────────────────────────────────────
 
     public PlaybackSnapshot Snapshot(double position) =>
-        new(_tracks.Select(t => t.Id).ToList(), CurrentIndex, Math.Max(0, position));
+        new(_tracks.Select(t => t.Id).ToList(), CurrentIndex, Math.Max(0, position), IsEditedByHand);
 
     /// <summary>Восстановление из снимка; треков, которых уже нет в медиатеке, пропускаем.</summary>
     public void Restore(PlaybackSnapshot snapshot, IReadOnlyDictionary<long, Track> byId)
@@ -368,6 +413,7 @@ public sealed class PlaybackQueue(Random? random = null)
         Epoch++;
         // После перезапуска связи с источником нет: очередь считается ручной, пока список не запустят заново.
         IsDetachedFromSource = true;
+        IsEditedByHand = snapshot.EditedByHand;
         RebuildShuffleOrder();
     }
 
@@ -390,7 +436,7 @@ public sealed class PlaybackQueue(Random? random = null)
         var start = (CurrentIndex ?? -1) + 1;
         var count = _tracks.Count - start;
         if (count <= 1 || order.Count != count || !order.Order().SequenceEqual(Enumerable.Range(0, count))) return;
-        IsDetachedFromSource = true;
+        DetachByHand();
         var positions = Enumerable.Range(0, start).Concat(order.Select(o => start + o)).ToList();
         _tracks = positions.Select(p => _tracks[p]).ToList();
         var newIndexOf = new int[positions.Count];

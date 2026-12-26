@@ -967,6 +967,28 @@
   "tr": "BPM, ton ve vuruş ızgarası analizi arka planda sürüyor.\nŞu an: {0}",
   "zh-Hans": "正在后台分析 BPM、调性和节拍网格。\n当前：{0}"
  },
+ "Анализ библиотеки включён": {
+  "de": "Mediathek-Analyse eingeschaltet",
+  "en": "Library analysis is on",
+  "es": "Análisis de la biblioteca activado",
+  "fr": "Analyse de la bibliothèque activée",
+  "ja": "ライブラリの解析をオンにしました",
+  "ko": "보관함 분석이 켜졌습니다",
+  "pt": "Análise da biblioteca ativada",
+  "tr": "Arşiv analizi açık",
+  "zh-Hans": "已开启资料库分析"
+ },
+ "Анализ библиотеки выключен. Включить: «Медиатека» → «Анализировать библиотеку».": {
+  "de": "Mediathek-Analyse ausgeschaltet. Einschalten: „Mediathek“ → „Mediathek analysieren“.",
+  "en": "Library analysis is off. To turn it on: “Library” → “Analyze library”.",
+  "es": "Análisis de la biblioteca desactivado. Para activarlo: «Biblioteca» → «Analizar biblioteca».",
+  "fr": "Analyse de la bibliothèque désactivée. Pour l’activer : « Bibliothèque » → « Analyser la bibliothèque ».",
+  "ja": "ライブラリの解析をオフにしました。オンにするには「ライブラリ」→「ライブラリを解析」。",
+  "ko": "보관함 분석이 꺼졌습니다. 켜려면: ‘보관함’ → ‘보관함 분석’.",
+  "pt": "Análise da biblioteca desativada. Para ativar: “Biblioteca” → “Analisar biblioteca”.",
+  "tr": "Arşiv analizi kapalı. Açmak için: “Arşiv” → “Arşivi analiz et”.",
+  "zh-Hans": "已关闭资料库分析。重新开启：“资料库”→“分析资料库”。"
+ },
  "Анализ ждёт паузы: мало памяти": {
   "de": "Analyse wartet auf eine Pause: wenig Speicher",
   "en": "Analysis is waiting for a pause: low memory",
@@ -977,6 +999,17 @@
   "pt": "A análise espera uma pausa: pouca memória",
   "tr": "Analiz duraklatmayı bekliyor: bellek az",
   "zh-Hans": "分析等待暂停：内存不足"
+ },
+ "Анализировать библиотеку": {
+  "de": "Mediathek analysieren",
+  "en": "Analyze library",
+  "es": "Analizar biblioteca",
+  "fr": "Analyser la bibliothèque",
+  "ja": "ライブラリを解析",
+  "ko": "보관함 분석",
+  "pt": "Analisar biblioteca",
+  "tr": "Arşivi analiz et",
+  "zh-Hans": "分析资料库"
  },
  "Аудиофайлы": {
   "de": "Audiodateien",
@@ -4486,6 +4519,17 @@
   "pt": "Manter",
   "tr": "Tut",
   "zh-Hans": "保留"
+ },
+ "Остановить анализ, чтобы разгрузить компьютер. Сделанное сохранится.": {
+  "de": "Analyse anhalten, um den Computer zu entlasten. Bereits Erledigtes bleibt erhalten.",
+  "en": "Stop the analysis to take load off the computer. Finished work is kept.",
+  "es": "Detener el análisis para aliviar el equipo. Lo ya hecho se conserva.",
+  "fr": "Arrêter l’analyse pour soulager l’ordinateur. Ce qui est fait est conservé.",
+  "ja": "解析を止めてパソコンの負荷を下げます。完了した分は保存されます。",
+  "ko": "분석을 멈춰 컴퓨터 부하를 줄입니다. 완료된 결과는 유지됩니다.",
+  "pt": "Parar a análise para aliviar o computador. O que já foi feito é mantido.",
+  "tr": "Bilgisayarın yükünü azaltmak için analizi durdur. Yapılanlar korunur.",
+  "zh-Hans": "停止分析以减轻电脑负担。已完成的结果会保留。"
  },
  "Остановить проверку качества": {
   "de": "Qualitätsprüfung stoppen",
@@ -8634,6 +8678,17 @@
   "tr": "Neyi iyileştirmeli veya eklemeli? Öneri Telegram üzerinden yazara gider (günlük ve müzik listesi olmadan).",
   "zh-Hans": "希望改进或添加什么？建议将通过 Telegram 发送给作者（不含日志和音乐列表）。"
  },
+ "Чёрный с оранжевым": {
+  "de": "Schwarz und Orange",
+  "en": "Black and orange",
+  "es": "Negro y naranja",
+  "fr": "Noir et orange",
+  "ja": "ブラック＆オレンジ",
+  "ko": "블랙 & 오렌지",
+  "pt": "Preto e laranja",
+  "tr": "Siyah ve turuncu",
+  "zh-Hans": "黑橙"
+ },
  "Шаг Beat Jump": {
   "de": "Beat-Jump-Schritt",
   "en": "Beat Jump step",
@@ -9744,6 +9799,17 @@
   "pt": "está vazio",
   "tr": "boş",
   "zh-Hans": "为空"
+ },
+ "пусто, перетащите сюда треки": {
+  "de": "leer, Titel hierher ziehen",
+  "en": "empty, drag tracks here",
+  "es": "vacía, arrastra pistas aquí",
+  "fr": "vide, faites glisser des pistes ici",
+  "ja": "空です。ここに曲をドラッグ",
+  "ko": "비어 있음, 여기로 트랙을 끌어오세요",
+  "pt": "vazia, arraste faixas para cá",
+  "tr": "boş, parçaları buraya sürükleyin",
+  "zh-Hans": "空，将曲目拖到此处"
  },
  "равно": {
   "de": "ist gleich",

@@ -37,6 +37,7 @@ public partial class MainWindow : Window
     {
         _options = options;
         InitializeComponent();
+        if (options.UiTour != null) MoveToSpareScreen();
         // Копии треков CUE от прошлых переносов наружу (временные WAV) — старше суток убираются.
         _ = Task.Run(() => CueTrackExport.CleanOld());
         PlayerBar.SizeChanged += (_, e) => UpdatePlayerBarLayout(e.NewSize.Width);
@@ -783,7 +784,7 @@ public partial class MainWindow : Window
             var entries = rows.Where(r => r.EntryId != null).Select(r => r.EntryId!.Value).ToList();
             if (entries.Count == 0) return false;
             AppLog.Info($"Delete: убрано из плейлиста {entries.Count}");
-            _ = ChangeAsync(r => r.RemovePlaylistEntries(entries));
+            _ = ChangePlaylistsAsync(r => r.RemovePlaylistEntries(entries));
             return true;
         }
         _ = RemoveTracksAsync(rows.Select(r => r.Track).DistinctBy(t => t.Id).ToList());

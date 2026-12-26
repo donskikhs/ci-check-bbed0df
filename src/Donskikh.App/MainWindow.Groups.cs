@@ -71,7 +71,7 @@ public partial class MainWindow
             if (_source is TrackSource.Playlist(var id) && !_djRoots.ContainsKey(id)) // раздел DJ-программы ведёт синхронизация
             {
                 menu.Items.Add(new Separator());
-                AddItem(menu, L.T("Новая подпапка…"), () => _ = CreatePlaylistAsync(id, []));
+                AddItem(menu, L.T("Новая подпапка…"), () => _ = CreatePlaylistAsync(id, [], open: false)); // остаёмся здесь: новый раздел сразу виден, в него бросают
             }
             menu.Open(GroupButton);
         };
@@ -89,9 +89,10 @@ public partial class MainWindow
     {
         foreach (var header in TrackGrid.GetVisualDescendants().OfType<DataGridRowGroupHeader>().Where(h => h.IsVisible))
         {
-            if (header.DataContext is not DataGridCollectionViewGroup { Key: RowGroup group }
+            if (header.DataContext is not DataGridCollectionViewGroup { Key: RowGroup group } shown
                 || header.GetVisualDescendants().OfType<ToggleButton>().FirstOrDefault() is not { } arrow) continue;
-            if (arrow.IsChecked == false) _collapsedGroups.Add(CollapsedKey(group)); else _collapsedGroups.Remove(CollapsedKey(group));
+            // У пустого раздела стрелка всегда «свёрнута» — первый брошенный в него трек иначе сразу спрятался бы.
+            if (arrow.IsChecked == false && shown.ItemCount > 0) _collapsedGroups.Add(CollapsedKey(group)); else _collapsedGroups.Remove(CollapsedKey(group));
         }
     }
 
@@ -102,7 +103,7 @@ public partial class MainWindow
         var current = ((TrackSource.Playlist)_source).PlaylistId;
         Func<TrackRow, string> key = GroupsByDisk ? r => r.Track.FolderText : r => (r.PlaylistId ?? current).ToString(CultureInfo.InvariantCulture);
         var parts = rows.GroupBy(key).ToList();
-        if (!GroupsByDisk && _rows.All(r => (r.PlaylistId ?? current) == current)) return []; // подпапок нет
+        if (!GroupsByDisk && _rows.All(r => (r.PlaylistId ?? current) == current) && EmptySubfolders().Count == 0) return []; // подпапок нет
         var result = new Dictionary<TrackRow, RowGroup>(rows.Count);
         foreach (var part in parts)
         {
@@ -132,12 +133,36 @@ public partial class MainWindow
         public override object GroupKeyFromItem(object item, int level, CultureInfo culture) => groups[(TrackRow)item];
     }
 
-    private static void AddGroups(DataGridCollectionView view, Dictionary<TrackRow, RowGroup> groups, IEnumerable<TrackRow> rows)
+    /// <summary>Подпапки без треков: их раздел тоже показывается, иначе только что созданную подпапку нечем наполнить (голосовое 26.12).</summary>
+    private List<RowGroup> EmptySubfolders()
     {
-        if (groups.Count == 0) return;
+        if (!IsRegularPlaylistOpen || _grouping != PlaylistGrouping.Subfolders || _visible.Count != _rows.Count) return []; // при поиске лишние
+        var root = ((TrackSource.Playlist)_source).PlaylistId;
+        var parents = _playlists.Where(p => p.ParentId != null).Select(p => p.ParentId!.Value).ToHashSet();
+        var filled = _rows.Where(r => r.PlaylistId != null).Select(r => r.PlaylistId!.Value).ToHashSet();
+        return Descendants(root).Where(p => !filled.Contains(p.Id) && !parents.Contains(p.Id))
+            .Select(p => new RowGroup(p.Id.ToString(CultureInfo.InvariantCulture), $"{SubfolderName(p.Id, root)}  ·  {L.T("пусто, перетащите сюда треки")}", p.Id)).ToList();
+    }
+
+    private void AddGroups(DataGridCollectionView view, Dictionary<TrackRow, RowGroup> groups, IEnumerable<TrackRow> rows)
+    {
+        var empty = EmptySubfolders();
+        if (groups.Count == 0 && empty.Count == 0) return;
         var by = new ByGroup(groups);
         // Порядок разделов — как в плейлисте, даже когда внутри треки отсортированы по колонке.
-        by.GroupKeys.AddRange(rows.Select(r => groups[r]).Distinct());
+        var keys = rows.Select(r => groups[r]).Distinct().ToList();
+        if (empty.Count > 0)
+        {
+            // Пустой раздел стоит на своём месте среди подпапок, а не в конце.
+            var places = Descendants(((TrackSource.Playlist)_source).PlaylistId).Select((p, i) => (p.Id, i)).ToDictionary(p => p.Id, p => p.i);
+            int Place(RowGroup g) => g.PlaylistId is { } id && places.TryGetValue(id, out var at) ? at : -1;
+            foreach (var group in empty)
+            {
+                var before = keys.FindIndex(k => Place(k) > Place(group));
+                keys.Insert(before < 0 ? keys.Count : before, group);
+            }
+        }
+        by.GroupKeys.AddRange(keys);
         view.GroupDescriptions.Add(by);
     }
 
@@ -157,8 +182,10 @@ public partial class MainWindow
         _collapsedGroups.Count > 0 && _shownGroups.TryGetValue(row, out var group) && _collapsedGroups.Contains(CollapsedKey(group));
 
     /// <summary>Подпапка, на заголовок которой навели.</summary>
-    private static long? SubfolderUnder(Avalonia.Input.DragEventArgs e) =>
-        (e.Source as Avalonia.Visual)?.FindAncestorOfType<DataGridRowGroupHeader>(includeSelf: true)?.DataContext
+    private static long? SubfolderUnder(Avalonia.Input.DragEventArgs e) => SubfolderAt(e.Source);
+
+    private static long? SubfolderAt(object? source) =>
+        (source as Avalonia.Visual)?.FindAncestorOfType<DataGridRowGroupHeader>(includeSelf: true)?.DataContext
             is DataGridCollectionViewGroup { Key: RowGroup { PlaylistId: { } id } } ? id : null;
 
     /// <summary>Пункт «Переложить в подпапку» в меню трека.</summary>
@@ -170,9 +197,9 @@ public partial class MainWindow
         AddItem(move, L.T("Новая подпапка…"), () => _ = MoveToNewSubfolderAsync(playlistId, ids));
         var inside = Descendants(playlistId);
         if (inside.Count > 0) move.Items.Add(new Separator());
-        foreach (var p in inside) AddItem(move, SubfolderName(p.Id, playlistId), () => _ = ChangeAsync(r => r.MoveEntriesTo(p.Id, ids, null)));
+        foreach (var p in inside) AddItem(move, SubfolderName(p.Id, playlistId), () => _ = ChangePlaylistsAsync(r => r.MoveEntriesTo(p.Id, ids, null)));
         if (rows.Any(r => (r.PlaylistId ?? playlistId) != playlistId))
-            AddItem(move, L.T("Без подпапки"), () => _ = ChangeAsync(r => r.MoveEntriesTo(playlistId, ids, null)));
+            AddItem(move, L.T("Без подпапки"), () => _ = ChangePlaylistsAsync(r => r.MoveEntriesTo(playlistId, ids, null)));
         menu.Items.Add(move);
     }
 
@@ -180,7 +207,7 @@ public partial class MainWindow
     {
         var name = (nameForTest ?? await InputWindow.Ask(this, L.T("Новая подпапка"), L.T("Название подпапки:"), "", L.T("Создать")))?.Trim();
         if (string.IsNullOrEmpty(name)) return;
-        await ChangeAsync(r => r.MoveEntriesTo(r.CreatePlaylist(name, playlistId), entryIds, null));
+        await ChangePlaylistsAsync(r => r.MoveEntriesTo(r.CreatePlaylist(name, playlistId), entryIds, null));
     }
 
     private List<Playlist> Descendants(long root)

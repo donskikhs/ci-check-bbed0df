@@ -54,7 +54,7 @@ public partial class MainWindow
         AddItem(menu, L.T("Новый вложенный плейлист…"), () => _ = CreatePlaylistAsync(id, []));
         var move = new MenuItem { Header = L.T("Переместить в") };
         var top = new MenuItem { Header = L.T("Верхний уровень"), IsEnabled = _playlists.FirstOrDefault(p => p.Id == id)?.ParentId != null };
-        top.Click += (_, _) => _ = ChangeAsync(r => r.SetPlaylistParent(id, null));
+        top.Click += (_, _) => _ = ChangePlaylistsAsync(r => r.SetPlaylistParent(id, null));
         move.Items.Add(top);
         foreach (var p in _playlists.Where(p => p.Id != id && !p.IsSmart))
         {
@@ -63,7 +63,7 @@ public partial class MainWindow
             item.Click += async (_, _) =>
             {
                 var ok = false;
-                await ChangeAsync(r => ok = r.SetPlaylistParent(id, target));
+                await ChangePlaylistsAsync(r => ok = r.SetPlaylistParent(id, target));
                 if (!ok) StatusText.Text = L.T("Плейлист нельзя вложить в самого себя или в свой вложенный.");
             };
             move.Items.Add(item);
@@ -101,7 +101,7 @@ public partial class MainWindow
             var id = p.Id;
             item.Click += async (_, _) =>
             {
-                await ChangeAsync(r => r.AppendToPlaylist(id, tracks.Select(t => t.Id).ToList()));
+                await ChangePlaylistsAsync(r => r.AppendToPlaylist(id, tracks.Select(t => t.Id).ToList()));
                 StatusText.Text = L.F("В «{0}» добавлено: {1}.", p.Name, Plural(tracks.Count, "трек", "трека", "треков"));
             };
             add.Items.Add(item);
@@ -112,7 +112,7 @@ public partial class MainWindow
         {
             var entries = TrackGrid.SelectedItems.OfType<TrackRow>().Where(r => r.EntryId != null).ToList();
             AddItem(menu, entries.Count > 1 ? L.F("Убрать из плейлиста ({0})", entries.Count) : L.T("Убрать из плейлиста"),
-                () => _ = ChangeAsync(r => r.RemovePlaylistEntries(entries.Select(e => e.EntryId!.Value).ToList())), enabled: entries.Count > 0);
+                () => _ = ChangePlaylistsAsync(r => r.RemovePlaylistEntries(entries.Select(e => e.EntryId!.Value).ToList())), enabled: entries.Count > 0);
             AddSubfolderItems(menu, playlistId, entries);
             var own = entries.Where(e => _rows.Any(x => x.EntryId == e.EntryId)).ToList();
             if (own.Count == 1 && ShowsOwnOrder)
@@ -138,23 +138,23 @@ public partial class MainWindow
     {
         if (row.PlaylistId is not { } home || !CanMoveEntry(row, delta)) return;
         var index = PlaceInOwnPlaylist(row).Index;
-        await ChangeAsync(r => r.MovePlaylistEntries(home, [row.EntryId!.Value], delta < 0 ? index - 1 : index + 2));
+        await ChangePlaylistsAsync(r => r.MovePlaylistEntries(home, [row.EntryId!.Value], delta < 0 ? index - 1 : index + 2));
         if (_visible.FirstOrDefault(r => r.EntryId == row.EntryId) is { } again) TrackGrid.SelectedItem = again;
     }
 
-    private async Task CreatePlaylistAsync(long? parentId, IReadOnlyList<long> trackIds)
+    private async Task CreatePlaylistAsync(long? parentId, IReadOnlyList<long> trackIds, bool open = true)
     {
         if (_library == null) return;
         var name = await InputWindow.Ask(this, L.T("Новый плейлист"), L.T("Название плейлиста:"), trackIds.Count > 0 ? L.T("Новый плейлист") : "", L.T("Создать"));
         if (name == null) return;
         long id = 0;
-        await ChangeAsync(r =>
+        await ChangePlaylistsAsync(r =>
         {
             id = r.CreatePlaylist(name, parentId);
             r.AppendToPlaylist(id, trackIds);
         });
         AppLog.Info($"Плейлист создан: «{name}», треков {trackIds.Count}");
-        await SelectSidebarKeyAsync($"playlist:{id}");
+        if (open) await SelectSidebarKeyAsync($"playlist:{id}");
     }
 
     private Task<int?> CountSmart(SmartPlaylistDefinition d) =>
@@ -166,7 +166,7 @@ public partial class MainWindow
         var result = await SmartPlaylistWindow.Edit(this, L.T("Умный плейлист"), new SmartPlaylistDefinition(), CountSmart);
         if (result == null) return;
         long id = 0;
-        await ChangeAsync(r => id = r.CreatePlaylist(result.Name, parentId, result.Definition));
+        await ChangePlaylistsAsync(r => id = r.CreatePlaylist(result.Name, parentId, result.Definition));
         await SelectSidebarKeyAsync($"playlist:{id}");
     }
 
@@ -176,7 +176,7 @@ public partial class MainWindow
         var definition = await _library.Run(r => r.SmartDefinition(id)) ?? new SmartPlaylistDefinition();
         var result = await SmartPlaylistWindow.Edit(this, name, definition, CountSmart);
         if (result == null) return;
-        await ChangeAsync(r =>
+        await ChangePlaylistsAsync(r =>
         {
             r.SetSmartDefinition(id, result.Definition);
             if (result.Name != name) r.RenamePlaylist(id, result.Name);
@@ -186,7 +186,7 @@ public partial class MainWindow
     private async Task RenamePlaylistAsync(long id, string name)
     {
         var newName = await InputWindow.Ask(this, L.T("Переименовать"), L.T("Новое название:"), name, L.T("Переименовать"));
-        if (newName != null && newName != name) await ChangeAsync(r => r.RenamePlaylist(id, newName));
+        if (newName != null && newName != name) await ChangePlaylistsAsync(r => r.RenamePlaylist(id, newName));
     }
 
     private async Task DeletePlaylistAsync(long id, string name)

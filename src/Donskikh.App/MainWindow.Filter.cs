@@ -156,7 +156,11 @@ public partial class MainWindow
         _formatFilter = null;
         UpdateFilterButton();
         if ((LibraryList.ItemsSource as IEnumerable<SidebarNode>)?.FirstOrDefault(n => n.Key == "all") is { } all)
-            LibraryList.SelectedItem = all;
+        {
+            _keepSearch = true;
+            try { LibraryList.SelectedItem = all; }
+            finally { _keepSearch = false; }
+        }
         else ApplyView();
     }
 
@@ -192,7 +196,8 @@ public partial class MainWindow
         Control? empty = null;
         if (trackSource && ReloadCount > 0)
         {
-            if (_rows.Count == 0) empty = everywhere ? NotFoundHere(query) : EmptySource(_source);
+            if (_rows.Count == 0 && EmptySubfolders().Count > 0) { } // разделы пустых подпапок видны — в них бросают
+            else if (_rows.Count == 0) empty = everywhere ? NotFoundHere(query) : EmptySource(_source);
             else if (_visible.Count == 0 && filtered)
             {
                 if (!TrackSearch.Tokens(query).Any())

@@ -8,8 +8,8 @@ namespace Donskikh.Audio;
 /// </summary>
 internal sealed class SoundGaps
 {
-    /// <summary>У карты готово 3 × 20 мс: дольше не просила — успела доиграть всё и замолчать.</summary>
-    public const double LateMs = 60;
+    /// <summary>У карты готово 5 × 20 мс: дольше не просила — успела доиграть всё и замолчать.</summary>
+    public const double LateMs = AudioOutput.PeriodMs * AudioOutput.PeriodCount;
     /// <summary>Блок длиной 20 мс должен готовиться быстрее, чем звучит.</summary>
     public const double SlowMs = 20;
     /// <summary>Дольше — это сон компьютера или оборванная карта, о них отдельные записи.</summary>

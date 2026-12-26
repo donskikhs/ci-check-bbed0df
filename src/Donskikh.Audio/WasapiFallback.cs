@@ -16,7 +16,8 @@ namespace Donskikh.Audio;
 [SupportedOSPlatform("windows")]
 internal sealed class WasapiFallback : AudioOutput.IFallbackOutput
 {
-    public const int LatencyMs = 60;
+    /// <summary>Тот же запас, что у обычного пути: курсор и метки считают место звука по нему.</summary>
+    public const int LatencyMs = (int)(AudioOutput.PeriodMs * AudioOutput.PeriodCount);
     private readonly MMDevice _device;
     private readonly WasapiOut _out;
 

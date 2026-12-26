@@ -227,7 +227,7 @@ public partial class MainWindow
             var removeItems = holder.Items.OfType<object>().ToList();
             holder.Items.Clear();
             foreach (var item in removeItems) items.Add(item);
-            Add(items, "hiddenTracks", "-", "moveUp", "moveDown", "analyzePending", "editCurrentTags");
+            Add(items, "hiddenTracks", "-", "moveUp", "moveDown", "autoAnalyze", "analyzePending", "editCurrentTags");
             items.Add(Sub(L.T("Сортировка для сведения"), sub => Add(sub, "sortKeyUp", "sortKeyDown", "sortTempoUp", "sortTempoDown", "-", "sortNone")));
             items.Add(new Separator());
             items.Add(Sub(L.T("Экспорт"), sub => Add(sub, "exportRekordbox", "exportSerato")));
@@ -349,6 +349,7 @@ public partial class MainWindow
         Define("sectionFolders", L.T("Все папки"), G(Key.D5, Ctrl), () => SelectLibrarySection("folders"));
         Define("sectionDuplicates", L.T("Дубликаты"), G(Key.D6, Ctrl), () => SelectLibrarySection("duplicates"));
         Define("sectionStatistics", L.T("Статистика"), G(Key.D7, Ctrl), () => SelectLibrarySection("statistics"));
+        Define("autoAnalyze", L.T("Анализировать библиотеку"), null, () => SetAutoAnalyze(!_autoAnalyze), check: () => _autoAnalyze);
         Define("rescan", L.T("Проверить папки"), G(Key.R, Ctrl), () => _ = RescanAsync(null, L.T("меню")), inText: true, extra: G(Key.F5));
         Define("hiddenTracks", L.T("Убраны вручную…"), null, () => _ = ShowHiddenTracksAsync());
         Define("moveUp", L.T("Переместить выбранное выше"), G(Key.Up, CtrlAlt), () => _ = MoveSelectedAsync(-1));
@@ -528,14 +529,14 @@ public partial class MainWindow
             && _playlists.FirstOrDefault(p => p.Id == pid) is { } playlist)
         {
             var siblings = _playlists.Where(p => p.ParentId == playlist.ParentId).Select(p => p.Id).ToList();
-            if (Swap(siblings, pid, delta)) await ChangeAsync(r => r.ReorderPlaylists(siblings));
+            if (Swap(siblings, pid, delta)) await ChangePlaylistsAsync(r => r.ReorderPlaylists(siblings));
             return;
         }
         if (_selectedKey.StartsWith("folder:", StringComparison.Ordinal) && long.TryParse(_selectedKey["folder:".Length..], out var fid)
             && FolderTree.ItemsSource is IEnumerable<SidebarNode> folders)
         {
             var ids = folders.Select(f => long.TryParse(f.Key["folder:".Length..], out var id) ? id : -1).Where(id => id >= 0).ToList();
-            if (Swap(ids, fid, delta)) await ChangeAsync(r => r.ReorderFolders(ids));
+            if (Swap(ids, fid, delta)) await ChangePlaylistsAsync(r => r.ReorderFolders(ids));
         }
     }
 

@@ -169,9 +169,14 @@ public partial class MainWindow
     /// <summary>Сколько раз медиатека перечитана целиком (для проверок).</summary>
     internal int ReloadCount { get; private set; }
 
-    internal async Task ReloadAsync()
+    /// <summary>Полное перечитывание ещё идёт: облегчённое его не подменяет, иначе новые треки не показались бы.</summary>
+    private bool _fullReloadPending;
+
+    internal async Task ReloadAsync(bool playlistsOnly = false)
     {
         if (_library == null) return;
+        if (playlistsOnly && !_fullReloadPending && ReloadCount > 0) { await ReloadPlaylistsAsync(); return; }
+        _fullReloadPending = true;
         var watch = Stopwatch.StartNew();
         // Перечитывания могут идти одновременно (анализ, громкость, проверка папок): показывается только самое
         // позднее — иначе раньше начатое, но позже закончившееся вернуло бы на экран устаревшие данные.
@@ -179,6 +184,7 @@ public partial class MainWindow
         ReloadCount++;
         var (all, folders, playlists, pins, djRoots) = await _library.Run(r => (r.AllTracks(), r.Folders(), r.Playlists(), r.Setting(PinsSettingKey), ReadDJRoots(r)));
         if (ticket != _reloadTicket) return;
+        _fullReloadPending = false;
         _pins ??= ParsePins(pins);
         _djRoots = djRoots;
         _all = all;
@@ -188,13 +194,36 @@ public partial class MainWindow
         _library.Watch(folders.Select(f => (f.Id, f.Path)));
         _player?.LibraryChanged(all);
         await LoadRowsAsync(keepScroll: true);
+        await FollowClosedPlaylistAsync();
         if (all.Count > 0 && StatusText.Text == L.T("Медиатека пуста — добавьте папку с музыкой.")) StatusText.Text = "";
         if (all.Count == 0) StatusText.Text = L.T("Медиатека пуста — добавьте папку с музыкой.");
         if (all.Count > 3000)
             AppLog.Info($"Медиатека перечитана: {all.Count} треков, база {loadMs} мс, всего {watch.ElapsedMilliseconds} мс");
     }
 
-    private async Task LoadRowsAsync(bool keepScroll = false)
+    private async Task ReloadPlaylistsAsync()
+    {
+        var ticket = _reloadTicket;
+        var playlistsTicket = ++_playlistsTicket;
+        var (folders, playlists, djRoots) = await _library!.Run(r => (r.Folders(), r.Playlists(), ReadDJRoots(r)));
+        // Начали полное — оно прочитает плейлисты позже и покажет всё само.
+        if (ticket != _reloadTicket || playlistsTicket != _playlistsTicket) return;
+        _djRoots = djRoots;
+        BuildSidebar(folders, playlists);
+        _player?.PlaylistsChanged();
+        await LoadRowsAsync(keepScroll: true, onlyIfChanged: true);
+        await FollowClosedPlaylistAsync();
+    }
+
+    private int _playlistsTicket;
+
+    private TrackSource? _rowsSource;
+
+    /// <param name="onlyIfChanged">
+    /// Правили плейлисты: если открыто другое («Все треки», папка) и строки те же, таблица не строится заново — это десятки
+    /// мегабайт мусора на каждый добавленный трек, а сборка мусора останавливает и звук (отчёт 1d7b35).
+    /// </param>
+    private async Task LoadRowsAsync(bool keepScroll = false, bool onlyIfChanged = false)
     {
         if (_library == null) return;
         var source = _source;
@@ -202,11 +231,26 @@ public partial class MainWindow
         var ticket = ++_rowsTicket;
         var rows = await _library.Run(r => r.Rows(source, all));
         if (ticket != _rowsTicket) return;
+        if (onlyIfChanged && !IsRegularPlaylistOpen && Equals(_rowsSource, source) && SameRows(_rows, rows))
+        {
+            UpdateAltView();
+            return;
+        }
         _rows = rows;
+        _rowsSource = source;
         FollowSourceOrder(source, rows);
         ApplyColumnVisibility();
         ApplyView(keepScroll);
         UpdateAltView();
+    }
+
+    private static bool SameRows(IReadOnlyList<TrackRow> a, IReadOnlyList<TrackRow> b)
+    {
+        if (a.Count != b.Count) return false;
+        for (var i = 0; i < a.Count; i++)
+            if (!ReferenceEquals(a[i].Track, b[i].Track) || a[i].EntryId != b[i].EntryId || a[i].Position != b[i].Position
+                || a[i].PlaylistId != b[i].PlaylistId || a[i].PlayedAt != b[i].PlayedAt || a[i].DuplicateGroup != b[i].DuplicateGroup) return false;
+        return true;
     }
 
     private void ApplyView(bool keepScroll = false)
@@ -415,6 +459,17 @@ public partial class MainWindow
         ApplyView();
     }
 
+    /// <summary>«Искать во всей медиатеке»: раздел меняется, запрос остаётся.</summary>
+    private bool _keepSearch;
+
+    private void ClearSearch()
+    {
+        if (string.IsNullOrEmpty(SearchBox?.Text)) return;
+        SearchBox.Text = "";
+        // TextChanged приходит позже; список к тому времени уже построен без запроса.
+        Dispatcher.UIThread.Post(() => { if (string.IsNullOrEmpty(SearchBox.Text)) _searchTimer?.Stop(); }, DispatcherPriority.Background);
+    }
+
     /// <summary>Поиск — через 120 мс после последней нажатой клавиши (на 25 000 треков не мешает печатать).</summary>
     private void OnSearchChanged(object? sender, TextChangedEventArgs e)
     {
@@ -575,6 +630,8 @@ public partial class MainWindow
     private async Task SelectAsync(SidebarNode node)
     {
         RememberSort();
+        // Перешли в другой раздел — прежний поиск там ни к чему: плейлист казался пустым (чат 26.12).
+        if (node.Key != _selectedKey && !_keepSearch) ClearSearch();
         _selectedKey = node.Key;
         _source = node.Source;
         SyncViewButtons();
@@ -859,8 +916,21 @@ public partial class MainWindow
     internal async Task ChangeAsync(Action<LibraryRepository> change)
     {
         if (_library == null) return;
+        LinkIfSameList(_source, _rows);
         await _library.Run(change);
         await ReloadAsync();
+    }
+
+    /// <summary>
+    /// Правка плейлистов: сами треки не меняются, и перечитывать их незачем. На медиатеке в 6000 треков полное перечитывание
+    /// после каждого переноса — сотни миллисекунд и мусор, сборка которого рвала звук на слабом ноутбуке (отчёт 1d7b35).
+    /// </summary>
+    internal async Task ChangePlaylistsAsync(Action<LibraryRepository> change)
+    {
+        if (_library == null) return;
+        LinkIfSameList(_source, _rows);
+        await _library.Run(change);
+        await ReloadAsync(playlistsOnly: true);
     }
 
     private async Task RemoveTracksAsync(IReadOnlyList<Track> tracks)

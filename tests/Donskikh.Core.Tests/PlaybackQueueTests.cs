@@ -266,4 +266,103 @@ public class PlaybackQueueTests
         Assert.Equal(3, rest.Count);                              // круг не начался заново
         Assert.DoesNotContain(rest, played.Contains);
     }
+
+    [Fact]
+    public void FollowSourceKeepsPlayingTrackAndLink()
+    {
+        var t = Tracks(6);
+        var q = new PlaybackQueue();
+        q.Replace(t.Take(4).ToList(), 1);
+        var epoch = q.Epoch;
+        Assert.True(q.FollowSource([t[0], t[1], t[4], t[3]], 1)); // 5 добавили, 3 убрали
+        Assert.Equal([2L, 5L, 4L], PlayAll(q));
+        Assert.Equal(epoch, q.Epoch);
+        Assert.False(q.IsDetachedFromSource);
+        Assert.False(q.FollowSource(q.Tracks.ToList(), q.CurrentIndex!.Value));  // то же самое
+        Assert.False(q.FollowSource([t[0], t[1]], 0));                           // играет не он
+        Assert.False(q.FollowSource([t[3], t[0], t[0]], 0));                     // повторы
+    }
+
+    /// <summary>Перемешивание: сыгранное не повторяется, добавленные и оставшиеся звучат по разу, убранные — нет.</summary>
+    [Fact]
+    public void FollowSourceUnderShuffleKeepsTheRound()
+    {
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var t = Tracks(12);
+            var q = new PlaybackQueue(new Random(seed));
+            q.Replace(t.Take(10).ToList(), 0);
+            q.IsShuffleEnabled = true;
+            var played = new List<long> { q.CurrentTrack!.Id };
+            for (var i = 0; i < 3; i++) { q.MoveTo(q.NextIndex(automatic: true)!.Value); played.Add(q.CurrentTrack!.Id); }
+            var removed = q.Tracks.First(x => !played.Contains(x.Id)).Id;
+            var list = t.Where(x => x.Id != removed).Reverse().ToList();
+            Assert.True(q.FollowSource(list, list.FindIndex(x => x.Id == played[^1])));
+            played.AddRange(PlayAll(q).Skip(1));
+            Assert.Equal(list.Select(x => x.Id).Order(), played.Order());
+        }
+    }
+
+    /// <summary>Брошенный под играющий трек звучит следующим и при перемешивании — и очередь остаётся связанной с плейлистом.</summary>
+    [Fact]
+    public void MakeNextAfterFollowKeepsTheLinkUnderShuffle()
+    {
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var t = Tracks(8);
+            var q = new PlaybackQueue(new Random(seed));
+            q.Replace(t.Take(7).ToList(), 2);
+            q.IsShuffleEnabled = true;
+            Assert.True(q.FollowSource([t[0], t[1], t[2], t[7], t[3], t[4], t[5], t[6]], 2));
+            q.MakeNext([t[7]]);
+            Assert.False(q.IsDetachedFromSource);
+            var order = PlayAll(q);
+            Assert.Equal(8, order[1]);
+            Assert.Equal(8, order.Distinct().Count());
+        }
+    }
+
+    [Fact]
+    public void AttachRestoresTheLinkOnlyForTheSameList()
+    {
+        var t = Tracks(4);
+        var q = new PlaybackQueue();
+        q.Replace(t.Take(3).ToList(), 0);
+        q.PlayNext([t[3]]);
+        Assert.True(q.IsDetachedFromSource);
+        Assert.False(q.Attach([1, 2, 3]));
+        Assert.True(q.IsDetachedFromSource);
+        Assert.False(q.Attach([1, 4, 2, 3])); // собрана руками: сохранили плейлистом и правят его — очередь не трогать
+
+        var again = new PlaybackQueue();
+        again.Restore(PlaybackSnapshot.Parse(q.Snapshot(3).Serialize())!, t.ToDictionary(x => x.Id));
+        Assert.False(again.Attach([1, 4, 2, 3])); // и после перезапуска
+
+        q.Replace(t, 0);
+        again.Restore(PlaybackSnapshot.Parse(q.Snapshot(3).Serialize())!, t.ToDictionary(x => x.Id));
+        Assert.False(again.Attach([1, 2, 3]));
+        Assert.True(again.Attach([1, 2, 3, 4])); // список перезапустили посреди сета
+        Assert.False(again.IsDetachedFromSource);
+    }
+
+    [Fact]
+    public void TrackReturnedByThePlayerDoesNotDetach()
+    {
+        var t = Tracks(4);
+        var q = new PlaybackQueue();
+        q.Replace(t.Take(3).ToList(), 0);
+        q.PlayNext([t[3]], byHand: false);
+        Assert.Equal([1L, 4, 2, 3], q.Tracks.Select(x => x.Id));
+        Assert.False(q.IsDetachedFromSource);
+    }
+
+    [Fact]
+    public void TracksGoneFromTheLibraryDoNotDetach()
+    {
+        var q = new PlaybackQueue();
+        q.Replace(Tracks(4), 0);
+        q.RemoveTracks(new HashSet<long> { 3 });
+        Assert.False(q.IsDetachedFromSource);
+        Assert.Equal([1L, 2L, 4L], PlayAll(q));
+    }
 }

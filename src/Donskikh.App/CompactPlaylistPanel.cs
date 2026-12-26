@@ -102,7 +102,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     private List<PanelSource> _options = [PanelSource.Queue];
     private List<PanelRow> _rows = [];
     private List<PanelRow> _visible = [];
-    private IReadOnlyList<Track>? _rowsFor;
+    private (IReadOnlyList<Track> Tracks, int Playlists)? _rowsFor;
     private IReadOnlyList<Playlist>? _optionsFor;
     private long _queueSignature;
     private long? _currentId;
@@ -359,6 +359,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     public void Select(PanelSource source)
     {
         if (source == _current && _rows.Count > 0) return;
+        if (source != _current && !string.IsNullOrEmpty(_search.Text)) _search.Text = ""; // запрос прежнего списка
         _current = source;
         _rowsFor = null;
         _queueSignature = -1;
@@ -407,7 +408,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
         {
             if (QueueSignature() != _queueSignature) Reload();
         }
-        else if (!ReferenceEquals(_rowsFor, _main.AllTracksForPanel)) Reload();
+        else if (_rowsFor != _main.ListsVersion) Reload();
         UpdateCurrent();
     }
 
@@ -432,8 +433,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
             return;
         }
         var source = _current.Source!;
-        var all = _main.AllTracksForPanel;
-        _rowsFor = all;
+        _rowsFor = _main.ListsVersion;
         IsLoading = true;
         _ = LoadAsync();
 

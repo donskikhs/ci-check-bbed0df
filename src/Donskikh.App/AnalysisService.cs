@@ -48,6 +48,8 @@ public sealed class AnalysisService
     private CancellationTokenSource? _cts;
     private Task? _runner;
     private bool _restart;
+    /// <summary>Ждут, пока закроются файлы: сам анализ до конца ожидания не возобновляется.</summary>
+    private bool _pausing;
     /// <summary>За этот проход: взятые треки и те из них, что взяты раньше своей очереди (<see cref="Upcoming"/>).</summary>
     private readonly HashSet<long> _picked = [], _ahead = [];
 
@@ -142,8 +144,13 @@ public sealed class AnalysisService
     public async Task<bool> PauseAsync()
     {
         if (!IsRunning) return false;
-        Cancel();
-        await Task.WhenAny(Completion, Task.Delay(TimeSpan.FromSeconds(10)));
+        lock (_lock) _pausing = true;
+        try
+        {
+            Cancel();
+            await Task.WhenAny(Completion, Task.Delay(TimeSpan.FromSeconds(10)));
+        }
+        finally { lock (_lock) _pausing = false; }
         return true;
     }
 
@@ -191,9 +198,11 @@ public sealed class AnalysisService
         finally
         {
             BeatThisTracker.Release(); // модель занимает сотни мегабайт — между анализами она не нужна
-            lock (_lock) { _runner = null; _cts?.Dispose(); _cts = null; }
+            bool resume;
+            lock (_lock) { resume = _restart && !_pausing && ct.IsCancellationRequested; _runner = null; _cts?.Dispose(); _cts = null; }
             Current = null;
             ProgressChanged?.Invoke(null);
+            if (resume) AnalyzePending(); // остановили и сразу включили снова, пока прежний проход закрывался
         }
     }
 

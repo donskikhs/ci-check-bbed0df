@@ -92,6 +92,7 @@ public partial class MainWindow
     {
         await WaitScanAsync();
         var analysis = _analysis != null && await _analysis.PauseAsync(); // анализ держит свои файлы открытыми
+        var auto = _autoAnalyze;
         using var moving = _trashMoving = CancellationTokenSource.CreateLinkedTokenSource(_closeScans.Token);
         try
         {
@@ -110,7 +111,7 @@ public partial class MainWindow
         finally
         {
             _trashMoving = null;
-            if (analysis && !_closing && !_closeAfterTrash) _analysis?.AnalyzePending();
+            if (analysis && !_closing && !_closeAfterTrash && (_autoAnalyze || !auto)) _analysis?.AnalyzePending(); // выключили, пока файлы уходили в Корзину — не начинать
         }
     }
 

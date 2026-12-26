@@ -56,7 +56,7 @@ public partial class MainWindow
         if (await CopySelectionAsync(rows) == 0) return;
         if (_source is not TrackSource.Playlist || IsSmartSource()) return; // вырезать можно только из обычного плейлиста
         var entries = rows.Where(r => r.EntryId != null).Select(r => r.EntryId!.Value).ToList();
-        if (entries.Count > 0) await ChangeAsync(r => r.RemovePlaylistEntries(entries));
+        if (entries.Count > 0) await ChangePlaylistsAsync(r => r.RemovePlaylistEntries(entries));
     }
 
     internal async Task PasteAsync()

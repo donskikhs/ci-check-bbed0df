@@ -513,14 +513,19 @@ public sealed partial class PlayerController : IDisposable
     public void LibraryChanged(IReadOnlyList<Track> all)
     {
         var byId = all.ToDictionary(t => t.Id);
+        var before = NextTrackId;
         _queue.RemoveTracks(_queue.Tracks.Where(t => !byId.ContainsKey(t.Id)).Select(t => t.Id).ToHashSet());
         _queue.Refresh(byId);
         // Правка частей уже в медиатеке (сохраняется раньше, чем сюда приходят свежие треки): дальше — строение из
         // базы. Иначе после «Проанализировать заново» сведение до перезапуска брало прежние такты и сетку (аудит 08.12).
         foreach (var id in _editedStructures.Keys.ToList())
             if (!byId.TryGetValue(id, out var fresh) || fresh.MixStructure != null) _editedStructures.Remove(id);
+        if (NextTrackId != before) PrepareNext(); // следующий удалён из медиатеки, а дека его уже открыла
         Changed?.Invoke();
     }
+
+    /// <summary>Правили только плейлисты: окна перечитывают свои списки.</summary>
+    public void PlaylistsChanged() => Changed?.Invoke();
 
     /// <summary>Обновились только эти треки (анализ, прослушивание): медиатека целиком не перебирается.</summary>
     public void TracksRefreshed(IReadOnlyDictionary<long, Track> fresh)

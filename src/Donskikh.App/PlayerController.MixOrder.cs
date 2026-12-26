@@ -45,6 +45,7 @@ public sealed partial class PlayerController
             var upcoming = pinned ? order.Skip(1).Select(i => i - 1).ToList() : order.ToList();
             _queue.ReorderUpcoming(upcoming);
             CancelPreparedMixIfStale();
+            PrepareNext();
             AppLog.Info($"Очередь выстроена для сведения: {upcoming.Count} треков за {watch.Elapsed.TotalSeconds:0.00} с");
             return upcoming.Count;
         }
@@ -55,10 +56,12 @@ public sealed partial class PlayerController
         }
     }
 
-    /// <summary>Следующий трек сменился — подготовленный автоматический переход устарел.</summary>
+    /// <summary>
+    /// Следующий трек сменился — подготовленный автоматический переход устарел. Уже звучащий переход не обрывается, а
+    /// сдвиг того же трека на другое место (добавили выше) ничего не меняет: по окончании он ищется по номеру трека.
+    /// </summary>
     private void CancelPreparedMixIfStale()
     {
-        if (_prepared is { IsManual: false } p && (_queue.PeekNextIndex() != p.Index
-            || p.Index >= _queue.Tracks.Count || _queue.Tracks[p.Index].Id != p.Track.Id)) CancelPreparedMix();
+        if (_prepared is { IsManual: false } p && _service.TransitionProgress == null && NextTrackId != p.Track.Id) CancelPreparedMix();
     }
 }

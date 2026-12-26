@@ -86,7 +86,7 @@ public partial class MainWindow
         var name = nameForTest ?? await InputWindow.Ask(this, L.T("Сохранить очередь как плейлист"), L.T("Название плейлиста:"), suggested, L.T("Сохранить"));
         if (string.IsNullOrWhiteSpace(name)) return;
         name = name.Trim();
-        await ChangeAsync(r => r.AppendToPlaylist(r.CreatePlaylist(name), ids));
+        await ChangePlaylistsAsync(r => r.AppendToPlaylist(r.CreatePlaylist(name), ids));
         AppLog.Info($"Очередь сохранена как плейлист: {ids.Count}");
         StatusText.Text = L.F("Плейлист «{0}» сохранён: {1}.", name, Plural(ids.Count, "трек", "трека", "треков"));
     }
@@ -149,7 +149,7 @@ public partial class MainWindow
     internal async Task MoveEntriesAsync(long playlistId, IReadOnlyList<long> entries, bool toStart)
     {
         if (entries.Count == 0) return;
-        await ChangeAsync(r => r.MovePlaylistEntries(playlistId, entries, toStart ? 0 : int.MaxValue / 2));
+        await ChangePlaylistsAsync(r => r.MovePlaylistEntries(playlistId, entries, toStart ? 0 : int.MaxValue / 2));
         ReselectEntries(entries);
     }
 
@@ -163,7 +163,7 @@ public partial class MainWindow
     private async Task TransferEntriesAsync(IReadOnlyCollection<long> entries, long from, long to, string name)
     {
         var moved = 0;
-        await ChangeAsync(r => moved = r.TransferPlaylistEntries(entries, from, to));
+        await ChangePlaylistsAsync(r => moved = r.TransferPlaylistEntries(entries, from, to));
         StatusText.Text = L.F("Перенесено в «{0}»: {1}.", name, Plural(moved, "трек", "трека", "треков"));
     }
 
@@ -195,10 +195,10 @@ public partial class MainWindow
         switch (_source)
         {
             case TrackSource.Folder(var folderId):
-                await ChangeAsync(r => r.SetFolderOrder(folderId, shown));
+                await ChangePlaylistsAsync(r => r.SetFolderOrder(folderId, shown));
                 break;
             case TrackSource.Subfolder(var folderId, _):
-                await ChangeAsync(r => r.SetFolderOrder(folderId,
+                await ChangePlaylistsAsync(r => r.SetFolderOrder(folderId,
                     Core.Database.LibraryRepository.MergeSubOrder(shown, r.FolderTrackIds(folderId, null, all))));
                 break;
             default:
@@ -211,7 +211,7 @@ public partial class MainWindow
 
     private async Task ResetFolderOrderAsync(long folderId)
     {
-        await ChangeAsync(r => r.SetFolderOrder(folderId, []));
+        await ChangePlaylistsAsync(r => r.SetFolderOrder(folderId, []));
         StatusText.Text = L.T("Порядок папки — по имени файла.");
     }
 

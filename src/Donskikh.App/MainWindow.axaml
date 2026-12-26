@@ -17,6 +17,8 @@
                     <TextBlock x:Name="CountText" FontWeight="SemiBold" VerticalAlignment="Center" />
                     <TextBlock x:Name="AnalysisText" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" FontSize="12"
                                IsVisible="False" ToolTip.Tip="{local:T 'Анализ BPM, тональности и сетки долей идёт в фоне'}" />
+                    <Button x:Name="AnalysisStopButton" Content="{local:T 'Остановить'}" IsVisible="False" FontSize="12" Padding="8,2" Margin="-6,0,0,0"
+                            VerticalAlignment="Center" ToolTip.Tip="{local:T 'Остановить анализ, чтобы разгрузить компьютер. Сделанное сохранится.'}" />
                     <TextBlock x:Name="StatusText" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis"
                                VerticalAlignment="Center" FontSize="12"
                                Text="{local:T 'Медиатека пуста — добавьте папку с музыкой.'}" />

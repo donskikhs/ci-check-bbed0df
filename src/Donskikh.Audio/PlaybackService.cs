@@ -401,6 +401,9 @@ public sealed class PlaybackService : IDisposable
 
     public void ClearNext() => _deck.ClearNext();
 
+    /// <summary>Метка заранее открытого следующего трека (для проверок).</summary>
+    public object? NextTag => _deck.NextTag;
+
     /// <summary>Пауза и продолжение — у обеих дек, если идёт переход.</summary>
     /// <remarks>Карту выдернули или она не открылась при запуске — открывается заново, иначе трек «играл» бы в пустоту.</remarks>
     public void Play()
@@ -816,7 +819,7 @@ public sealed class PlaybackService : IDisposable
         var watch = System.Diagnostics.Stopwatch.StartNew();
         while (watch.Elapsed < deadline && !_mixer.Decks.All(d => d.IsSilent)) Thread.Sleep(5);
         // Хвост буфера устройства успевает доиграть тишину.
-        Thread.Sleep(Math.Max(0, Math.Min(40, (int)(deadline - watch.Elapsed).TotalMilliseconds)));
+        Thread.Sleep(Math.Max(0, Math.Min((int)(Deck.OutputLatencySeconds * 1000) + 10, (int)(deadline - watch.Elapsed).TotalMilliseconds)));
     }
 
     /// <summary>Ни одна дека не даёт звука (играют — нет, затухания закончились).</summary>

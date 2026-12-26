@@ -30,6 +30,9 @@ public sealed record ThemeSettings
             0x04231D, "scheme", [0x0D1416, 0x111B1E, 0x0F181A, 0x1E2E31]),
         new("orange", L.T("Оранжевый"), [new("classic", L.T("Классический"), 0xFF7C52), new("amber", L.T("Янтарный"), 0xFF9A3D), new("coral", L.T("Коралловый"), 0xFF6B5A), new("soft", L.T("Мягкий"), 0xF0905F)],
             0xFFFFFF, "graphite", [0x141210, 0x1A1715, 0x171412, 0x2A2522]),
+        // Просьба тестера 26.12: в темноте и на ярком солнце видно лучше всего.
+        new("blackOrange", L.T("Чёрный с оранжевым"), [new("classic", L.T("Классический"), 0xFF8A00), new("amber", L.T("Янтарный"), 0xFFB000), new("deep", L.T("Глубокий"), 0xFF6A00), new("soft", L.T("Мягкий"), 0xFFA64D)],
+            0x1A0D00, "scheme", [0x000000, 0x0B0B0B, 0x050505, 0x2B2B2B]),
     ];
 
     /// <summary>Тона фона (окно, панель, полоса, разделитель); «графит» — привычные цвета Windows-версии.</summary>

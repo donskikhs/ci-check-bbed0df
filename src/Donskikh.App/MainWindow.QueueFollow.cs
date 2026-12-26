@@ -8,14 +8,16 @@ namespace Donskikh.App;
 /// Очередь идёт за перестановкой в списке (Mac 1.1.13, просьба автора 30.11; <c>AppModel.followSourceOrder</c>):
 /// перетащили песню в играющем плейлисте или в своём порядке папки («В начало/конец», «Упорядочить по имени») —
 /// очередь сразу переставляется, играющий трек не прерывается, следующим звучит то, что теперь за ним в списке.
+/// С 0.19.12 (отчёт 1d7b35) обычный плейлист ведёт очередь и при добавлении и удалении треков: раньше первое же добавление
+/// рвало связь, и новые треки пропускались.
 /// Связь заводится, только если список запущен своим порядком целиком (без поиска, фильтров и сортировки) и
 /// живёт, пока очередь та же (<see cref="PlaybackQueue.Epoch"/>) и её не правили вручную
 /// (<see cref="PlaybackQueue.IsDetachedFromSource"/>: «Играть следующим», удаление, «Выстроить» и т. п.).
 /// </summary>
 public partial class MainWindow
 {
-    /// <summary>Связь очереди со списком: источник, номер очереди и треки очереди в момент связи.</summary>
-    internal sealed record QueueFollowLink(TrackSource Source, int Epoch, IReadOnlyList<long> TrackIds, (long, long?)? Start = null);
+    /// <summary>Связь очереди со списком: источник, номер очереди и строки списка, за которыми она уже пошла.</summary>
+    internal sealed record QueueFollowLink(TrackSource Source, int Epoch, IReadOnlyList<long> ListIds);
 
     internal QueueFollowLink? FollowLink { get; private set; }
 
@@ -32,7 +34,7 @@ public partial class MainWindow
         var ids = queued.Select(t => t.Id).ToList();
         (long, long?)? key = start == null ? null : RowKey(start);
         if (!ids.SequenceEqual(SourceOrderIds(_rows, key))) return;
-        FollowLink = new QueueFollowLink(_source, _player.QueueEpoch, ids, key);
+        FollowLink = new QueueFollowLink(_source, _player.QueueEpoch, ListIds(_rows));
     }
 
     /// <summary>Треки списка своим порядком, каждый один раз — так же, как очередь строится в <see cref="PlayFromList"/>.</summary>
@@ -49,24 +51,54 @@ public partial class MainWindow
         FollowLink = null;
         if (_player == null || source is not TrackSource.Playlist(var id) || IsSmartPlaylist(id)) return;
         var ids = _player.QueueTracks.Select(t => t.Id).ToList();
-        if (ids.SequenceEqual(SourceOrderIds(rows, RowKey(start)))) FollowLink = new QueueFollowLink(source, _player.QueueEpoch, ids, RowKey(start));
+        // Пропавшие на диске в очередь не попали — и сравнивать без них.
+        if (ids.SequenceEqual(SourceOrderIds(rows.Where(r => !r.Track.IsMissing).ToList(), RowKey(start)))) FollowLink = new QueueFollowLink(source, _player.QueueEpoch, ListIds(rows));
     }
 
     internal void FollowPanelOrder(TrackSource source, IReadOnlyList<TrackRow> rows) => FollowSourceOrder(source, rows);
 
-    /// <summary>Список перечитан: если он связан с очередью и в нём тот же набор в другом порядке — очередь идёт за ним.</summary>
+    private static List<long> ListIds(IReadOnlyList<TrackRow> rows) => rows.Select(r => r.Track.Id).ToList();
+
+    /// <summary>
+    /// Связи нет, но очередь — ровно этот плейлист (плеер перезапустили посреди сета): дальше она идёт за ним.
+    /// Спрашивается и перед правкой плейлиста: после неё сравнивать уже не с чем.
+    /// </summary>
+    private void LinkIfSameList(TrackSource source, IReadOnlyList<TrackRow> rows)
+    {
+        if (FollowLink != null || _player == null || source is not TrackSource.Playlist(var id) || IsSmartPlaylist(id)) return;
+        if (rows.Count != _player.QueueTracks.Count || !_player.AttachQueue(ListIds(rows))) return;
+        FollowLink = new QueueFollowLink(source, _player.QueueEpoch, ListIds(rows));
+    }
+
+    /// <summary>Плейлист, из которого играет очередь, сейчас не открыт, а правку в нём сделали (бросили трек на его имя).</summary>
+    private async Task FollowClosedPlaylistAsync()
+    {
+        if (FollowLink is not { Source: TrackSource.Playlist(var id) } link || Equals(link.Source, _source)) return;
+        if (_playlists.All(p => p.Id != id)) { FollowLink = null; return; }
+        var rows = await RowsForPanelAsync(link.Source);
+        FollowSourceOrder(link.Source, rows);
+    }
+
+    /// <summary>Список перечитан: если он связан с очередью и изменился — очередь идёт за ним.</summary>
     private void FollowSourceOrder(TrackSource source, IReadOnlyList<TrackRow> rows)
     {
+        LinkIfSameList(source, rows);
         if (FollowLink is not { } link || _player == null || !Equals(link.Source, source)) return;
-        var newIds = SourceOrderIds(rows, link.Start);
-        if (newIds.SequenceEqual(link.TrackIds)) return;
-        switch (_player.FollowSourceOrder(link.Epoch, link.TrackIds, newIds))
+        var ids = ListIds(rows);
+        if (ids.SequenceEqual(link.ListIds)) return;
+        // Умный плейлист и папка меняются сами (прослушивание, проверка диска) — за их составом очередь не идёт.
+        var composition = source is TrackSource.Playlist(var id) && !IsSmartPlaylist(id);
+        switch (_player.FollowSourceOrder(link.Epoch, rows.Select(r => r.Track).ToList(), composition))
         {
             case QueueFollowResult.Followed:
-                FollowLink = link with { Epoch = _player.QueueEpoch, TrackIds = newIds };
-                AppLog.Info($"Очередь пошла за новым порядком списка: {newIds.Count} треков");
+                FollowLink = link with { ListIds = ids };
+                AppLog.Info($"Очередь пошла за списком: {_player.QueueTracks.Count} треков");
+                break;
+            case QueueFollowResult.Unchanged:
+                FollowLink = link with { ListIds = ids };
                 break;
             case QueueFollowResult.NotLinked:
+                AppLog.Info("Очередь меняли вручную — за списком не идёт");
                 FollowLink = null;
                 break;
             case QueueFollowResult.Different:

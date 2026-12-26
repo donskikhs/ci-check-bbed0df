@@ -32,6 +32,7 @@ public partial class MainWindow
         _analysis.ProgressChanged += p => Dispatcher.UIThread.Post(() => ShowAnalysisProgress(p));
         _analysis.TracksAnalyzed += ids => Dispatcher.UIThread.Post(() => { _analyzedPending.UnionWith(ids); QueueAnalysisReload(); });
         SetupQuality();
+        AnalysisStopButton.Click += (_, _) => SetAutoAnalyze(false);
         _ = LoadAutoAnalyzeAsync();
     }
 
@@ -39,6 +40,23 @@ public partial class MainWindow
     {
         if (_library == null) return;
         _autoAnalyze = await _library.Run(r => r.Setting(AutoAnalyzeSettingKey)) != "0";
+    }
+
+    internal bool AutoAnalyze => _autoAnalyze;
+
+    /// <summary>
+    /// Выключатель фонового анализа (чат 26.12: «на мероприятии разгрузить плеер»). Выключили — останавливается и тот, что
+    /// идёт; сделанное сохранено, после включения продолжит с того же места.
+    /// </summary>
+    internal void SetAutoAnalyze(bool value)
+    {
+        if (_autoAnalyze == value && (value || _analysis?.IsRunning != true)) return;
+        _autoAnalyze = value;
+        _ = _library?.Run(r => r.SetSetting(AutoAnalyzeSettingKey, value ? "1" : "0"));
+        AppLog.Info(value ? "Анализ библиотеки включён" : "Анализ библиотеки выключен");
+        if (value) StartAnalysisIfEnabled();
+        else _analysis?.Cancel();
+        StatusText.Text = value ? L.T("Анализ библиотеки включён") : L.T("Анализ библиотеки выключен. Включить: «Медиатека» → «Анализировать библиотеку».");
     }
 
     private void StartAnalysisIfEnabled()
@@ -62,11 +80,11 @@ public partial class MainWindow
     {
         if (p == null)
         {
-            AnalysisText.IsVisible = false; // результаты уже пришли через TracksAnalyzed
+            AnalysisText.IsVisible = AnalysisStopButton.IsVisible = false; // результаты уже пришли через TracksAnalyzed
             return;
         }
         NoteSoonPlaying();
-        AnalysisText.IsVisible = true;
+        AnalysisText.IsVisible = AnalysisStopButton.IsVisible = true;
         AnalysisText.Text = L.F("Анализ BPM и тональности: {0} из {1}", p.Processed.ToString("N0", Ru), p.Total.ToString("N0", Ru)) + LeftText(p.Left);
         if (_analysis?.IsWaitingForMemory == true)
         {

@@ -135,9 +135,7 @@ public partial class MainWindow
             () => _autoAnalyze,
             value =>
             {
-                _autoAnalyze = value;
-                _ = library.Run(r => r.SetSetting(AutoAnalyzeSettingKey, value ? "1" : "0"));
-                if (value) StartAnalysisIfEnabled();
+                SetAutoAnalyze(value);
             })
         { ArrangeQueue = ArrangeQueueAsync, QualityDuringAnalysis = (() => _qualityDuringAnalysis, SetQualityDuringAnalysis) };
     }

@@ -27,7 +27,11 @@ public partial class MainWindow
     private void MoveToSpareScreen()
     {
         if (Screens.All.FirstOrDefault(s => !s.IsPrimary) is not { } spare) return;
-        Position = new PixelPoint(spare.WorkingArea.X + 40, spare.WorkingArea.Y + 40);
+        var at = new PixelPoint(spare.WorkingArea.X + 40, spare.WorkingArea.Y + 40);
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Position = at;
+        _compactPrefs = _compactPrefs with { MediumPlace = [at.X, at.Y], MiniPlace = [at.X, at.Y] };
+        _compactPrefsLoaded = true;
         AppLog.Info($"Обход окон — на втором экране: {spare.Bounds}, масштаб {spare.Scaling:0.##}");
     }
 
@@ -70,7 +74,6 @@ public partial class MainWindow
             await Settle(150);
         }
 
-        MoveToSpareScreen();
         AppLog.Info($"Обход окон: {folder}");
         ShowCuePads(true);
         await Settle(1500); // первая отрисовка окна (иначе первый снимок пустой)

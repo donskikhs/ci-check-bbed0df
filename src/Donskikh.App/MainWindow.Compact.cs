@@ -115,6 +115,9 @@ public partial class MainWindow
     /// <summary>Все треки медиатеки (новый список после каждого перечитывания).</summary>
     internal IReadOnlyList<Track> AllTracksForPanel => _all;
 
+    /// <summary>По чему средний плеер видит, что список пора перечитать: сменились треки или правили плейлисты.</summary>
+    internal (IReadOnlyList<Track> Tracks, int Playlists) ListsVersion => (_all, _playlistsTicket);
+
     /// <summary>Плейлисты медиатеки по порядку боковой панели.</summary>
     internal IReadOnlyList<Playlist> PlaylistsForPanel
     {
@@ -191,7 +194,7 @@ public partial class MainWindow
 
     /// <summary>Убрать записи из обычного плейлиста (Delete в панели списка).</summary>
     internal Task RemovePlaylistEntriesFromPanelAsync(IReadOnlyList<long> entryIds) =>
-        entryIds.Count == 0 ? Task.CompletedTask : ChangeAsync(r => r.RemovePlaylistEntries(entryIds.ToList()));
+        entryIds.Count == 0 ? Task.CompletedTask : ChangePlaylistsAsync(r => r.RemovePlaylistEntries(entryIds.ToList()));
 
     /// <summary>Перетащили на кнопку плейлиста: добавить в конец. Ответ — что получилось, словами.</summary>
     internal async Task<string> AddToPlaylistFromPanelAsync(long playlistId, IReadOnlyList<long> ids)
@@ -202,7 +205,7 @@ public partial class MainWindow
 
     /// <summary>Добавить треки в обычный плейлист (контекстное меню панели).</summary>
     internal Task AppendToPlaylistFromPanelAsync(long playlistId, IReadOnlyList<Track> tracks) =>
-        ChangeAsync(r => r.AppendToPlaylist(playlistId, tracks.Select(t => t.Id).ToList()));
+        ChangePlaylistsAsync(r => r.AppendToPlaylist(playlistId, tracks.Select(t => t.Id).ToList()));
 }
 
 /// <summary>Настройки среднего и мини-плеера (хранятся в медиатеке, ключ <c>win.compact</c>).</summary>

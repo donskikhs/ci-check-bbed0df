@@ -86,6 +86,18 @@ public sealed partial class PlayerController
     public CuePoint? Cue(CueKind kind, int slot) => _cues.FirstOrDefault(c => c.Kind == kind && c.Slot == slot);
 
     private double CurrentTrackTime => LoadedTrack is { } t ? TrackTime(t) : 0;
+    /// <summary>Место, которое слышно сейчас: метку ставят на слух, а в карте ещё до 0,1 с непрозвучавшего.</summary>
+    private double HeardTrackTime
+    {
+        get
+        {
+            if (LoadedTrack is not { } t) return 0;
+            var heard = _service.LivePosition.TotalSeconds + DeckOffset(t);
+            // Петля только что вернулась в начало: слышен ещё её конец.
+            return ActiveLoop is { } loop && heard < loop.Start && CurrentTrackTime >= loop.Start ? heard + loop.End - loop.Start : heard;
+        }
+    }
+
     private double TrackDuration => LoadedTrack is { } t ? Math.Max(t.Duration, _service.Duration.TotalSeconds + DeckOffset(t)) : 0;
 
     /// <summary>Перечитать метки звучащего трека; метки, которые Serato уже записал в файл, занимают свободные ячейки.</summary>
@@ -141,7 +153,7 @@ public sealed partial class PlayerController
     public void SetHotCue(int slot, double? time = null)
     {
         if (LoadedTrack is not { } track || slot is < 0 or >= CuePoint.SlotCount) return;
-        var position = time ?? CurrentTrackTime;
+        var position = time ?? HeardTrackTime;
         if (QuantizeCues && NearestBeat(position, track.Analysis) is { } snapped)
             position = Math.Clamp(snapped, 0, TrackDuration > 0 ? TrackDuration : snapped);
         var existing = Cue(CueKind.Hot, slot);
@@ -446,14 +458,14 @@ public sealed partial class PlayerController
     public void MarkLoopIn()
     {
         if (LoadedTrack == null) return;
-        LoopIn = CurrentTrackTime;
+        LoopIn = HeardTrackTime;
         CuesChanged?.Invoke();
     }
 
     public void MarkLoopOut(double? time = null)
     {
         if (LoopIn is not { } start) return;
-        var end = time ?? CurrentTrackTime;
+        var end = time ?? HeardTrackTime;
         if (end - start < 0.01) return;
         StartLoop(start, end);
     }

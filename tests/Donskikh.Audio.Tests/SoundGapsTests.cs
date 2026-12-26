@@ -27,10 +27,10 @@ public sealed class SoundGapsTests
         var t = Ms(1000);
         void Block(double after, double work) { t += Ms(after); gaps.Filled(t, t + Ms(work), mixer); }
         for (var i = 0; i < 100; i++) Block(20, 1);
-        Block(55, 1); // запас карты — 60 мс: ещё не слышно
+        Block(95, 1); // запас карты — 100 мс: ещё не слышно
         Assert.Null(gaps.Take(0));
         Block(140, 1);
-        Block(90, 1);
+        Block(110, 1);
         Block(20, 35);
         var text = gaps.Take(0)!;
         Assert.Contains("2 раз (до 140 мс)", text);

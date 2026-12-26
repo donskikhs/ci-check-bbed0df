@@ -27,6 +27,10 @@ public partial class MainWindow
     private PointerPressedEventArgs? _dragPress;
     private Point _dragStart;
     private Control? _dragSource;
+    /// <summary>Выделенное в миг нажатия: само нажатие на строку оставляет выделенной только её (голосовое 26.12).</summary>
+    private IReadOnlyList<object> _dragRows = [];
+    /// <summary>Вместо системного переноса (в тестах его нет).</summary>
+    internal Action<TrackDrag>? DragForTest;
 
     private void SetupDragDrop()
     {
@@ -60,6 +64,28 @@ public partial class MainWindow
         _dragPress = e;
         _dragStart = e.GetPosition(this);
         _dragSource = sender as Control;
+        _dragRows = [];
+        if (e.KeyModifiers != KeyModifiers.None) return; // с Ctrl и Shift выделение меняют
+        var row = (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true)?.DataContext
+                  ?? (e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext;
+        var selected = (sender == QueueList ? QueueList.SelectedItems : TrackGrid.SelectedItems)?.OfType<object>().ToList() ?? [];
+        if (selected.Count > 1 && selected.Any(s => ReferenceEquals(s, row))) _dragRows = selected;
+    }
+
+    /// <summary>Нажали на одну из выделенных и потащили — выделение возвращается, и едут все.</summary>
+    private void RestoreDragSelection()
+    {
+        if (_dragRows.Count == 0) return;
+        var rows = _dragRows.ToHashSet(ReferenceEqualityComparer.Instance);
+        _dragRows = [];
+        // Пока держали, список могли перечитать: чужие строки не выделяются.
+        if (_dragSource == QueueList)
+        {
+            foreach (var item in QueueList.Items.Where(i => i != null && rows.Contains(i) && QueueList.SelectedItems?.Contains(i) == false).ToList()) QueueList.SelectedItems!.Add(item);
+            return;
+        }
+        var already = TrackGrid.SelectedItems.OfType<object>().ToHashSet(ReferenceEqualityComparer.Instance);
+        foreach (var row in DisplayedRows().Where(r => rows.Contains(r) && !already.Contains(r))) TrackGrid.SelectedItems.Add(row);
     }
 
     private void OnDragPointerMoved(object? sender, PointerEventArgs e)
@@ -68,8 +94,10 @@ public partial class MainWindow
         var p = e.GetPosition(this);
         if (Math.Abs(p.X - _dragStart.X) < DragThreshold && Math.Abs(p.Y - _dragStart.Y) < DragThreshold) return;
         _dragPress = null;
+        RestoreDragSelection();
         var drag = _dragSource == QueueList ? QueueDrag() : GridDrag();
         if (drag == null || drag.TrackIds.Count == 0) return;
+        if (DragForTest is { } test) { test(drag); return; }
         _ = StartDragAsync(press, drag);
     }
 
@@ -77,6 +105,11 @@ public partial class MainWindow
     {
         var rows = TrackGrid.SelectedItems.OfType<TrackRow>().ToList();
         if (rows.Count == 0) return null;
+        if (rows.Count > 1) // в порядке списка, а не в том, в каком выделяли
+        {
+            var chosen = rows.ToHashSet<object>(ReferenceEqualityComparer.Instance);
+            rows = DisplayedRows().Where(chosen.Contains).ToList();
+        }
         var playlistId = _source is TrackSource.Playlist(var id) && !IsSmartSource() ? id : (long?)null;
         return new TrackDrag(rows.Select(r => r.Track.Id).ToList(), playlistId,
             rows.Where(r => r.EntryId != null).Select(r => r.EntryId!.Value).ToList(), [], _source);
@@ -141,6 +174,7 @@ public partial class MainWindow
         var node = NodeUnder(e);
         e.DragEffects = DragDropEffects.None;
         if (OrderDropAllowed(sender, e, node)) { e.DragEffects = DragDropEffects.Move; return; } // порядок в панели
+        if (GroupMoveUnder(sender, e) != null) { e.DragEffects = DragDropEffects.Move; return; } // порядок разделов
         if (PlaylistDragOf(e) != null) return;
         if (sender == PlaylistTree)
         {
@@ -184,6 +218,7 @@ public partial class MainWindow
         var inside = e.DataTransfer.TryGetValue(TracksFormat);
         var paths = inside == null ? DroppedPaths(e) : [];
         if (await OrderDropAsync(sender, e, NodeUnder(e))) return; // порядок папок и плейлистов
+        if (GroupMoveUnder(sender, e) is { } group) { await MovePlaylistToAsync(group.Moved, group.Target); return; }
         if (PlaylistDragOf(e) != null) return;
         if (FolderDragOf(e) is { } folderDrag)
         {
@@ -251,7 +286,7 @@ public partial class MainWindow
                 }
                 var offset = target == null ? _rows.Count : _rows.ToList().FindIndex(r => r.EntryId == target.EntryId);
                 var next = DroppedUnderPlaying(_rows.ToList(), moved.EntryIds, Math.Max(0, offset));
-                await ChangeAsync(r => r.MovePlaylistEntries(current, moved.EntryIds, Math.Max(0, offset)));
+                await ChangePlaylistsAsync(r => r.MovePlaylistEntries(current, moved.EntryIds, Math.Max(0, offset)));
                 if (next.Count > 0) _player?.MakeNext(next);
             }
             else if (inside == null && paths.Count > 0)
@@ -278,7 +313,7 @@ public partial class MainWindow
     {
         var ids = InListOrder(entryIds);
         var next = before == null ? [] : DroppedUnderPlaying(_rows.ToList(), ids, _rows.ToList().FindIndex(r => r.EntryId == before.EntryId));
-        await ChangeAsync(r => r.MoveEntriesTo(home, ids, before?.EntryId));
+        await ChangePlaylistsAsync(r => r.MoveEntriesTo(home, ids, before?.EntryId));
         if (next.Count > 0) _player?.MakeNext(next);
     }
 
@@ -368,7 +403,7 @@ public partial class MainWindow
     {
         if (ids.Count == 0 || _library == null) return;
         IReadOnlyList<long> added = [];
-        await ChangeAsync(r => added = r.InsertIntoPlaylist(playlistId, ids, before));
+        await ChangePlaylistsAsync(r => added = r.InsertIntoPlaylist(playlistId, ids, before));
         if (before != null) await PlayNextIfUnderPlayingAsync(playlistId, added);
         var name = _playlists.FirstOrDefault(p => p.Id == playlistId)?.Name ?? "";
         StatusText.Text = L.F("В «{0}» добавлено: {1}.", name, Plural(ids.Count, "трек", "трека", "треков"));
@@ -456,7 +491,9 @@ public partial class MainWindow
         {
             var added = await _library.Run(r => new LibraryImporter(r.Database).ImportFiles(audio));
             ids.AddRange(added);
-            await ReloadAsync();
+            // Файл уже в медиатеке (тащат из своей же папки) — перечитывать все треки незачем.
+            var here = _all.Where(t => !t.IsMissing).Select(t => t.Id).ToHashSet();
+            if (added.Count == 0 || !added.All(here.Contains)) await ReloadAsync();
             StartAnalysisIfEnabled();
             StatusText.Text = L.F("Добавлено в медиатеку: {0}", Plural(added.Count, "трек", "трека", "треков"));
             AppLog.Info($"Перетащено файлов: {audio.Count}, в медиатеке: {added.Count}");

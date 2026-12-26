@@ -210,8 +210,8 @@ public sealed partial class CompactPlaylistPanel
                 // В списке есть подпапки — строка встаёт туда, где показана линия, и в ту подпапку.
                 var place = PlaceAt(at);
                 var ids = _rows.Where(r => r.EntryId is { } e && drag.EntryIds.Contains(e)).Select(r => r.EntryId!.Value).ToList();
-                if (_rows.Any(r => r.PlaylistId != id)) await _main.ChangeAsync(r => r.MoveEntriesTo(place?.Home ?? id, ids, place?.BeforeEntry));
-                else await _main.ChangeAsync(r => r.MovePlaylistEntries(id, drag.EntryIds, at));
+                if (_rows.Any(r => r.PlaylistId != id)) await _main.ChangePlaylistsAsync(r => r.MoveEntriesTo(place?.Home ?? id, ids, place?.BeforeEntry));
+                else await _main.ChangePlaylistsAsync(r => r.MovePlaylistEntries(id, drag.EntryIds, at));
                 if (next.Count == 0) return;
                 // Сначала очередь идёт за новым порядком, как в главном окне: MakeNext первым отцепил бы её от плейлиста.
                 var source = new TrackSource.Playlist(id);
