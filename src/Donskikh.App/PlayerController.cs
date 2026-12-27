@@ -349,11 +349,11 @@ public sealed partial class PlayerController : IDisposable
     // ── Управление ────────────────────────────────────────────────────────────
 
     /// <summary>Играть список с трека <paramref name="index"/> (очередь заменяется списком).</summary>
-    public void PlayList(IReadOnlyList<Track> tracks, int index)
+    public void PlayList(IReadOnlyList<Track> tracks, int index, long? playlistId = null)
     {
         using var uiStep = UiSteps.Enter("Играть список");
         if (tracks.Count == 0) return;
-        _queue.Replace(tracks, index);
+        _queue.Replace(tracks, index, playlistId);
         // Автосведение: выбранный трек вступает переходом, а не обрывает звучащий.
         if (MixManually(_queue.CurrentIndex!.Value)) { Changed?.Invoke(); return; }
         PlayIndex(_queue.CurrentIndex!.Value, step: +1);
@@ -458,15 +458,16 @@ public sealed partial class PlayerController : IDisposable
     {
         if (tracks.Count == 0) return;
         var wasEmpty = _queue.CurrentIndex == null;
-        _queue.PlayNext(tracks);
+        _queue.PlayNext(tracks, after: NextAnchorIndex);
         if (wasEmpty) PlayIndex(_queue.CurrentIndex!.Value, +1); else QueueChanged();
     }
 
     /// <summary>Перетащили в списке под играющий — эти треки играют следующими (<see cref="PlaybackQueue.MakeNext"/>).</summary>
     public void MakeNext(IReadOnlyList<Track> tracks)
     {
-        if (tracks.Count == 0 || _queue.CurrentIndex == null) return;
-        if (_queue.MakeNext(tracks))
+        if (NextAnchorIndex is not { } anchor) return;
+        tracks = tracks.Where(t => t.Id != _queue.Tracks[anchor].Id).ToList();
+        if (tracks.Count > 0 && _queue.MakeNext(tracks, anchor))
         {
             AppLog.Info($"Перенос под играющий: следующими — {tracks.Count}");
             QueueChanged();

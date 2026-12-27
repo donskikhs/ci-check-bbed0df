@@ -30,11 +30,11 @@ public partial class MainWindow
     private void LinkQueueToSource(IReadOnlyList<Track> queued, TrackRow? start = null)
     {
         FollowLink = null;
-        if (_player == null || !CanFollow(_source)) return;
+        if (_player == null || _rowsSource is not { } source || !CanFollow(source)) return;
         var ids = queued.Select(t => t.Id).ToList();
         (long, long?)? key = start == null ? null : RowKey(start);
         if (!ids.SequenceEqual(SourceOrderIds(_rows, key))) return;
-        FollowLink = new QueueFollowLink(_source, _player.QueueEpoch, ListIds(_rows));
+        FollowLink = new QueueFollowLink(source, _player.QueueEpoch, ListIds(_rows));
     }
 
     /// <summary>Треки списка своим порядком, каждый один раз — так же, как очередь строится в <see cref="PlayFromList"/>.</summary>
@@ -65,9 +65,28 @@ public partial class MainWindow
     /// </summary>
     private void LinkIfSameList(TrackSource source, IReadOnlyList<TrackRow> rows)
     {
+        // Связь прежней очереди (с тех пор запустили другой список) новой не мешает.
+        if (FollowLink is { } old && _player != null && old.Epoch != _player.QueueEpoch) FollowLink = null;
         if (FollowLink != null || _player == null || source is not TrackSource.Playlist(var id) || IsSmartPlaylist(id)) return;
-        if (rows.Count != _player.QueueTracks.Count || !_player.AttachQueue(ListIds(rows))) return;
+        // Играет другой плейлист с теми же треками (копия на другой вечер) — очередь не его.
+        if (_player.QueuePlaylistId is { } own && own != id) return;
+        if (rows.Count < _player.QueueTracks.Count || !_player.AttachQueue(rows.Select(r => r.Track).ToList(), id)) return;
         FollowLink = new QueueFollowLink(source, _player.QueueEpoch, ListIds(rows));
+    }
+
+    private int _linkTried = -1;
+
+    /// <summary>
+    /// То же для играющего плейлиста, который не открыт (плеер перезапустили, открыто «Все треки»): связь заводится до правки.
+    /// Один раз на очередь — перечитывать плейлист при каждой правке незачем.
+    /// </summary>
+    private async Task LinkClosedPlaylistAsync()
+    {
+        if (_player is not { QueuePlaylistId: { } id, QueueIsEditedByHand: false } player || FollowLink?.Epoch == player.QueueEpoch
+            || _linkTried == player.QueueEpoch || IsSmartPlaylist(id)) return;
+        _linkTried = player.QueueEpoch;
+        var source = new TrackSource.Playlist(id);
+        LinkIfSameList(source, await RowsForPanelAsync(source));
     }
 
     /// <summary>Плейлист, из которого играет очередь, сейчас не открыт, а правку в нём сделали (бросили трек на его имя).</summary>

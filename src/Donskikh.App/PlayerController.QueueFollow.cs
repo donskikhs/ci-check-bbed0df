@@ -23,6 +23,12 @@ public sealed partial class PlayerController
     /// <summary>Номер текущей очереди (растёт при каждой замене).</summary>
     public int QueueEpoch => _queue.Epoch;
 
+    /// <summary>Плейлист, из которого запущена очередь (<see cref="PlaybackQueue.PlaylistId"/>).</summary>
+    public long? QueuePlaylistId => _queue.PlaylistId;
+
+    /// <summary>Очередь собирали руками — с плейлистом её сама программа не связывает.</summary>
+    public bool QueueIsEditedByHand => _queue.IsEditedByHand;
+
     /// <summary>
     /// Повести очередь за списком. <paramref name="epoch"/> — номер очереди в момент связи: если её с тех пор заменили или
     /// правили вручную, ничего не меняется. Играющий трек не прерывается.
@@ -50,5 +56,22 @@ public sealed partial class PlayerController
     private long? NextTrackId => _queue.PeekNextIndex() is { } i && i < _queue.Tracks.Count ? _queue.Tracks[i].Id : null;
 
     /// <summary>Очередь в точности равна этому списку — дальше идёт за ним (см. <see cref="PlaybackQueue.Attach"/>).</summary>
-    public bool AttachQueue(IReadOnlyList<long> ids) => _queue.Attach(ids);
+    public bool AttachQueue(IReadOnlyList<Track> list, long playlistId) =>
+        QueueFromList.IsFrom(list, _queue.Tracks) && _queue.Attach(_queue.Tracks.Select(t => t.Id).ToList(), playlistId);
+
+    /// <summary>
+    /// После какой строки очереди ставить «следующий». Пока звучит переход, играющим считается ещё уходящий трек, но место под ним
+    /// уже занято: вступающий останется за ним, а всё, что между ними, не прозвучит. Поэтому — после вступающего.
+    /// </summary>
+    public int? NextAnchorIndex
+    {
+        get
+        {
+            if (_queue.CurrentIndex is not { } current) return null;
+            if (_service.TransitionProgress == null || _prepared is not { } p) return current;
+            if (p.Index < _queue.Tracks.Count && _queue.Tracks[p.Index].Id == p.Track.Id) return p.Index;
+            var at = _queue.Tracks.ToList().FindIndex(t => t.Id == p.Track.Id);
+            return at >= 0 ? at : current;
+        }
+    }
 }

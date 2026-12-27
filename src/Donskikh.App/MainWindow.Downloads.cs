@@ -186,6 +186,7 @@ public partial class MainWindow
             if (paths.Count == 0) return;
             AddItem(menu, L.T("Играть"), () => _ = _main.PlayDownloadedAsync(paths));
             AddItem(menu, L.T("Играть следующим"), () => _ = _main.QueueDownloadedAsync(paths, next: true));
+            _main.AddAfterPlayingItem(menu, true, async into => await _main.PlaceAfterPlayingAsync((await _main.ImportedAsync(paths)).Select(t => t.Id).ToList(), into));
             AddItem(menu, L.T("В конец очереди"), () => _ = _main.QueueDownloadedAsync(paths, next: false));
             menu.Items.Add(new Separator());
             var add = new MenuItem { Header = L.T("Добавить в плейлист") };

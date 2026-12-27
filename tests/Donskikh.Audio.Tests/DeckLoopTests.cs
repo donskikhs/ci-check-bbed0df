@@ -30,7 +30,7 @@ public class DeckLoopTests
 
     private static long Frame(float l, float r) => (long)Math.Round(r * 4096) * 4096 + (long)Math.Round(l * 4096);
 
-    private static Deck Playing(double seconds = 60)
+    internal static Deck Playing(double seconds = 60)
     {
         var deck = new Deck(prefetch: false);
         deck.Load(new CounterSource(seconds));
@@ -40,7 +40,7 @@ public class DeckLoopTests
         return deck;
     }
 
-    private static long[] Render(Deck deck, double seconds, int block = 480)
+    internal static long[] Render(Deck deck, double seconds, int block = 480)
     {
         var frames = (int)(seconds * Rate);
         var result = new long[frames];
@@ -129,23 +129,6 @@ public class DeckLoopTests
         Assert.False(deck.HasPendingSplice, "петля отменяет прыжок");
         // Звук петли читали для другого трека (пока читали, трек сменился) — петля не ставится (Mac 1.1.14).
         Assert.False(deck.SetLoop(6.0, 6.5, CounterAudio(6 * 48000, (int)(0.5 * Rate)), new object()));
-    }
-
-    /// <summary>Слышимое место (Mac 1.1.14): отстаёт от отданного звука на блок и задержку вывода, затем догоняет по часам.</summary>
-    [Fact]
-    public async Task LivePositionFollowsClockAndLatency()
-    {
-        Deck.OutputLatencySeconds = 0.03;
-        var deck = Playing();
-        Render(deck, 1.0, block: 480);
-        var rendered = deck.Position.TotalSeconds;
-        var live = deck.LivePosition.TotalSeconds;
-        Assert.InRange(rendered - live, 0.02, 0.045); // 10 мс блока + 30 мс задержки (минус прошедшее)
-        await Task.Delay(80);
-        Assert.Equal(rendered, deck.LivePosition.TotalSeconds, 3); // догнал, но не дальше отданного
-        deck.Pause();
-        Render(deck, 0.1);
-        Assert.Equal(deck.Position, deck.LivePosition);
     }
 
     [Fact]

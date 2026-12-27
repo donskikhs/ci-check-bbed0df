@@ -181,9 +181,51 @@ public partial class MainWindow
                 await Settle(400);
                 AppLog.Info($"Обход: возврат в главное окно — плеер {(ReferenceEquals(player, _player) ? "тот же" : "ДРУГОЙ")}");
             }
+            if (_options.FillDemo != null && _library != null) await TourPlayingPlaylistAsync(folder, Settle, Shot);
         }
         AppLog.Info($"Обход окон закончен: снимков {shots}");
         Close();
+    }
+
+    /// <summary>Играющий плейлист в среднем плеере: пометка на кнопке, играющая и выделенные строки в чёрно-оранжевом (тестер 27.12).</summary>
+    private async Task TourPlayingPlaylistAsync(string folder, Func<int, Task> settle, Func<Window, string, Task> shot)
+    {
+        var files = Path.Combine(folder, "silence");
+        Directory.CreateDirectory(files);
+        var paths = Enumerable.Range(1, 5).Select(i => Path.Combine(files, $"Трек {i}.wav")).ToList();
+        foreach (var path in paths)
+        {
+            const int bytes = 8000 * 2 * 60;
+            await using var w = new BinaryWriter(File.Create(path)); // тишина: обход не должен быть слышен
+            w.Write("RIFF"u8); w.Write(36 + bytes); w.Write("WAVEfmt "u8); w.Write(16); w.Write((short)1); w.Write((short)1);
+            w.Write(8000); w.Write(16000); w.Write((short)2); w.Write((short)16); w.Write("data"u8); w.Write(bytes); w.Write(new byte[bytes]);
+        }
+        var ids = await ImportDroppedAsync(paths);
+        long playlist = 0;
+        await ChangeAsync(r => { playlist = r.CreatePlaylist("Играет", null); r.AppendToPlaylist(playlist, ids.ToList()); });
+        if (Find((IEnumerable<SidebarNode>?)PlaylistTree.ItemsSource ?? [], "playlist:" + playlist) is not { } node) return;
+        PlayPlaylist(node);
+        await settle(800);
+        var before = UiSettings.Load().Theme;
+        ApplyThemeLive(ThemeSettings.Default("blackOrange"));
+        ShowCompact(CompactMode.Medium);
+        if (_compact is { Panel: { } panel } compact)
+        {
+            foreach (var (name, source) in new[] { ("medium-playing", panel.Options.First(o => o.PlaylistId == playlist)), ("medium-queue", PanelSource.Queue) })
+            {
+                panel.Select(source);
+                await settle(500);
+                panel.List.Selection.Clear();
+                panel.List.Selection.SelectRange(1, 2);
+                await shot(compact, name);
+            }
+            var menu = new ContextMenu();
+            panel.BuildRowMenu(menu);
+            AppLog.Info("Обход: меню строки очереди — " + string.Join(" | ", menu.Items.OfType<MenuItem>().Select(i => $"{i.Header}{(i.IsEnabled ? "" : " (серый)")}")));
+            compact.Close();
+        }
+        ApplyThemeLive(before);
+        await settle(300);
     }
 
     /// <summary>

@@ -777,6 +777,7 @@ public partial class MainWindow
         AddItem(menu, L.T("Играть"), () => PlayFromList(first), enabled: !first.IsMissing);
         var playable = tracks.Where(t => !t.IsMissing).ToList();
         AddItem(menu, L.T("Играть следующим"), () => _player?.PlayNext(playable), enabled: playable.Count > 0);
+        AddAfterPlayingItem(menu, playable.Count > 0, into => PlaceAfterPlayingAsync(playable.Select(t => t.Id).ToList(), into));
         AddItem(menu, L.T("В конец очереди"), () => _player?.AddToQueue(playable), enabled: playable.Count > 0);
         menu.Items.Add(new Separator());
         AddPlaylistItems(menu, tracks);
@@ -929,6 +930,7 @@ public partial class MainWindow
     {
         if (_library == null) return;
         LinkIfSameList(_source, _rows);
+        await LinkClosedPlaylistAsync();
         await _library.Run(change);
         await ReloadAsync(playlistsOnly: true);
     }

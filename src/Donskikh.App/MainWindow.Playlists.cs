@@ -84,8 +84,11 @@ public partial class MainWindow
         if (_library == null || _player == null) return;
         var all = _all;
         var rows = await _library.Run(r => r.Rows(node.Source, all));
-        var tracks = rows.Select(r => r.Track).Where(t => !t.IsMissing).ToList();
-        if (tracks.Count > 0) _player.PlayList(tracks, 0);
+        var playable = rows.Where(r => !r.Track.IsMissing).ToList();
+        if (playable.Count == 0) return;
+        var (tracks, start) = Core.Player.QueueFromList.Build(playable.Select(r => r.Track).ToList(), 0);
+        _player.PlayList(tracks, start, node.PlaylistId);
+        LinkQueueToPanel(node.Source, rows, playable[0]); // очередь идёт за плейлистом и отсюда, а не только из таблицы
     }
 
     /// <summary>Пункты меню трека «Добавить в плейлист» и «Убрать из плейлиста».</summary>

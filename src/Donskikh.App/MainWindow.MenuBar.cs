@@ -308,8 +308,8 @@ public partial class MainWindow
         Define("playPause", () => _player?.IsPlaying == true ? L.T("Пауза") : L.T("Воспроизвести"), G(Key.Space),
             () => TogglePlayPause("меню"));
         Define("stop", L.T("Остановить"), G(Key.OemPeriod, Ctrl), () => _player?.Stop(), inCompact: true);
-        Define("next", L.T("Следующий трек"), G(Key.Right, Ctrl), () => _player?.Next());
-        Define("previous", L.T("Предыдущий трек"), G(Key.Left, Ctrl), () => _player?.Previous());
+        Define("next", L.T("Следующий трек"), G(Key.Right, Ctrl), () => _player?.Next(), inCompact: true);
+        Define("previous", L.T("Предыдущий трек"), G(Key.Left, Ctrl), () => _player?.Previous(), inCompact: true);
         Define("seekForward", L.T("Вперёд на 10 секунд"), G(Key.Right, CtrlShift), () => _player?.SeekBy(10), hasTrack, inCompact: true);
         Define("seekBackward", L.T("Назад на 10 секунд"), G(Key.Left, CtrlShift), () => _player?.SeekBy(-10), hasTrack, inCompact: true);
         Define("volumeUp", L.T("Громче"), G(Key.Up, Ctrl), () => PerformHotkey(HotkeyAction.VolumeUp), inCompact: true);

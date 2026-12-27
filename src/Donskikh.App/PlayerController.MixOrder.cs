@@ -1,5 +1,6 @@
-using Donskikh.Core;
 using Donskikh.Core.Mixing;
+using Donskikh.Core.Player;
+using Donskikh.Core;
 
 namespace Donskikh.App;
 
@@ -54,6 +55,30 @@ public sealed partial class PlayerController
             _arranging = false;
             Changed?.Invoke();
         }
+    }
+
+    /// <summary>При перемешивании порядок строк ни на что не влияет — сортировать нечего.</summary>
+    public bool CanSortQueue(IReadOnlyCollection<int> selected) =>
+        !_arranging && !_queue.IsShuffleEnabled && QueueSort.Places(_queue.Tracks.Count, _queue.CurrentIndex, selected).Count > 1;
+
+    /// <summary>Отсортировать следующие треки (выделенные или все). Играющий не прерывается. Возвращает, изменился ли порядок.</summary>
+    public async Task<bool> SortQueueAsync(QueueSortKey key, IReadOnlyCollection<int> selected)
+    {
+        if (!CanSortQueue(selected)) return false;
+        var (tracks, current) = (_queue.Tracks.ToList(), _queue.CurrentIndex);
+        _arranging = true;
+        try
+        {
+            // В очереди бывает вся медиатека: сравнение десятков тысяч названий окно не держит.
+            if (await Task.Run(() => QueueSort.Order(tracks, current, selected, key)) is not { } order) return false;
+            if (_queue.CurrentIndex != current || !_queue.Tracks.Select(t => t.Id).SequenceEqual(tracks.Select(t => t.Id))) return false;
+            _queue.ReorderUpcoming(order);
+        }
+        finally { _arranging = false; }
+        CancelPreparedMixIfStale();
+        AppLog.Info($"Очередь отсортирована: {key}");
+        QueueChanged();
+        return true;
     }
 
     /// <summary>

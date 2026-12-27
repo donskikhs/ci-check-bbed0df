@@ -1187,6 +1187,17 @@
   "tr": "“{0}” listesine eklendi: {1}.",
   "zh-Hans": "已添加到“{0}”：{1}。"
  },
+ "В «{0}» после играющего: {1}.": {
+  "de": "In „{0}“ nach dem laufenden Titel: {1}.",
+  "en": "Added to “{0}” after the playing track: {1}.",
+  "es": "En «{0}», después de la pista en reproducción: {1}.",
+  "fr": "Dans « {0} », après le titre en cours : {1}.",
+  "ja": "「{0}」の再生中の曲の後に追加: {1}。",
+  "ko": "“{0}”에서 재생 중인 곡 다음: {1}.",
+  "pt": "Em “{0}”, depois da faixa em reprodução: {1}.",
+  "tr": "“{0}” listesinde çalan parçadan sonra: {1}.",
+  "zh-Hans": "已添加到“{0}”中正在播放曲目之后：{1}。"
+ },
  "В Корзину: {0}": {
   "de": "In den Papierkorb: {0}",
   "en": "Moved to Recycle Bin: {0}",
@@ -1439,6 +1450,17 @@
   "pt": "Restaurar…",
   "tr": "Geri al…",
   "zh-Hans": "恢复…"
+ },
+ "Включили другой список — треки не поставлены.": {
+  "de": "Eine andere Liste wurde gestartet, die Titel wurden nicht eingefügt.",
+  "en": "Another list was started, so the tracks were not placed.",
+  "es": "Se inició otra lista; las pistas no se han colocado.",
+  "fr": "Une autre liste a été lancée, les titres n’ont pas été placés.",
+  "ja": "別のリストが再生されたため、曲は追加されませんでした。",
+  "ko": "다른 목록이 재생되어 곡을 넣지 않았습니다.",
+  "pt": "Outra lista foi iniciada; as faixas não foram colocadas.",
+  "tr": "Başka bir liste başlatıldı, parçalar eklenmedi.",
+  "zh-Hans": "已切换到其他列表，曲目未放入。"
  },
  "Включить эквалайзер": {
   "de": "Equalizer aktivieren",
@@ -5477,6 +5499,39 @@
   "tr": "Ayrıca iç içe koşul grupları: {0} (Mac veya Serato’dan) — olduğu gibi korunur.",
   "zh-Hans": "另有嵌套条件组：{0}（来自 Mac 或 Serato）——保持不变。"
  },
+ "По BPM": {
+  "de": "Nach BPM",
+  "en": "By BPM",
+  "es": "Por BPM",
+  "fr": "Par BPM",
+  "ja": "BPM順",
+  "ko": "BPM순",
+  "pt": "Por BPM",
+  "tr": "BPM'e göre",
+  "zh-Hans": "按 BPM"
+ },
+ "По исполнителю": {
+  "de": "Nach Interpret",
+  "en": "By artist",
+  "es": "Por artista",
+  "fr": "Par artiste",
+  "ja": "アーティスト順",
+  "ko": "아티스트순",
+  "pt": "Por artista",
+  "tr": "Sanatçıya göre",
+  "zh-Hans": "按艺术家"
+ },
+ "По названию": {
+  "de": "Nach Titel",
+  "en": "By title",
+  "es": "Por título",
+  "fr": "Par titre",
+  "ja": "曲名順",
+  "ko": "제목순",
+  "pt": "Por título",
+  "tr": "Ada göre",
+  "zh-Hans": "按标题"
+ },
  "По одному в строке: «Исполнитель — Название». Подойдёт и CSV, например выгрузка плейлиста Spotify.": {
   "de": "Einer pro Zeile: „Interpret — Titel“. Auch eine CSV-Datei geht, z. B. ein Spotify-Playlist-Export.",
   "en": "One per line: “Artist — Title”. A CSV file works too, e.g. a Spotify playlist export.",
@@ -5509,6 +5564,17 @@
   "pt": "Por subpastas da playlist",
   "tr": "Çalma listesi alt klasörlerine göre",
   "zh-Hans": "按播放列表子文件夹"
+ },
+ "По тональности": {
+  "de": "Nach Tonart",
+  "en": "By key",
+  "es": "Por tonalidad",
+  "fr": "Par tonalité",
+  "ja": "キー順",
+  "ko": "키순",
+  "pt": "Por tonalidade",
+  "tr": "Tona göre",
+  "zh-Hans": "按调性"
  },
  "По умолчанию": {
   "de": "Standard",
@@ -5971,6 +6037,28 @@
   "pt": "Marcar aqui",
   "tr": "Buraya işaret koy",
   "zh-Hans": "在此设置标记"
+ },
+ "Поставить после играющего в «{0}»": {
+  "de": "Nach dem laufenden Titel in „{0}“ einfügen",
+  "en": "Place after the playing track in “{0}”",
+  "es": "Poner después de la pista en reproducción en «{0}»",
+  "fr": "Placer après le titre en cours dans « {0} »",
+  "ja": "「{0}」の再生中の曲の後に入れる",
+  "ko": "“{0}”에서 재생 중인 곡 다음에 넣기",
+  "pt": "Colocar depois da faixa em reprodução em “{0}”",
+  "tr": "“{0}” listesinde çalan parçadan sonraya koy",
+  "zh-Hans": "放到“{0}”中正在播放的曲目之后"
+ },
+ "Поставить после играющего в плейлист": {
+  "de": "Nach dem laufenden Titel in die Playlist einfügen",
+  "en": "Place after the playing track in the playlist",
+  "es": "Poner en la lista después de la pista en reproducción",
+  "fr": "Placer dans la playlist après le titre en cours",
+  "ja": "プレイリストの再生中の曲の後に入れる",
+  "ko": "재생목록에서 재생 중인 곡 다음에 넣기",
+  "pt": "Colocar na playlist depois da faixa em reprodução",
+  "tr": "Çalma listesinde çalan parçadan sonraya koy",
+  "zh-Hans": "放到播放列表中正在播放的曲目之后"
  },
  "Поставлено меток: {0}, треков: {1}.": {
   "de": "Gesetzte Marker: {0}, Titel: {1}.",
@@ -9018,6 +9106,17 @@
   "pt": "Este não é um arquivo de biblioteca do iTunes. No iTunes: “Editar → Preferências → Avançado → Compartilhar XML da biblioteca do iTunes com outros aplicativos” — o arquivo “iTunes Library.xml” fica em “Música → iTunes”.",
   "tr": "Bu bir iTunes kitaplık dosyası değil. iTunes’ta: “Düzen → Tercihler → İleri Düzey → iTunes Kitaplığı XML’ini diğer uygulamalarla paylaş” — “iTunes Library.xml” dosyası “Müzik → iTunes” klasöründe.",
   "zh-Hans": "这不是 iTunes 资料库文件。在 iTunes 中：“编辑 → 偏好设置 → 高级 → 与其他应用程序共享 iTunes 资料库 XML”——“iTunes Library.xml”文件位于“音乐 → iTunes”。"
+ },
+ "Этот трек уже играет.": {
+  "de": "Dieser Titel läuft bereits.",
+  "en": "This track is already playing.",
+  "es": "Esta pista ya se está reproduciendo.",
+  "fr": "Ce titre est déjà en cours de lecture.",
+  "ja": "この曲はすでに再生中です。",
+  "ko": "이 곡은 이미 재생 중입니다.",
+  "pt": "Esta faixa já está em reprodução.",
+  "tr": "Bu parça zaten çalıyor.",
+  "zh-Hans": "该曲目正在播放。"
  },
  "Яндекс Музыка": {
   "de": "Yandex Music",

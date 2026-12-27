@@ -4,6 +4,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using ToggleButton = Avalonia.Controls.Primitives.ToggleButton;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
 using Avalonia.Data.Converters;
@@ -78,7 +79,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     private readonly MainWindow _main;
     private readonly PlayerController _player;
     private readonly Window _owner;
-    private readonly ComboBox _picker = new() { HorizontalAlignment = HorizontalAlignment.Stretch, MaxDropDownHeight = 420 };
+    private readonly ComboBox _picker = new() { HorizontalAlignment = HorizontalAlignment.Stretch, MaxDropDownHeight = 420, ItemTemplate = PickerTemplate };
     private readonly Button _prev, _next, _add, _more;
     private readonly TextBox _search = new()
     {
@@ -186,7 +187,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
         _nowRow.PointerPressed += (_, e) =>
         {
             // «Играет: …» — показать очередь (то, что сейчас играет).
-            if (!IsPlayingSource(_current)) { Select(_playingSource is { } s ? _options.FirstOrDefault(o => o.Source == s) ?? PanelSource.Queue : PanelSource.Queue); e.Handled = true; }
+            if (!IsPlayingSource(_current)) { Select(_options.FirstOrDefault(o => !o.IsQueue && IsPlayingSource(o)) ?? PanelSource.Queue); e.Handled = true; }
         };
 
         // «Сейчас играет» слева, «N треков · время» справа — одной строкой.
@@ -215,6 +216,16 @@ public sealed partial class CompactPlaylistPanel : DockPanel
                 new Setter(ListBoxItem.MinHeightProperty, 0.0),
             },
         });
+        // Выделение — нейтральная подложка: заливкой цвета схемы оно сливалось с играющей строкой (тестер 27.12, чёрно-оранжевая).
+        foreach (var state in new[] { "", ":pointerover", ":pressed", ":focus" })
+            _list.Styles.Add(new Style(x =>
+            {
+                var item = x.OfType<ListBoxItem>().Class(":selected");
+                return (state.Length > 0 ? item.Class(state) : item).Template().OfType<ContentPresenter>();
+            })
+            {
+                Setters = { new Setter(ContentPresenter.BackgroundProperty, SelectedBackground), new Setter(ContentPresenter.CornerRadiusProperty, new CornerRadius(6)) },
+            });
         _list.DoubleTapped += (_, e) =>
         {
             if (RowFrom(e.Source) is { } row) { Play(row); e.Handled = true; }
@@ -311,7 +322,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
         {
             var button = new ToggleButton
             {
-                Content = new TextBlock { Text = p.Name, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis, TextAlignment = TextAlignment.Center },
+                Content = PlayingTitle(p.Name, 11),
                 Height = 26, MinHeight = 26, Padding = new Thickness(6, 0), CornerRadius = new CornerRadius(6), Tag = p.Id,
                 HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
                 IsChecked = _current.PlaylistId == p.Id,
@@ -331,12 +342,61 @@ public sealed partial class CompactPlaylistPanel : DockPanel
             _quick.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
             _quick.Children.Add(button);
         }
+        MarkPlaying(_markedPlaying, force: true);
         UpdateSearchMode();
     }
 
     private void MarkQuick()
     {
         foreach (var b in _quick.Children.OfType<ToggleButton>()) b.IsChecked = b.Tag is long id && id == _current.PlaylistId;
+    }
+
+    private long? _markedPlaying;
+
+    /// <summary>Плейлист, помеченный играющим (для проверок).</summary>
+    internal long? MarkedPlaylist => _markedPlaying;
+
+    /// <summary>Динамик у плейлиста, из которого играет трек, — на кнопке и в выборе списка (просьба тестера 27.12).</summary>
+    private void MarkPlaying(long? playlist, bool force = false)
+    {
+        if (!force && _markedPlaying == playlist) return;
+        _markedPlaying = playlist;
+        foreach (var b in _quick.Children.OfType<ToggleButton>())
+            if (b.Content is DockPanel { Children: [PathIcon icon, ..] }) icon.IsVisible = b.Tag is long id && id == playlist;
+        foreach (var item in _picker.Items.OfType<ComboBoxItem>())
+            if (item is { Tag: PanelSource { PlaylistId: { } id } source })
+            {
+                var face = new PickerFace(source.Title, id == playlist);
+                if (Equals(item.Content, face)) continue;
+                item.Content = face;
+                if (!ReferenceEquals(_picker.SelectedItem, item)) continue;
+                // Закрытое поле запоминает содержимое в миг выбора: выбрать заново, иначе динамик в нём устареет.
+                var updating = _updatingPicker;
+                _updatingPicker = true;
+                _picker.SelectedItem = null;
+                _picker.SelectedItem = item;
+                _updatingPicker = updating;
+            }
+    }
+
+    /// <summary>Название в выборе списка: данные, а не готовый элемент — его закрытое поле рисовало бы снимком.</summary>
+    internal sealed record PickerFace(string Title, bool Plays);
+
+    private static readonly IDataTemplate PickerTemplate = new FuncDataTemplate<PickerFace>((face, _) =>
+    {
+        if (face == null) return new TextBlock();
+        var title = PlayingTitle(face.Title, 13);
+        title.Children[0].IsVisible = face.Plays;
+        return title;
+    });
+
+    private static DockPanel PlayingTitle(string title, double size)
+    {
+        var icon = CompactIcons.Icon(CompactIcons.Speaker, size - 2);
+        icon.Margin = new Thickness(0, 0, 4, 0);
+        DockPanel.SetDock(icon, Dock.Left);
+        var text = new TextBlock { Text = title, FontSize = size, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        return new DockPanel { LastChildFill = true, Children = { icon, text } };
     }
 
     /// <summary>Поиск применить сразу (без задержки для больших списков).</summary>
@@ -488,10 +548,11 @@ public sealed partial class CompactPlaylistPanel : DockPanel
                     Content = option.Group.ToUpper(CultureInfo.CurrentCulture), IsEnabled = false, FontSize = 10, FontWeight = FontWeight.SemiBold,
                 });
             lastGroup = option.Group;
-            _picker.Items.Add(new ComboBoxItem { Content = option.Title, Tag = option, Padding = new Thickness(option.Group == null ? 8 : 16, 4, 8, 4) });
+            _picker.Items.Add(new ComboBoxItem { Content = new PickerFace(option.Title, false), ContentTemplate = PickerTemplate, Tag = option, Padding = new Thickness(option.Group == null ? 8 : 16, 4, 8, 4) });
         }
         _updatingPicker = false;
         SyncPicker();
+        MarkPlaying(_markedPlaying, force: true);
         RebuildQuick();
     }
 
@@ -601,6 +662,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     {
         var id = _player.CurrentTrack?.Id;
         var queueIndex = _player.QueueIndex;
+        MarkPlaying(id == null ? null : _player.QueuePlaylistId);
         foreach (var row in _rows)
             row.IsCurrent = _current.IsQueue ? row.QueueIndex == queueIndex && id != null : row.Track.Id == id;
         var changed = _currentId != id;
@@ -620,7 +682,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     }
 
     private bool IsPlayingSource(PanelSource source) =>
-        source.IsQueue || source.Source == _playingSource && _playingSignature == (_current.IsQueue ? _queueSignature : QueueSignature());
+        source.IsQueue || (source.PlaylistId is { } id ? id == _player.QueuePlaylistId : source.Source == _playingSource && _playingSignature == (_current.IsQueue ? _queueSignature : QueueSignature()));
 
     private void ScrollToCurrent()
     {
@@ -631,6 +693,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
 
     // ── Строки ────────────────────────────────────────────────────────────────
 
+    internal static readonly IBrush SelectedBackground = new SolidColorBrush(Colors.White, 0.18).ToImmutable();
     private static readonly IValueConverter CurrentBackground = new FuncValueConverter<bool, IBrush>(on =>
         on ? new SolidColorBrush(((CompactIcons.Accent as ISolidColorBrush)?.Color ?? Colors.YellowGreen), 0.16) : Brushes.Transparent);
     private static readonly IValueConverter CurrentForeground = new FuncValueConverter<bool, IBrush?>(on =>
@@ -717,7 +780,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
         if (at < 0) return;
         var (tracks, start) = Core.Player.QueueFromList.Build(rows.Select(r => r.Track).ToList(), at);
         _playingSource = _current.Source;
-        _player.PlayList(tracks, start);
+        _player.PlayList(tracks, start, _current.PlaylistId);
         _playingSignature = QueueSignature();
         if (_visible.Count == _rows.Count) _main.LinkQueueToPanel(_current.Source!, _rows.Select(ToTrackRow).ToList(), ToTrackRow(row));
         AppLog.Info($"Средний плеер: играть из «{_current.Title}», трек {start + 1} из {tracks.Count}");
@@ -749,7 +812,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
 
     internal IReadOnlyList<Track> SelectedTracks() => Selected().Select(r => r.Track).ToList();
 
-    private void BuildRowMenu(ContextMenu menu)
+    internal void BuildRowMenu(ContextMenu menu)
     {
         menu.Items.Clear();
         var rows = Selected();
@@ -763,7 +826,18 @@ public sealed partial class CompactPlaylistPanel : DockPanel
         }
         Add(menu, L.T("Играть"), () => Play(rows[0]), !rows[0].Track.IsMissing);
         Add(menu, L.T("Играть следующим"), () => _player.PlayNext(tracks));
+        _main.AddAfterPlayingItem(menu, tracks.Any(t => !t.IsMissing), async into =>
+        {
+            if (await _main.PlaceAfterPlayingAsync(tracks.Where(t => !t.IsMissing).Select(t => t.Id).ToList(), into) is { } note) ShowNote(note);
+        });
         Add(menu, L.T("В конец очереди"), () => _player.AddToQueue(tracks));
+        if (_current.IsQueue)
+        {
+            // Просьба тестера 27.12: выделил треки очереди — упорядочить их по BPM.
+            menu.Items.Add(new Separator());
+            menu.Items.Add(_main.QueueSortMenu(rows.Select(r => r.QueueIndex!.Value).ToList()));
+            Add(menu, L.T("Выстроить очередь для сведения"), () => _ = _main.ArrangeQueueAsync(), _player.CanArrangeQueue);
+        }
         var regular = _main.PlaylistsForPanel.Where(p => !p.IsSmart).ToList();
         if (regular.Count > 0)
         {

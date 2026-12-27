@@ -228,7 +228,7 @@ public partial class MainWindow : Window
         if (at < 0 && row != null) at = rows.FindIndex(r => RowKey(r) == RowKey(row)); // список перечитан, строка прежняя
         if (at < 0) at = rows.FindIndex(r => r.Track.Id == track.Id);
         var (tracks, index) = at < 0 ? ([track], 0) : Core.Player.QueueFromList.Build(rows.Select(r => r.Track).ToList(), at);
-        _player.PlayList(tracks, index);
+        _player.PlayList(tracks, index, (_rowsSource as TrackSource.Playlist)?.PlaylistId); // чьи строки на экране, а не что уже выбрали
         LinkQueueToSource(tracks, at < 0 ? null : rows[at]);
     }
 
@@ -614,6 +614,7 @@ public partial class MainWindow : Window
             () => _player?.RemoveFromQueue(selected.Select(i => i.Index).ToList()), enabled: selected.Count > 0);
         AddItem(menu, L.T("Очистить очередь"), () => _player?.ClearUpNext());
         AddItem(menu, L.T("Выстроить очередь для сведения"), () => _ = ArrangeQueueAsync(), enabled: _player?.CanArrangeQueue == true);
+        menu.Items.Add(QueueSortMenu(selected.Select(i => i.Index).ToList()));
         AddQueueToolsItems(menu);
     }
 
