@@ -110,13 +110,13 @@ public sealed class CompactPlayerTests : IDisposable
         panel.Step(1);
         await WaitUntil(() => !panel.IsLoading && panel.VisibleRows.Count == 20, "все треки в панели");
         Assert.IsType<TrackSource.AllTracks>(panel.Current.Source);
-        Assert.Equal("Все треки", ((ComboBoxItem)panel.Picker.SelectedItem!).Content);
+        Assert.Equal("Все треки", ((ComboBoxItem)panel.Picker.SelectedItem!).Content?.ToString());
         Assert.StartsWith("20 треков · ", panel.SummaryText);
         panel.Step(-1);
         Assert.True(panel.Current.IsQueue);
 
         // Плейлист — выбором во всплывающем списке.
-        var item = panel.Picker.Items.OfType<ComboBoxItem>().First(i => Equals(i.Content, "Свадьба"));
+        var item = panel.Picker.Items.OfType<ComboBoxItem>().First(i => i.Content?.ToString() == "Свадьба");
         panel.Picker.SelectedItem = item;
         await WaitUntil(() => !panel.IsLoading && panel.VisibleRows.Count == 3, "плейлист в панели");
         Assert.Equal(ids, panel.VisibleRows.Select(r => r.Track.Id));

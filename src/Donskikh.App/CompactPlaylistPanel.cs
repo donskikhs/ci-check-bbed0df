@@ -380,7 +380,10 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     }
 
     /// <summary>Название в выборе списка: данные, а не готовый элемент — его закрытое поле рисовало бы снимком.</summary>
-    internal sealed record PickerFace(string Title, bool Plays);
+    internal sealed record PickerFace(string Title, bool Plays)
+    {
+        public override string ToString() => Title; // чтение с экрана и выбор набором букв
+    }
 
     private static readonly IDataTemplate PickerTemplate = new FuncDataTemplate<PickerFace>((face, _) =>
     {
