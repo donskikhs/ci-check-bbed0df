@@ -16,7 +16,7 @@
     <Product>DONSKIKH Media Player</Product>
     <Company>DONSKIKH</Company>
     <Copyright>© DONSKIKH</Copyright>
-    <Version>0.19.13</Version>
+    <Version>0.19.14</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>

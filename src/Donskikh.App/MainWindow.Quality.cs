@@ -98,7 +98,7 @@ public partial class MainWindow
             Orientation = Orientation.Horizontal, Spacing = 2, IsVisible = false, VerticalAlignment = VerticalAlignment.Center,
             Children = { stop, _qualityText },
         };
-        if (AnalysisText.Parent is Panel header) header.Children.Insert(header.Children.IndexOf(AnalysisText) + 1, _qualityProgress);
+        if (AnalysisBox.Parent is Panel header) header.Children.Insert(header.Children.IndexOf(AnalysisBox) + 1, _qualityProgress);
     }
 
     private void ShowQualityProgress(QualityCheckService.Progress? p)

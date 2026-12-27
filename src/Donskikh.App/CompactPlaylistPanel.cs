@@ -198,7 +198,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
         var header = new StackPanel
         {
             Spacing = 6, Margin = new Thickness(12, 8, 12, 6),
-            Children = { pickerRow, searchRow, infoRow },
+            Children = { pickerRow, searchRow, infoRow, BuildAnalysisRow() },
         };
         DockPanel.SetDock(header, Dock.Top);
         Children.Add(header);

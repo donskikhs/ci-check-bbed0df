@@ -1195,7 +1195,7 @@ public sealed class MainWindowTests : IDisposable
             Assert.True(r.Track.CueOut > r.Track.CueIn);
         });
         Assert.Equal((4, 0, 4), await window.Library!.Run(r => r.AnalysisCounts()));
-        await WaitUntil(() => !window.Analysis!.IsRunning && !window.AnalysisText.IsVisible, "строка анализа скрыта");
+        await WaitUntil(() => !window.Analysis!.IsRunning && !window.AnalysisBox.IsVisible, "строка анализа скрыта");
 
         // «Проанализировать заново» — трек снова в очереди и снова проанализирован.
         var first = window.VisibleRows[0].Track;

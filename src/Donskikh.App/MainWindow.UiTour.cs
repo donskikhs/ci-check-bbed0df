@@ -219,6 +219,11 @@ public partial class MainWindow
                 panel.List.Selection.SelectRange(1, 2);
                 await shot(compact, name);
             }
+            ShowAnalysisProgress(new(312, 840, "Трек 3", TimeSpan.FromMinutes(14)));
+            await settle(300);
+            await shot(compact, "medium-analysis");
+            await shot(this, "main-analysis");
+            ShowAnalysisProgress(null);
             var menu = new ContextMenu();
             panel.BuildRowMenu(menu);
             AppLog.Info("Обход: меню строки очереди — " + string.Join(" | ", menu.Items.OfType<MenuItem>().Select(i => $"{i.Header}{(i.IsEnabled ? "" : " (серый)")}")));

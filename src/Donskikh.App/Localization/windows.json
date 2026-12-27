@@ -1000,6 +1000,17 @@
   "tr": "Analiz duraklatmayı bekliyor: bellek az",
   "zh-Hans": "分析等待暂停：内存不足"
  },
+ "Анализ: {0} из {1}": {
+  "de": "Analyse: {0} von {1}",
+  "en": "Analysis: {0} of {1}",
+  "es": "Análisis: {0} de {1}",
+  "fr": "Analyse : {0} sur {1}",
+  "ja": "解析: {0}/{1}",
+  "ko": "분석: {0}/{1}",
+  "pt": "Análise: {0} de {1}",
+  "tr": "Analiz: {0}/{1}",
+  "zh-Hans": "分析：{0}/{1}"
+ },
  "Анализировать библиотеку": {
   "de": "Mediathek analysieren",
   "en": "Analyze library",

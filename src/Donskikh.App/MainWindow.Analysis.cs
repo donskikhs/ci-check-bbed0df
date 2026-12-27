@@ -56,8 +56,10 @@ public partial class MainWindow
         AppLog.Info(value ? "Анализ библиотеки включён" : "Анализ библиотеки выключен");
         if (value) StartAnalysisIfEnabled();
         else _analysis?.Cancel();
-        StatusText.Text = value ? L.T("Анализ библиотеки включён") : L.T("Анализ библиотеки выключен. Включить: «Медиатека» → «Анализировать библиотеку».");
+        StatusText.Text = value ? L.T("Анализ библиотеки включён") : AnalysisOffText;
     }
+
+    internal static string AnalysisOffText => L.T("Анализ библиотеки выключен. Включить: «Медиатека» → «Анализировать библиотеку».");
 
     private void StartAnalysisIfEnabled()
     {
@@ -76,23 +78,37 @@ public partial class MainWindow
             : L.F("Будет проанализировано заново: {0}.", Plural(ids.Count, "трек", "трека", "треков"));
     }
 
-    private void ShowAnalysisProgress(AnalysisService.Progress? p)
+    /// <summary>Ход анализа, показанный сейчас; null — анализ не идёт. Его же показывает средний плеер.</summary>
+    internal AnalysisService.Progress? AnalysisShown { get; private set; }
+    internal event Action? AnalysisShownChanged;
+
+    internal void ShowAnalysisProgress(AnalysisService.Progress? p)
     {
-        if (p == null)
+        AnalysisShown = p;
+        AnalysisBox.IsVisible = AnalysisStopButton.IsVisible = p != null; // результаты уже пришли через TracksAnalyzed
+        if (p != null)
         {
-            AnalysisText.IsVisible = AnalysisStopButton.IsVisible = false; // результаты уже пришли через TracksAnalyzed
-            return;
+            NoteSoonPlaying();
+            var (text, tip) = AnalysisLine(p, L.T("Анализ BPM и тональности: {0} из {1}"));
+            AnalysisText.Text = text;
+            ToolTip.SetTip(AnalysisBox, tip);
+            ShowOn(AnalysisBar, p);
         }
-        NoteSoonPlaying();
-        AnalysisText.IsVisible = AnalysisStopButton.IsVisible = true;
-        AnalysisText.Text = L.F("Анализ BPM и тональности: {0} из {1}", p.Processed.ToString("N0", Ru), p.Total.ToString("N0", Ru)) + LeftText(p.Left);
-        if (_analysis?.IsWaitingForMemory == true)
-        {
-            AnalysisText.Text = L.T("Анализ ждёт паузы: мало памяти");
-            ToolTip.SetTip(AnalysisText, L.T("На компьютере мало свободной памяти. Анализ продолжится, когда музыка остановится или память освободится."));
-            return;
-        }
-        ToolTip.SetTip(AnalysisText, L.F("Анализ BPM, тональности и сетки долей идёт в фоне.\nСейчас: {0}", p.Title));
+        AnalysisShownChanged?.Invoke();
+    }
+
+    /// <param name="counted">Переведённая строка с местами {0} — готово и {1} — всего.</param>
+    internal (string Text, string Tip) AnalysisLine(AnalysisService.Progress p, string counted) =>
+        _analysis?.IsWaitingForMemory == true
+            ? (L.T("Анализ ждёт паузы: мало памяти"),
+               L.T("На компьютере мало свободной памяти. Анализ продолжится, когда музыка остановится или память освободится."))
+            : (string.Format(Ru, counted, p.Processed.ToString("N0", Ru), p.Total.ToString("N0", Ru)) + LeftText(p.Left),
+               L.F("Анализ BPM, тональности и сетки долей идёт в фоне.\nСейчас: {0}", p.Title));
+
+    internal static void ShowOn(ProgressBar bar, AnalysisService.Progress p)
+    {
+        bar.Maximum = Math.Max(1, p.Total);
+        bar.Value = p.Processed;
     }
 
     /// <summary>« · ещё около 11 ч» — у медиатеки в тысячи треков анализ идёт часами, и это должно быть видно сразу.</summary>

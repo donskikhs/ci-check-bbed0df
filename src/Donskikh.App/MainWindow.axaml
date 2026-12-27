@@ -15,8 +15,12 @@
             <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="14" ClipToBounds="True">
                     <TextBlock x:Name="CountText" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock x:Name="AnalysisText" Foreground="{StaticResource TextSecondary}" VerticalAlignment="Center" FontSize="12"
-                               IsVisible="False" ToolTip.Tip="{local:T 'Анализ BPM, тональности и сетки долей идёт в фоне'}" />
+                    <!-- Шкала под текстом, а не рядом: в узком окне шапка и так полна (чат 27.12). -->
+                    <StackPanel x:Name="AnalysisBox" Spacing="3" VerticalAlignment="Center" Background="Transparent" IsVisible="False"
+                                ToolTip.Tip="{local:T 'Анализ BPM, тональности и сетки долей идёт в фоне'}">
+                        <TextBlock x:Name="AnalysisText" Foreground="{StaticResource TextSecondary}" FontSize="12" />
+                        <ProgressBar x:Name="AnalysisBar" Height="3" MinHeight="3" MinWidth="0" />
+                    </StackPanel>
                     <Button x:Name="AnalysisStopButton" Content="{local:T 'Остановить'}" IsVisible="False" FontSize="12" Padding="8,2" Margin="-6,0,0,0"
                             VerticalAlignment="Center" ToolTip.Tip="{local:T 'Остановить анализ, чтобы разгрузить компьютер. Сделанное сохранится.'}" />
                     <TextBlock x:Name="StatusText" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis"
