@@ -222,7 +222,6 @@ public partial class MainWindow
             ShowAnalysisProgress(new(312, 840, "Трек 3", TimeSpan.FromMinutes(14)));
             await settle(300);
             await shot(compact, "medium-analysis");
-            await shot(this, "main-analysis");
             ShowAnalysisProgress(null);
             var menu = new ContextMenu();
             panel.BuildRowMenu(menu);
@@ -230,6 +229,17 @@ public partial class MainWindow
             compact.Close();
         }
         ApplyThemeLive(before);
+        // Главное окно — после закрытия среднего: пока он открыт, оно спрятано и снимок пустой.
+        var width = Width;
+        foreach (var w in new[] { 1280, 960 })
+        {
+            Width = w;
+            ShowAnalysisProgress(new(312, 840, "Трек 3", TimeSpan.FromMinutes(14)));
+            await settle(500);
+            await shot(this, "main-analysis");
+        }
+        ShowAnalysisProgress(null);
+        Width = width;
         await settle(300);
     }
 

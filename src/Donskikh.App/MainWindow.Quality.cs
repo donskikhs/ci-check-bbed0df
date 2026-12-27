@@ -85,20 +85,20 @@ public partial class MainWindow
 
     // ── Ход ───────────────────────────────────────────────────────────────────
 
-    /// <summary>Ход — в шапке рядом со строкой анализа. Кнопка — перед текстом: в узком окне обрезается конец строки, а не она.</summary>
+    /// <summary>Ход — в шапке рядом со сводкой. Кнопка — перед текстом: в узком окне обрезается конец строки, а не она.</summary>
     private void BuildQualityProgress(QualityCheckService quality)
     {
         var stop = new Button { Classes = { "transport" }, Padding = new Thickness(4), Content = new TextBlock { Text = "✕", FontSize = 11 } };
         ToolTip.SetTip(stop, L.T("Остановить проверку качества"));
         Avalonia.Automation.AutomationProperties.SetName(stop, L.T("Остановить проверку качества"));
         stop.Click += (_, _) => quality.Cancel();
-        _qualityText = new TextBlock { FontSize = 12, Foreground = AnalysisText.Foreground, VerticalAlignment = VerticalAlignment.Center };
+        _qualityText = new TextBlock { FontSize = 12, Foreground = StatusText.Foreground, VerticalAlignment = VerticalAlignment.Center };
         _qualityProgress = new StackPanel
         {
             Orientation = Orientation.Horizontal, Spacing = 2, IsVisible = false, VerticalAlignment = VerticalAlignment.Center,
             Children = { stop, _qualityText },
         };
-        if (AnalysisBox.Parent is Panel header) header.Children.Insert(header.Children.IndexOf(AnalysisBox) + 1, _qualityProgress);
+        if (CountText.Parent is Panel header) header.Children.Insert(header.Children.IndexOf(CountText) + 1, _qualityProgress);
     }
 
     private void ShowQualityProgress(QualityCheckService.Progress? p)

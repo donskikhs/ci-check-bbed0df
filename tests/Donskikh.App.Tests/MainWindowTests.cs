@@ -28,9 +28,15 @@ public static class TestAppBuilder
         return BuildApp();
     }
 
-    private static AppBuilder BuildApp() => AppBuilder.Configure<App>()
-        .UseHeadless(new AvaloniaHeadlessPlatformOptions())
-        .WithInterFont();
+    /// <summary>Папка снимков обхода окон; задана — окна рисуются по-настоящему, но в памяти, экран не занят.</summary>
+    internal static string? ShotsFolder => Environment.GetEnvironmentVariable("DONSKIKH_TOUR_SHOTS") is { Length: > 0 } f ? f : null;
+
+    private static AppBuilder BuildApp()
+    {
+        var app = AppBuilder.Configure<App>();
+        if (ShotsFolder != null) app = app.UseSkia();
+        return app.UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = ShotsFolder == null }).WithInterFont();
+    }
 }
 
 /// <summary>
@@ -1195,7 +1201,7 @@ public sealed class MainWindowTests : IDisposable
             Assert.True(r.Track.CueOut > r.Track.CueIn);
         });
         Assert.Equal((4, 0, 4), await window.Library!.Run(r => r.AnalysisCounts()));
-        await WaitUntil(() => !window.Analysis!.IsRunning && !window.AnalysisBox.IsVisible, "строка анализа скрыта");
+        await WaitUntil(() => !window.Analysis!.IsRunning && !window.AnalysisStrip.IsVisible, "строка анализа скрыта");
 
         // «Проанализировать заново» — трек снова в очереди и снова проанализирован.
         var first = window.VisibleRows[0].Track;

@@ -19,7 +19,7 @@ namespace Donskikh.App;
 public partial class MainWindow
 {
     private const string SelectionSettingKey = "win.sidebar.selection";
-    private static readonly CultureInfo Ru = CultureInfo.GetCultureInfo("ru-RU");
+    internal static readonly CultureInfo Ru = CultureInfo.GetCultureInfo("ru-RU");
 
     private LibraryService? _library;
     private IReadOnlyList<Track> _all = [];

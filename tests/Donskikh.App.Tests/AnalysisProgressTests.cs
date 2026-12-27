@@ -65,17 +65,30 @@ public sealed class AnalysisProgressTests : IDisposable
     {
         var window = await OpenAsync();
         await Until(() => window.Analysis is { IsRunning: false }, "свой анализ закончен");
-        Assert.False(window.AnalysisBox.IsVisible);
+        var strip = window.AnalysisStrip;
+        Assert.False(strip.IsVisible);
 
         window.ShowAnalysisProgress(new(30, 120, "Песня", TimeSpan.FromMinutes(5)));
-        Render();
-        Assert.True(window.AnalysisBox.IsVisible && window.AnalysisStopButton.IsVisible);
-        Assert.Equal((30d, 120d), (window.AnalysisBar.Value, window.AnalysisBar.Maximum));
-        Assert.Contains("30", window.AnalysisText.Text);
-        Assert.True(window.AnalysisBar.Bounds is { Height: <= 4, Width: > 50 }, $"шкала {window.AnalysisBar.Bounds}");
+        foreach (var width in new[] { 1280d, 760d }) // в шапке обрезались время и кнопка — здесь всё видно и в самом узком окне
+        {
+            window.Width = width;
+            Render();
+            Assert.True(strip.IsVisible);
+            foreach (Control c in new Control[] { strip.Bar, strip.Stop })
+            {
+                var at = c.TranslatePoint(default, window)!.Value;
+                Assert.True(c.Bounds.Width > 0 && at.X >= 0 && at.X + c.Bounds.Width <= 250 && at.Y + c.Bounds.Height <= window.Bounds.Height, $"{c} {at} {c.Bounds}");
+            }
+            Assert.True(strip.Bar.Bounds is { Height: <= 4, Width: > 150 }, $"шкала {strip.Bar.Bounds}");
+        }
+        Assert.Equal((30d, 120d), (strip.Bar.Value, strip.Bar.Maximum));
+        Assert.Contains("30", strip.Text);
 
+        strip.Stop.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        Assert.False(window.AutoAnalyze);
+        Assert.Equal(MainWindow.AnalysisOffText, window.StatusText.Text);
         window.ShowAnalysisProgress(null);
-        Assert.False(window.AnalysisBox.IsVisible || window.AnalysisStopButton.IsVisible);
+        Assert.False(strip.IsVisible);
         window.Close();
     }
 
@@ -88,25 +101,25 @@ public sealed class AnalysisProgressTests : IDisposable
         window.ShowCompact(CompactMode.Medium);
         var panel = window.CompactWindow!.Panel!;
         Render();
-        Assert.True(panel.AnalysisIsShown);
-        Assert.Equal((10d, 40d), (panel.AnalysisBar.Value, panel.AnalysisBar.Maximum));
+        Assert.True(panel.AnalysisStrip.IsVisible);
+        Assert.Equal((10d, 40d), (panel.AnalysisStrip.Bar.Value, panel.AnalysisStrip.Bar.Maximum));
 
         window.ShowAnalysisProgress(new(20, 40, "Другая", TimeSpan.FromMinutes(3)));
-        Assert.Equal(20, panel.AnalysisBar.Value);
-        Assert.Contains("20", panel.AnalysisText);
+        Assert.Equal(20, panel.AnalysisStrip.Bar.Value);
+        Assert.Contains("20", panel.AnalysisStrip.Text);
 
-        panel.AnalysisStop.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        panel.AnalysisStrip.Stop.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
         Assert.False(window.AutoAnalyze);
         Assert.Equal(MainWindow.AnalysisOffText, panel.SummaryText);
 
         window.ShowAnalysisProgress(null);
-        Assert.False(panel.AnalysisIsShown);
+        Assert.False(panel.AnalysisStrip.IsVisible);
 
         // Закрытый средний плеер на ход анализа больше не подписан.
         window.CompactWindow!.Close();
         Render();
         window.ShowAnalysisProgress(new(30, 40, "Ещё"));
-        Assert.Equal(20, panel.AnalysisBar.Value);
+        Assert.Equal(20, panel.AnalysisStrip.Bar.Value);
         window.Close();
     }
 }

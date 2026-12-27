@@ -195,10 +195,11 @@ public sealed partial class CompactPlaylistPanel : DockPanel
         DockPanel.SetDock(_summary, Dock.Right);
         infoRow.Children.Add(_summary);
         infoRow.Children.Add(_nowRow);
+        AnalysisStrip = new AnalysisStrip(_main, () => ShowNote(MainWindow.AnalysisOffText));
         var header = new StackPanel
         {
             Spacing = 6, Margin = new Thickness(12, 8, 12, 6),
-            Children = { pickerRow, searchRow, infoRow, BuildAnalysisRow() },
+            Children = { pickerRow, searchRow, infoRow, AnalysisStrip },
         };
         DockPanel.SetDock(header, Dock.Top);
         Children.Add(header);
@@ -261,6 +262,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     internal TextBox SearchBox => _search;
     internal ListBox List => _list;
     internal ComboBox Picker => _picker;
+    internal AnalysisStrip AnalysisStrip { get; }
     /// <summary>Идёт загрузка строк раздела медиатеки (для тестов).</summary>
     internal bool IsLoading { get; private set; }
 

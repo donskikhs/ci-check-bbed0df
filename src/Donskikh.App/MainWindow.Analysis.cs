@@ -5,7 +5,7 @@ using Donskikh.Core.Models;
 
 namespace Donskikh.App;
 
-/// <summary>Фоновый анализ BPM, тональности и сетки долей: запуск, прогресс в строке состояния, обновление списков.</summary>
+/// <summary>Фоновый анализ BPM, тональности и сетки долей: запуск, ход в боковой панели, обновление списков.</summary>
 public partial class MainWindow
 {
     /// <summary>Анализировать новые треки автоматически (как настройка «autoAnalyze» на Mac, по умолчанию включено).</summary>
@@ -24,6 +24,7 @@ public partial class MainWindow
         _soonPlaying = _player?.CurrentTrack is { } current ? [current, .. _player.UpNext(5)] : [];
 
     internal AnalysisService? Analysis => _analysis;
+    internal AnalysisStrip AnalysisStrip => (AnalysisStrip)AnalysisHost.Child!;
 
     private void SetupAnalysis()
     {
@@ -32,7 +33,7 @@ public partial class MainWindow
         _analysis.ProgressChanged += p => Dispatcher.UIThread.Post(() => ShowAnalysisProgress(p));
         _analysis.TracksAnalyzed += ids => Dispatcher.UIThread.Post(() => { _analyzedPending.UnionWith(ids); QueueAnalysisReload(); });
         SetupQuality();
-        AnalysisStopButton.Click += (_, _) => SetAutoAnalyze(false);
+        AnalysisHost.Child = new AnalysisStrip(this) { Margin = new Avalonia.Thickness(14, 10, 8, 10) };
         _ = LoadAutoAnalyzeAsync();
     }
 
@@ -78,37 +79,15 @@ public partial class MainWindow
             : L.F("Будет проанализировано заново: {0}.", Plural(ids.Count, "трек", "трека", "треков"));
     }
 
-    /// <summary>Ход анализа, показанный сейчас; null — анализ не идёт. Его же показывает средний плеер.</summary>
+    /// <summary>Ход анализа, показанный сейчас; null — анализ не идёт. Рисует <see cref="AnalysisStrip"/>.</summary>
     internal AnalysisService.Progress? AnalysisShown { get; private set; }
     internal event Action? AnalysisShownChanged;
 
     internal void ShowAnalysisProgress(AnalysisService.Progress? p)
     {
         AnalysisShown = p;
-        AnalysisBox.IsVisible = AnalysisStopButton.IsVisible = p != null; // результаты уже пришли через TracksAnalyzed
-        if (p != null)
-        {
-            NoteSoonPlaying();
-            var (text, tip) = AnalysisLine(p, L.T("Анализ BPM и тональности: {0} из {1}"));
-            AnalysisText.Text = text;
-            ToolTip.SetTip(AnalysisBox, tip);
-            ShowOn(AnalysisBar, p);
-        }
+        if (p != null) NoteSoonPlaying();
         AnalysisShownChanged?.Invoke();
-    }
-
-    /// <param name="counted">Переведённая строка с местами {0} — готово и {1} — всего.</param>
-    internal (string Text, string Tip) AnalysisLine(AnalysisService.Progress p, string counted) =>
-        _analysis?.IsWaitingForMemory == true
-            ? (L.T("Анализ ждёт паузы: мало памяти"),
-               L.T("На компьютере мало свободной памяти. Анализ продолжится, когда музыка остановится или память освободится."))
-            : (string.Format(Ru, counted, p.Processed.ToString("N0", Ru), p.Total.ToString("N0", Ru)) + LeftText(p.Left),
-               L.F("Анализ BPM, тональности и сетки долей идёт в фоне.\nСейчас: {0}", p.Title));
-
-    internal static void ShowOn(ProgressBar bar, AnalysisService.Progress p)
-    {
-        bar.Maximum = Math.Max(1, p.Total);
-        bar.Value = p.Processed;
     }
 
     /// <summary>« · ещё около 11 ч» — у медиатеки в тысячи треков анализ идёт часами, и это должно быть видно сразу.</summary>
