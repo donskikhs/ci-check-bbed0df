@@ -148,6 +148,15 @@ public partial class MainWindow
             if (_settingsWindow is { } settings)
             {
                 foreach (var tab in Enum.GetValues<SettingsWindow.Tab>()) { settings.Select(tab); await Shot(settings, $"settings-{tab.ToString().ToLowerInvariant()}"); }
+                foreach (var tab in new[] { SettingsWindow.Tab.Playback, SettingsWindow.Tab.Automix })
+                {
+                    // Нижние разделы длинных страниц: «Фейд», «Выстроить».
+                    settings.Select(tab);
+                    await Settle();
+                    foreach (var scroll in settings.GetVisualDescendants().OfType<ScrollViewer>().Where(s => s.IsEffectivelyVisible && s.Extent.Height > s.Viewport.Height + 100))
+                        scroll.Offset = new Vector(0, 560);
+                    await Shot(settings, $"settings-{tab.ToString().ToLowerInvariant()}-lower");
+                }
                 settings.Close();
             }
             {

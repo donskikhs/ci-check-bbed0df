@@ -25,6 +25,7 @@ public sealed class AutomixSettingsPanel : UserControl
     private readonly TextBlock _crossfadeValue = new() { Width = 40, VerticalAlignment = VerticalAlignment.Center };
     private readonly ComboBox _bars = new() { ItemsSource = AutomixSettings.BarOptions.Select(b => b == 0 ? L.T("Авто") : L.F("{0} тактов", b)).ToList(), Width = 140 };
     private readonly TextBlock _autoNote = Note(L.T("Длина — по вступлению нового трека и концовке текущего. Переход начинается с фразы, громкая часть нового трека приходится на начало концовки текущего."));
+    private readonly TextBlock _manualNote = Note(L.T("По кнопке «Следующий» переход всегда одной длины — 8 тактов; короче — у конца трека и когда тональности не сочетаются."));
     private readonly CheckBox _swapBass = new() { Content = L.T("Передавать бас от трека к треку") };
     private readonly CheckBox _harmonic = new() { Content = L.T("Учитывать тональность") };
     private readonly Button _arrange = new() { Content = L.T("Выстроить очередь для сведения") };
@@ -77,7 +78,7 @@ public sealed class AutomixSettingsPanel : UserControl
         }
         _crossfadeRow = Row(L.T("Длина кроссфейда"), _crossfade, _crossfadeValue);
         _barsRow = Row(L.T("Длина перехода"), _bars);
-        _modeGroup = new StackPanel { Spacing = 10, Children = { modeList, _crossfadeRow, _barsRow, _autoNote, _echoNote } };
+        _modeGroup = new StackPanel { Spacing = 10, Children = { modeList, _crossfadeRow, _barsRow, _autoNote, _manualNote, _echoNote } };
         ToolTip.SetTip(_swapBass, L.T("На сильной доле бас уходящего трека убирается, нового — включается: два баса не звучат вместе."));
         ToolTip.SetTip(_harmonic, L.T("Если тональности не сочетаются, переход короче, а гармония нового трека приглушена до смены."));
         _soundGroup = new StackPanel
@@ -188,6 +189,7 @@ public sealed class AutomixSettingsPanel : UserControl
             _barsRow.IsVisible = a.Mode is not (AutomixMode.Crossfade or AutomixMode.Cut);
             _echoNote.IsVisible = a.Mode == AutomixMode.EchoOut;
             _autoNote.IsVisible = a.Bars == 0 && a.Mode is AutomixMode.Beatmatch or AutomixMode.BassSwap;
+            _manualNote.IsVisible = a.Bars == 0 && a.Mode is AutomixMode.Beatmatch or AutomixMode.BassSwap or AutomixMode.Filter;
             _swapBass.IsChecked = a.SwapBass;
             _swapBass.IsEnabled = a.Mode == AutomixMode.Beatmatch;
             _harmonic.IsChecked = a.HarmonicMixing;
@@ -196,7 +198,7 @@ public sealed class AutomixSettingsPanel : UserControl
             var open = OpenPlaylist?.Invoke();
             _arrangePlaylist.IsVisible = open != null;
             _arrangePlaylist.IsEnabled = true;
-            if (open is { } playlist) _arrangePlaylist.Content = L.F("Выстроить «{0}»", playlist.Name);
+            if (open is { } playlist) _arrangePlaylist.Content = L.F("Выстроить «{0}»", playlist.Name.Length > 40 ? playlist.Name[..39] + "…" : playlist.Name);
             _arrangeResult.IsVisible = !string.IsNullOrEmpty(_arrangeResult.Text);
             _tempo.SelectedIndex = Array.FindIndex(AutomixSettings.TempoOptions, t => Math.Abs(t - a.MaxTempoChange) < 1e-9);
             _tempo.IsEnabled = _glide.IsEnabled = a.Mode.NeedsBeatGrid();

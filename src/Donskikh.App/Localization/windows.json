@@ -5664,6 +5664,17 @@
   "tr": "Sanatçıya göre",
   "zh-Hans": "按艺术家"
  },
+ "По кнопке «Следующий» переход всегда одной длины — 8 тактов; короче — у конца трека и когда тональности не сочетаются.": {
+  "de": "Mit der Taste „Weiter“ ist der Übergang immer gleich lang – 8 Takte; kürzer am Titelende oder wenn die Tonarten nicht passen.",
+  "en": "With the Next button the transition is always the same length — 8 bars; shorter near the end of the track or when keys don’t match.",
+  "es": "Con el botón Siguiente la transición siempre dura lo mismo: 8 compases; es más corta cerca del final de la pista o si las tonalidades no combinan.",
+  "fr": "Avec le bouton Suivant, la transition dure toujours 8 mesures ; elle est plus courte en fin de morceau ou si les tonalités sont incompatibles.",
+  "ja": "「次へ」ボタンでのトランジションは常に8小節です。曲の終わり近くやキーが合わない場合は短くなります。",
+  "ko": "다음 버튼을 누르면 전환 길이는 항상 8마디입니다. 트랙 끝부분이거나 키가 맞지 않으면 더 짧습니다.",
+  "pt": "Com o botão Próxima, a transição tem sempre a mesma duração: 8 compassos; é mais curta perto do fim da faixa ou quando os tons não combinam.",
+  "tr": "Sonraki düğmesiyle geçiş hep aynı uzunluktadır: 8 ölçü; parçanın sonuna yakınken veya tonlar uyuşmadığında daha kısadır.",
+  "zh-Hans": "使用“下一首”按钮时，过渡时长固定为8小节；接近曲目结尾或调性不匹配时会更短。"
+ },
  "По названию": {
   "de": "Nach Titel",
   "en": "By title",

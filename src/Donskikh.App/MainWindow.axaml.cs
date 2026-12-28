@@ -248,6 +248,9 @@ public partial class MainWindow : Window
             TransportPanel.Children.Add(PlayerWaveRow);
         }
         LevelMeter.IsVisible = !narrow;
+        // В узком окне волна — отдельной строкой, и кнопкам хватает своей ширины: остальное — названию трека.
+        TransportButtons.Spacing = narrow ? 0 : 6;
+        PlayerBar.ColumnDefinitions[1].Width = narrow ? GridLength.Auto : new GridLength(2.5, GridUnitType.Star);
         // В узком окне — без «Макс.»: панель не должна превращаться в кашу (отзыв тестера 10.12); «Без звука» остаётся.
         MaxVolumeButton.IsVisible = !narrow;
         VolumeSlider.Width = narrow ? 64 : 100;

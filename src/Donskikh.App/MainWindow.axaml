@@ -102,7 +102,7 @@
                 </DockPanel>
                 <!-- В центре: кнопки, под ними волна с метками и временем -->
                 <StackPanel x:Name="TransportPanel" Grid.Column="1" VerticalAlignment="Center" Margin="12,0" Spacing="2">
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
+                    <StackPanel x:Name="TransportButtons" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
                         <ToggleButton x:Name="ShuffleButton" Classes="transport mode" Click="OnShuffle" ToolTip.Tip="{local:T 'Перемешать'}">
                             <PathIcon Data="{StaticResource IconShuffle}" />
                         </ToggleButton>
