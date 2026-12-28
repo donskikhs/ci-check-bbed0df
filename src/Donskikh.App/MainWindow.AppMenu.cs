@@ -137,6 +137,16 @@ public partial class MainWindow
     private async void OnClosingAskToQuit(object? sender, WindowClosingEventArgs e)
     {
         if (_quitConfirmed || e.IsProgrammatic || e.CloseReason is WindowCloseReason.OSShutdown or WindowCloseReason.ApplicationShutdown) return;
+        if (e.CloseReason == WindowCloseReason.WindowClosing && _compact is { IsVisible: true } compact)
+        {
+            e.Cancel = true;
+            HoldOwnedWindows(this);
+            Hide();
+            ReturnOwnedWindows(compact);
+            compact.Activate();
+            _ = _library?.Run(r => r.SetSetting(PlayerModeSettingKey, compact.Mode == CompactMode.Mini ? "mini" : "medium"));
+            return;
+        }
         if (!UiSettings.Load().ConfirmQuit) return;
         e.Cancel = true;
         var playing = _player?.IsPlaying == true;

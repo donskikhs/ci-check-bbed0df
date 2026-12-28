@@ -36,6 +36,7 @@ public sealed class PlaybackService : IDisposable
         }
         _mixer.TransitionStarted += tag => TransitionStarted?.Invoke(this, tag);
         _mixer.TransitionFinished += tag => TransitionFinished?.Invoke(this, tag);
+        _mixer.FadeReached += () => FadeReached?.Invoke();
         _deviceEvents = DeviceEvents.Listen(NoteDevicesChanged);
         _watchdog = new Timer(_ => CheckDevices(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
     }
@@ -367,6 +368,7 @@ public sealed class PlaybackService : IDisposable
         // Звучащее (и оба трека сведения) затихает за 30 мс, потом подменяется — без щелчка (Mac 1.1.15).
         CancelPendingLoop();
         FadeOutAndWait();
+        _mixer.DropFade();
         _mixer.CancelTransition();
         _deck.Load(source, tag, gainDb, () => AudioDecoding.Open(path, start, end));
     }
@@ -409,6 +411,7 @@ public sealed class PlaybackService : IDisposable
     public void Play()
     {
         using var uiStep = UiSteps.Enter("Звук: играть");
+        if (!IsPlaying) _mixer.ReleaseFade(); // пауза посреди фейда и снова «играть» — трек звучит как обычно
         _mixer.SetPlaying(true);
         if (IsLoaded) OpenInBackground();
     }
@@ -424,6 +427,7 @@ public sealed class PlaybackService : IDisposable
         using var uiStep = UiSteps.Enter("Звук: стоп");
         // Сначала тишина (оба трека сведения затихают), потом отмена перехода — без щелчка (Mac 1.1.15).
         FadeOutAndWait();
+        _mixer.DropFade();
         _mixer.CancelTransition();
         CancelPendingLoop();
         _deck.Pause();
@@ -435,9 +439,24 @@ public sealed class PlaybackService : IDisposable
     {
         CancelPendingLoop();
         FadeOutAndWait();
+        _mixer.DropFade();
         _mixer.CancelTransition();
         foreach (var deck in _mixer.Decks) deck.Unload();
     }
+
+    // ── Фейд ──────────────────────────────────────────────────────────────────
+
+    /// <summary>Фейд дошёл до тишины — пора остановить трек. Из звукового потока.</summary>
+    public event Action? FadeReached;
+
+    /// <summary>Прогресс фейда 0…1; null — не идёт.</summary>
+    public double? FadeProgress => _mixer.FadeProgress;
+
+    /// <summary>Плавно заглушить звучащее (во время сведения — оба трека).</summary>
+    public void StartFade(FadeKind kind, double seconds, double beatPeriod) => _mixer.StartFade(kind, seconds, beatPeriod, AudioOutput.SampleRate);
+
+    /// <summary>Передумали: звук возвращается.</summary>
+    public void CancelFade() => _mixer.ReleaseFade();
 
     // ── Автосведение ──────────────────────────────────────────────────────────
 

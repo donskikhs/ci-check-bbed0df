@@ -208,9 +208,9 @@ public partial class MainWindow
         });
         yield return (L.T("Управление"), items =>
         {
-            Add(items, "playPause", "stop", "-", "next", "previous", "seekForward", "seekBackward", "-",
+            Add(items, "playPause", "stop", "fade", "-", "next", "previous", "seekForward", "seekBackward", "-",
                 "volumeUp", "volumeDown", "mute", "-", "favorite", "-", "shuffle", "stopAfterTrack", "repeat", "-",
-                "automix", "arrangeQueue", "-", "saveQueue", "clearQueue", "-", "quantizeCues", "writeCues");
+                "automix", "arrangeQueue", "arrangePlaylist", "-", "saveQueue", "clearQueue", "-", "quantizeCues", "writeCues");
             if (_player != null)
             {
                 var controller = Sub(L.T("MIDI-контроллер"), _ => { });
@@ -322,7 +322,11 @@ public partial class MainWindow
             () => { if (_player is { } p) p.StopAfterTrack = !p.StopAfterTrack; }, check: () => _player?.StopAfterTrack == true);
         Define("repeat", () => (_player?.Repeat ?? RepeatMode.Off).Title(), null, () => PerformHotkey(HotkeyAction.CycleRepeat));
         Define("automix", L.T("Автосведение"), G(Key.A, CtrlAlt), ToggleAutomix, check: () => _player?.Automix.IsEnabled == true);
+        Define("fade", () => _player?.IsFading == true ? L.T("Отменить фейд") : L.T("Фейд: плавно остановить"), null,
+            () => PerformHotkey(HotkeyAction.Fade), () => _player?.IsPlaying == true, inCompact: true);
         Define("arrangeQueue", L.T("Выстроить очередь для сведения"), null, () => _ = ArrangeQueueAsync(), () => _player?.CanArrangeQueue == true);
+        Define("arrangePlaylist", L.T("Выстроить плейлист для сведения"), null, () => { if (OpenPlaylist is { } p) _ = ArrangePlaylistAsync(p.Id); },
+            () => OpenPlaylist is { } p && CanArrangePlaylist(p.Id));
         Define("saveQueue", L.T("Сохранить очередь как плейлист…"), G(Key.S, CtrlShift), () => _ = SaveQueueAsPlaylistFromMenuAsync(),
             () => _player?.QueueTracks.Count > 0, inText: true);
         Define("clearQueue", L.T("Очистить очередь"), null, () => _player?.ClearUpNext());

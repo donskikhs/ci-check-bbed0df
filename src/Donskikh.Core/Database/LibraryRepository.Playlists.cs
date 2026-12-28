@@ -285,6 +285,21 @@ public sealed partial class LibraryRepository
     }
 
     /// <summary>
+    /// Ставит свои записи плейлиста в порядок <paramref name="order"/>. Состав стал другим или порядок уже не
+    /// <paramref name="expected"/> (правили, пока шёл расчёт) — ничего не меняется, false.
+    /// </summary>
+    public bool SetPlaylistOrder(long playlistId, IReadOnlyList<long> order, IReadOnlyList<long>? expected = null)
+    {
+        using var tx = Begin();
+        var entries = EntryIds(playlistId, tx);
+        if (expected != null && !entries.SequenceEqual(expected) || !entries.Order().SequenceEqual(order.Order())) return false;
+        for (var i = 0; i < order.Count; i++) Run("UPDATE playlist_tracks SET position = $i WHERE id = $e", tx, ("$i", i), ("$e", order[i]));
+        Run("UPDATE playlists SET modified_at = $now WHERE id = $p", tx, ("$now", Now()), ("$p", playlistId));
+        tx.Commit();
+        return true;
+    }
+
+    /// <summary>
     /// Перекладывает записи в другой плейлист (подпапку и обратно) или на другое место в нём: в данном порядке, перед записью
     /// <paramref name="beforeEntry"/>; её нет — в конец.
     /// </summary>

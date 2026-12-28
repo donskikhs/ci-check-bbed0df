@@ -126,6 +126,10 @@
                                       ToolTip.Tip="{local:T 'Не переходить к следующему треку'}">
                             <PathIcon Data="{StaticResource IconStopAfter}" />
                         </ToggleButton>
+                        <ToggleButton x:Name="FadeButton" Classes="transport mode" Click="OnFade"
+                                      ToolTip.Tip="{local:T 'Фейд: плавно остановить (правая кнопка — длина и вид)'}">
+                            <PathIcon Data="{StaticResource IconFade}" />
+                        </ToggleButton>
                     </StackPanel>
                     <DockPanel x:Name="PlayerWaveRow">
                         <TextBlock x:Name="ElapsedText" DockPanel.Dock="Left" Text="0:00" Width="46" TextAlignment="Right" FontSize="11"

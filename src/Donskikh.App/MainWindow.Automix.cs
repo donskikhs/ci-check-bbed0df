@@ -16,6 +16,7 @@ public partial class MainWindow
             menu.Opening += (_, _) => BuildAutomixMenu(menu);
         }
         AutomixButton.MinWidth = AutomixButtonWidth();
+        FadeButton.ContextMenu = CreateFadeMenu();
         UpdateAutomixButton();
     }
 
@@ -39,6 +40,31 @@ public partial class MainWindow
         var settings = new MenuItem { Header = L.T("Настройки автосведения…") };
         settings.Click += (_, _) => OpenAutomixSettings();
         menu.Items.Add(settings);
+    }
+
+    /// <summary>Длина и вид фейда — правая кнопка на «Фейд» в главном окне и среднем плеере; то же — в настройках.</summary>
+    internal void BuildFadeMenu(ContextMenu menu)
+    {
+        if (_player is not { } player) return;
+        menu.Items.Clear();
+        void Add(string title, string group, bool on, Action click)
+        {
+            var item = new MenuItem { Header = title, ToggleType = MenuItemToggleType.Radio, GroupName = group, IsChecked = on };
+            item.Click += (_, _) => click();
+            menu.Items.Add(item);
+        }
+        foreach (var seconds in FadeCurves.SecondsOptions) Add(L.F("{0:0} с", seconds), "fade-seconds", player.FadeSeconds == seconds, () => player.FadeSeconds = seconds);
+        menu.Items.Add(new Separator());
+        foreach (var kind in FadeCurves.All) Add(kind.Title(), "fade-kind", player.FadeKind == kind, () => player.FadeKind = kind);
+    }
+
+    /// <summary>Меню кнопки «Фейд»: заполняется при открытии.</summary>
+    internal ContextMenu CreateFadeMenu()
+    {
+        var menu = new ContextMenu();
+        BuildFadeMenu(menu); // пустое меню не открывается
+        menu.Opening += (_, _) => BuildFadeMenu(menu);
+        return menu;
     }
 
     /// <summary>Ширина кнопки под самую длинную надпись («через 10 с», «100%») — кнопка не меняется во время сведения.</summary>

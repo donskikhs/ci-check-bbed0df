@@ -84,6 +84,8 @@ public partial class MainWindow
             if (_player.PreviewTrackId == row.Track.Id) _player.StopPreview();
             else if (row.Track is { IsMissing: false, Duration: > 0 })
                 ListenAt(row, Core.Player.PreviewStart.Time(row.Track) / row.Track.Duration);
+            else
+                _player.TogglePreview(row.Track);
             return;
         }
         TrackGrid.SelectedItem = row;
@@ -96,7 +98,7 @@ public partial class MainWindow
         if (button.Content is not PathIcon icon) return;
         var track = (button.DataContext as TrackRow)?.Track;
         var on = track != null && track.Id == _player?.PreviewTrackId;
-        var enabled = track is { IsMissing: false, Duration: > 0 };
+        var enabled = track is { IsMissing: false };
         button.Classes.Set("on", on);
         icon.Data = on ? ListIcons.StopCircle : ListIcons.Headphones;
         icon.Foreground = on ? Res("Accent") : Res("TextSecondary");

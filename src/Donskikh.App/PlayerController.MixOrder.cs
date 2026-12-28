@@ -1,8 +1,28 @@
 using Donskikh.Core.Mixing;
+using Donskikh.Core.Models;
 using Donskikh.Core.Player;
 using Donskikh.Core;
 
 namespace Donskikh.App;
+
+public enum ArrangeOutcome
+{
+    /// <summary>Порядок изменён.</summary>
+    Arranged,
+    /// <summary>Нынешний порядок не хуже найденного.</summary>
+    AlreadyBest,
+    /// <summary>Меньше двух треков с известным темпом или тональностью.</summary>
+    NotAnalysed,
+    /// <summary>Перемешивание: порядок очереди не действует.</summary>
+    Shuffled,
+    /// <summary>Список изменился, пока шёл расчёт.</summary>
+    Changed,
+    /// <summary>Переставлять нечего.</summary>
+    Nothing,
+}
+
+/// <summary>Чем кончилось «Выстроить для сведения»: сколько треков выстроено и сколько среди них без анализа.</summary>
+public readonly record struct ArrangeResult(ArrangeOutcome Outcome, int Count = 0, int Unanalysed = 0);
 
 /// <summary>
 /// «Выстроить очередь для сведения» (Mac 1.1.5): треки после играющего переставляются так, чтобы переходы между
@@ -18,43 +38,52 @@ public sealed partial class PlayerController
     /// <summary>Есть что выстраивать: после играющего хотя бы два трека, и расчёт не идёт.</summary>
     public bool CanArrangeQueue => !_arranging && _queue.Tracks.Count - ((_queue.CurrentIndex ?? -1) + 1) > 1;
 
-    /// <summary>Выстроить; возвращает, сколько треков переставлено (0 — нечего или очередь изменилась).</summary>
-    public async Task<int> ArrangeQueueForMixAsync()
+    /// <summary>Выстроить треки после играющего. Почему порядок не изменился — в ответе: раньше кнопка молчала (отзыв 28.12.2026).</summary>
+    public async Task<ArrangeResult> ArrangeQueueForMixAsync()
     {
-        if (!CanArrangeQueue) return 0;
+        if (!CanArrangeQueue) return new(ArrangeOutcome.Nothing);
+        if (_queue.IsShuffleEnabled) return new(ArrangeOutcome.Shuffled);
         var snapshot = _queue.Tracks.Select(t => t.Id).ToList();
         var currentIndex = _queue.CurrentIndex;
         var start = (currentIndex ?? -1) + 1;
-        var current = currentIndex is { } ci && ci < _queue.Tracks.Count ? _queue.Tracks[ci] : null;
-        var source = (current != null ? new[] { current } : []).Concat(_queue.Tracks.Skip(start)).ToList();
-        var items = source.Select(t => MixOrder.Item.From(WithStructure(t))).ToList();
-        var pinned = current != null;
-        var maxTempo = _automix.MaxTempoChange;
+        var pinned = currentIndex is { } ci && ci < _queue.Tracks.Count;
+        var source = _queue.Tracks.Skip(pinned ? start - 1 : start).ToList();
         _arranging = true;
         Changed?.Invoke();
-        var watch = System.Diagnostics.Stopwatch.StartNew();
         try
         {
-            var order = await Task.Run(() => MixOrder.Order(items, pinned ? 0 : null, maxTempo));
-            if (order == null) return 0;
+            var (order, outcome, unknown) = await OrderForMixAsync(source, pinned);
+            if (order == null) return new(outcome, Unanalysed: unknown);
             // Очередь изменилась за время расчёта — устаревший порядок не применяется.
-            if (_queue.CurrentIndex != currentIndex || !_queue.Tracks.Select(t => t.Id).SequenceEqual(snapshot))
+            if (_queue.IsShuffleEnabled || _queue.CurrentIndex != currentIndex || !_queue.Tracks.Select(t => t.Id).SequenceEqual(snapshot))
             {
                 AppLog.Info("Выстраивание очереди отменено: очередь изменилась");
-                return 0;
+                return new(ArrangeOutcome.Changed);
             }
             var upcoming = pinned ? order.Skip(1).Select(i => i - 1).ToList() : order.ToList();
             _queue.ReorderUpcoming(upcoming);
             CancelPreparedMixIfStale();
             PrepareNext();
-            AppLog.Info($"Очередь выстроена для сведения: {upcoming.Count} треков за {watch.Elapsed.TotalSeconds:0.00} с");
-            return upcoming.Count;
+            return new(ArrangeOutcome.Arranged, upcoming.Count, unknown);
         }
         finally
         {
             _arranging = false;
             Changed?.Invoke();
         }
+    }
+
+    /// <summary>Порядок треков лучше нынешнего (первый — на месте, если <paramref name="pinned"/>); null — почему его нет.</summary>
+    internal async Task<(int[]? Order, ArrangeOutcome Outcome, int Unanalysed)> OrderForMixAsync(IReadOnlyList<Track> tracks, bool pinned)
+    {
+        var items = tracks.Select(t => MixOrder.Item.From(WithStructure(t))).ToList();
+        var unknown = items.Count(i => i.Bpm == null && i.Camelot == null);
+        if (items.Count - unknown < 2) return (null, ArrangeOutcome.NotAnalysed, unknown);
+        var maxTempo = _automix.MaxTempoChange;
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var order = await Task.Run(() => MixOrder.Better(items, pinned ? 0 : null, maxTempo));
+        AppLog.Info($"Порядок для сведения: {items.Count} треков, без анализа {unknown}, за {watch.Elapsed.TotalSeconds:0.00} с{(order == null ? ", нынешний не хуже" : "")}");
+        return (order, order == null ? ArrangeOutcome.AlreadyBest : ArrangeOutcome.Arranged, unknown);
     }
 
     /// <summary>При перемешивании порядок строк ни на что не влияет — сортировать нечего.</summary>

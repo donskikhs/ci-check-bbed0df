@@ -19,6 +19,7 @@ public sealed class DeckMixer
     private Transition? _transition;
     private float[] _incomingBuffer = new float[4096];
     private readonly PeakLimiter _limiter = new();
+    private OutputFade? _outputFade;
     private readonly float[] _levels = new float[4];
 
     private sealed class Transition(TransitionPlan plan, Deck outgoing, Deck incoming, object? tag)
@@ -170,6 +171,27 @@ public sealed class DeckMixer
         }
     }
 
+    // ── Фейд (кнопка «Фейд») ──────────────────────────────────────────────────
+
+    /// <summary>Фейд дошёл до тишины. Из звукового потока.</summary>
+    public event Action? FadeReached;
+
+    /// <summary>Плавно заглушить всё звучащее за <paramref name="seconds"/>; деки играют дальше, пока их не остановят.</summary>
+    public void StartFade(FadeKind kind, double seconds, double beatPeriod, int rate)
+    {
+        var fade = new OutputFade(kind, seconds, beatPeriod, channels: 2, rate); // память — вне звукового потока
+        lock (_gate) _outputFade = fade;
+    }
+
+    /// <summary>Отменить фейд: уровни вернутся за 50 мс.</summary>
+    public void ReleaseFade() { lock (_gate) _outputFade?.Release(); }
+
+    /// <summary>Убрать фейд сразу — когда деки уже молчат.</summary>
+    public void DropFade() { lock (_gate) _outputFade = null; }
+
+    /// <summary>Прогресс фейда 0…1; null — не идёт (или отменён).</summary>
+    public double? FadeProgress { get { lock (_gate) return _outputFade is { Releasing: false } f ? f.Progress : null; } }
+
     /// <summary>Все деки молчат (затухание закончилось).</summary>
     public bool IsSilent => _decks.All(d => d.IsSilent);
 
@@ -178,6 +200,7 @@ public sealed class DeckMixer
         output.Clear();
         var frames = output.Length / channels;
         Action<object?>? started = null, finished = null;
+        Action? faded = null;
         object? tag = null;
         lock (_gate)
         {
@@ -237,6 +260,12 @@ public sealed class DeckMixer
                 }
             }
             if (done < frames) _decks[_active].Render(output[(done * channels)..], channels, rate);
+            // На паузе фейд стоит: продолжить — значит услышать трек, а не тишину.
+            if (_outputFade is { } fade && !IsSilent)
+            {
+                if (fade.Process(output, channels)) faded = FadeReached;
+                if (fade.Released) _outputFade = null;
+            }
             _limiter.Process(output, channels, rate);
             MeasureLevels(output, channels);
         }
@@ -244,6 +273,7 @@ public sealed class DeckMixer
         {
             started?.Invoke(tag);
             finished?.Invoke(tag);
+            faded?.Invoke();
         }
         catch (Exception) { /* обработчик не должен останавливать звук */ }
     }

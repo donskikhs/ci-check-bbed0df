@@ -6,7 +6,7 @@ namespace Donskikh.Core;
 /// <summary>Действие горячей клавиши — как <c>HotkeyAction</c> на Mac (строки JSON те же).</summary>
 public enum HotkeyAction
 {
-    PlayPause, Next, Previous, Stop, SeekForward, SeekBackward, VolumeUp, VolumeDown, Mute,
+    PlayPause, Next, Previous, Stop, Fade, SeekForward, SeekBackward, VolumeUp, VolumeDown, Mute,
     PlaySelectedNext, QueueSelected,
     ToggleAutomix, ToggleFavorite, ToggleShuffle, CycleRepeat, ShowPlayer, MiniPlayer,
 }
@@ -23,6 +23,7 @@ public static class HotkeyActions
         HotkeyAction.Next => Localizer.T("Следующий трек"),
         HotkeyAction.Previous => Localizer.T("Предыдущий трек"),
         HotkeyAction.Stop => Localizer.T("Остановить"),
+        HotkeyAction.Fade => Localizer.T("Фейд: плавно остановить"),
         HotkeyAction.SeekForward => Localizer.T("Вперёд на 10 секунд"),
         HotkeyAction.SeekBackward => Localizer.T("Назад на 10 секунд"),
         HotkeyAction.VolumeUp => Localizer.T("Громче"),

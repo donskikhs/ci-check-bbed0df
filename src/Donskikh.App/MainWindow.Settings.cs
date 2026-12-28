@@ -137,7 +137,7 @@ public partial class MainWindow
             {
                 SetAutoAnalyze(value);
             })
-        { ArrangeQueue = ArrangeQueueAsync, QualityDuringAnalysis = (() => _qualityDuringAnalysis, SetQualityDuringAnalysis) };
+        { ArrangeQueue = ArrangeQueueAsync, OpenPlaylist = () => OpenPlaylist, ArrangePlaylist = ArrangePlaylistAsync, QualityDuringAnalysis = (() => _qualityDuringAnalysis, SetQualityDuringAnalysis) };
     }
 
     // ── Контроллер ───────────────────────────────────────────────────────────

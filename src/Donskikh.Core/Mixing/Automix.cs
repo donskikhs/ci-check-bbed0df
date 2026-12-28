@@ -337,6 +337,56 @@ public static class TransitionPlanner
         return Sanitized(result, incoming?.Duration);
     }
 
+    /// <summary>Длина перехода по кнопке, если в настройках «Авто», такты.</summary>
+    public const int ManualBars = 8;
+    /// <summary>То же, если тональности не сочетаются (настройка «Учитывать тональность»).</summary>
+    public const int ManualClashBars = 4;
+
+    /// <summary>
+    /// Переход по кнопке (Ctrl+→): длина всегда одна — из настроек или <see cref="ManualBars"/> тактов. Обычный план берёт её
+    /// по концовке уходящего, а до неё ещё далеко: одно и то же нажатие давало то 3 такта, то 16 (отзыв тестера 28.12.2026).
+    /// Громкая часть нового трека остаётся на точке смены. Короче — только когда музыки не хватает или тональности не сочетаются.
+    /// </summary>
+    public static TransitionPlan Manual(TransitionPlan planned, Track outgoing, double currentTime, double outgoingDuration,
+        double outgoingRate, Track incoming, AutomixSettings settings)
+    {
+        TransitionPlan Now(TransitionPlan p) => StartingNow(p, outgoing, currentTime, outgoingDuration, outgoingRate, incoming, settings);
+        if (planned.Mode is not (AutomixMode.Beatmatch or AutomixMode.BassSwap or AutomixMode.Filter) || !(planned.BeatPeriod > 0)) return Now(planned);
+        var clash = settings.HarmonicMixing && (PlanCurves.KeyDistance(Key(outgoing), Key(incoming)) ?? 0) >= 3;
+        var bars = settings.Bars > 0 ? settings.Bars : ManualBars;
+        if (clash && bars > ManualClashBars) bars = ManualClashBars; else clash = false;
+        var bar = 4 * planned.BeatPeriod;
+        var plan = Now(WithBars(planned, bars, incoming, settings));
+        // До конца уходящего (или нового) меньше — столько целых тактов, сколько помещается: точка смены остаётся на такте.
+        if (plan.Mode == planned.Mode && plan.Duration < bars * bar - 1e-3 && (int)(plan.Duration / bar + 1e-6) is > 0 and var fits)
+            plan = Now(WithBars(planned, fits, incoming, settings));
+        return clash && plan.FallbackReason == null
+            ? plan with { FallbackReason = Localizer.T("Тональности не сочетаются — переход короче") } : plan;
+    }
+
+    private static TransitionPlan WithBars(TransitionPlan plan, int bars, Track incoming, AutomixSettings settings)
+    {
+        var bar = 4 * plan.BeatPeriod;
+        var length = bars * bar;
+        var inBar = bar * plan.IncomingRate; // такт нового трека в секундах его файла
+        var lead = Math.Max(bars / 2, bars > 1 ? 1 : 0);
+        var inStart = plan.InStart;
+        if (plan.Anchor is "structure" or "drop")
+        {
+            // Громкая часть нового трека; вступления до неё меньше половины перехода — она наступит раньше.
+            var loud = plan.InStart + plan.Cross * plan.Duration * plan.IncomingRate;
+            var before = (int)Math.Floor((loud - IncomingWindow(incoming, settings).Lo) / inBar + 0.02);
+            lead = Math.Min(lead, Math.Max(before, 0));
+            inStart = loud - lead * inBar;
+        }
+        var cross = lead / (double)bars;
+        return plan with
+        {
+            Duration = length, InStart = inStart, Cross = cross,
+            BassOutAt = plan.BassOutAt == null ? null : cross, BassInAt = plan.BassInAt == null ? null : cross,
+        };
+    }
+
     private static TransitionPlan RawStartingNow(TransitionPlan plan, Track outgoing, double currentTime, double outgoingDuration,
         double outgoingRate, double lead, double maxBarWait)
     {

@@ -55,6 +55,7 @@ public sealed partial class PlayerController : IDisposable
         _saveTimer.Tick += (_, _) => { if (IsPlaying) SaveSnapshot(); };
         _saveTimer.Start();
         SetupAutomix();
+        _service.FadeReached += () => Dispatcher.UIThread.Post(OnFadeReached);
     }
 
     /// <summary>Сменился трек, пауза/игра, очередь или режимы — окнам пора обновиться.</summary>
@@ -287,8 +288,10 @@ public sealed partial class PlayerController : IDisposable
             [KeyAutomix] = r.Setting(KeyAutomix), [KeyTrustTagTempo] = r.Setting(KeyTrustTagTempo), [KeyTrackMixModes] = r.Setting(KeyTrackMixModes),
             [KeyNeuralBeatGrid] = r.Setting(KeyNeuralBeatGrid),
             [KeyQuantize] = r.Setting(KeyQuantize), [KeyWriteCues] = r.Setting(KeyWriteCues),
+            [KeyFadeSeconds] = r.Setting(KeyFadeSeconds), [KeyFadeKind] = r.Setting(KeyFadeKind),
             [KeyGapless] = r.Setting(KeyGapless), [KeySkipSilence] = r.Setting(KeySkipSilence),
         });
+        LoadFadeSettings(s[KeyFadeSeconds], s[KeyFadeKind]);
         LoadPlaybackSettings(s[KeyGapless], s[KeySkipSilence]);
         LoadCueSettings(s[KeyQuantize], s[KeyWriteCues]);
         ResumeTagWrites(library);
@@ -379,7 +382,7 @@ public sealed partial class PlayerController : IDisposable
             if (_queue.CurrentIndex is { } i) PlayIndex(i, +1);
             return;
         }
-        if (_service.IsPlaying) _service.Pause(); else _service.Play();
+        if (_service.IsPlaying) _service.Pause(); else ResumeSound();
         if (_service.HasTransition) AppLog.Info($"Играть/пауза во время перехода: {_service.DescribeSound()}");
         Changed?.Invoke();
         SaveSnapshot();
@@ -407,7 +410,7 @@ public sealed partial class PlayerController : IDisposable
     {
         using var uiStep = UiSteps.Enter("Следующий");
         // Во время перехода «вперёд» — сразу к новому треку.
-        if (_service.TransitionProgress != null) { _service.FinishTransitionNow(); return; }
+        if (_service.TransitionProgress != null) { _service.FinishTransitionNow(); CancelFade(); return; }
         // Переход по кнопке назначен, но не начался — повторное нажатие: сразу к новому треку.
         if (_prepared is { IsManual: true } p)
         {
@@ -423,6 +426,7 @@ public sealed partial class PlayerController : IDisposable
     public void Previous()
     {
         using var uiStep = UiSteps.Enter("Предыдущий");
+        CancelFade(); // «сначала» — чтобы трек было слышно
         // Как на Mac: после 3 секунд «предыдущий» возвращает в начало трека.
         if (_service.IsLoaded && _service.Position.TotalSeconds > 3) { SettleTransition(); _service.Position = TimeSpan.Zero; return; }
         if (_queue.PreviousIndex() is { } prev)
@@ -585,6 +589,7 @@ public sealed partial class PlayerController : IDisposable
 
     private void Advance(bool automatic)
     {
+        if (automatic && IsFading) { Stop(); return; } // трек кончился раньше фейда: следующий не вступает
         if (automatic && StopsAtTrackEnd)
         {
             AppLog.Info("Трек доигран — «Не переходить к следующему»: остановка");
@@ -642,7 +647,7 @@ public sealed partial class PlayerController : IDisposable
         _service.ClearNext();
         // С автосведением следующий трек вступает переходом во второй деке, а не вплотную.
         // «Без паузы между треками» выключено — следующий трек открывается после конца текущего (как на Mac).
-        if (_automix.IsEnabled || StopsAtTrackEnd || !_gapless) return;
+        if (_automix.IsEnabled || StopsAtTrackEnd || !_gapless || IsFading) return;
         if (_queue.PeekNextIndex() is not { } next) return;
         var track = _queue.Tracks[next];
         if (track.IsMissing || !File.Exists(track.AudioPath)) return; // переход сделает Advance с пропуском

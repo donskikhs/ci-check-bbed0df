@@ -28,6 +28,8 @@ public sealed class AutomixSettingsPanel : UserControl
     private readonly CheckBox _swapBass = new() { Content = L.T("Передавать бас от трека к треку") };
     private readonly CheckBox _harmonic = new() { Content = L.T("Учитывать тональность") };
     private readonly Button _arrange = new() { Content = L.T("Выстроить очередь для сведения") };
+    private readonly Button _arrangePlaylist = new() { IsVisible = false };
+    private readonly TextBlock _arrangeResult = Note("");
     private readonly TextBlock _echoNote = Note(L.T("Эхо-выход длится не больше 4 тактов."));
     private readonly StackPanel _crossfadeRow, _barsRow;
     private readonly ComboBox _tempo = new() { ItemsSource = AutomixSettings.TempoOptions.Select(t => $"±{Math.Round(t * 100)}%").ToList(), Width = 100 };
@@ -93,7 +95,8 @@ public sealed class AutomixSettingsPanel : UserControl
         _loudness.IsCheckedChanged += (_, _) => { if (!_updating) Apply(_player.Automix with { MatchLoudness = _loudness.IsChecked == true }); };
         _swapBass.IsCheckedChanged += (_, _) => { if (!_updating) Apply(_player.Automix with { SwapBass = _swapBass.IsChecked == true }); };
         _harmonic.IsCheckedChanged += (_, _) => { if (!_updating) Apply(_player.Automix with { HarmonicMixing = _harmonic.IsChecked == true }); };
-        _arrange.Click += async (_, _) => { if (ArrangeQueue != null) await ArrangeQueue(); Refresh(); };
+        _arrange.Click += async (_, _) => await ArrangeAsync(ArrangeQueue);
+        _arrangePlaylist.Click += async (_, _) => await ArrangeAsync(OpenPlaylist?.Invoke() is { } p && ArrangePlaylist is { } arrange ? () => arrange(p.Id) : null);
         _autoAnalyze.IsCheckedChanged += (_, _) => { if (!_updating) _autoAnalyzeSet(_autoAnalyze.IsChecked == true); };
         _quality.IsCheckedChanged += (_, _) => { if (!_updating) QualityDuringAnalysis?.Set(_quality.IsChecked == true); };
         _trust.IsCheckedChanged += (_, _) => { if (!_updating) _player.TrustTagTempo = _trust.IsChecked == true; };
@@ -112,7 +115,8 @@ public sealed class AutomixSettingsPanel : UserControl
                     _modeGroup,
                     Header(L.T("Темп и звук")),
                     _soundGroup,
-                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10, Children = { _arrange } },
+                    new WrapPanel { ItemSpacing = 10, LineSpacing = 8, Children = { _arrange, _arrangePlaylist } },
+                    _arrangeResult,
                     Note(L.T("Треки после играющего переставляются так, чтобы переходы были удачнее: по темпу, тональности и энергии.")),
                     Header(L.T("Анализ треков")),
                     _autoAnalyze,
@@ -125,14 +129,40 @@ public sealed class AutomixSettingsPanel : UserControl
                     Note(L.T("Анализ находит BPM, сетку ударов, тональность (Camelot), громкость и тишину по краям. BPM и тональность из тегов не заменяются — анализ дополняет пустые. Для бит-сведения нужна сетка ударов: без неё переход будет кроссфейдом.")),
                 },
             };
-        AttachedToVisualTree += (_, _) => { _player.Changed -= Refresh; _player.Changed += Refresh; Refresh(); };
-        DetachedFromVisualTree += (_, _) => _player.Changed -= Refresh;
+        // Плейлист открыли другой, а окно настроек висит рядом: вернулись в него — кнопка уже про новый.
+        Window? owner = null;
+        void OnActivated(object? sender, EventArgs e) => Refresh();
+        AttachedToVisualTree += (_, _) =>
+        {
+            _player.Changed -= Refresh;
+            _player.Changed += Refresh;
+            if ((owner = TopLevel.GetTopLevel(this) as Window) != null) owner.Activated += OnActivated;
+            Refresh();
+        };
+        DetachedFromVisualTree += (_, _) =>
+        {
+            _player.Changed -= Refresh;
+            if (owner != null) owner.Activated -= OnActivated;
+        };
         Refresh();
         _ = RefreshCountsAsync();
     }
 
     /// <summary>«Выстроить очередь для сведения» (задаёт главное окно).</summary>
-    public Func<Task>? ArrangeQueue { get; set; }
+    public Func<Task<string>>? ArrangeQueue { get; set; }
+
+    /// <summary>Открытый плейлист и «Выстроить» для него (задаёт главное окно).</summary>
+    public Func<(long Id, string Name)?>? OpenPlaylist { get; set; }
+    public Func<long, Task<string>>? ArrangePlaylist { get; set; }
+
+    /// <summary>Итог — рядом с кнопкой: очередь и плейлист за окном настроек не видны.</summary>
+    private async Task ArrangeAsync(Func<Task<string>>? arrange)
+    {
+        if (arrange == null) return;
+        _arrange.IsEnabled = _arrangePlaylist.IsEnabled = false;
+        try { _arrangeResult.Text = await arrange(); }
+        finally { Refresh(); }
+    }
 
     /// <summary>«Проверять качество при анализе» (задаёт главное окно).</summary>
     public (Func<bool> Get, Action<bool> Set)? QualityDuringAnalysis { get; set; }
@@ -162,7 +192,12 @@ public sealed class AutomixSettingsPanel : UserControl
             _swapBass.IsEnabled = a.Mode == AutomixMode.Beatmatch;
             _harmonic.IsChecked = a.HarmonicMixing;
             _harmonic.IsEnabled = a.Mode.NeedsBeatGrid();
-            _arrange.IsEnabled = _player.CanArrangeQueue;
+            _arrange.IsEnabled = !_player.IsArrangingQueue; // нечего выстраивать — скажет, почему
+            var open = OpenPlaylist?.Invoke();
+            _arrangePlaylist.IsVisible = open != null;
+            _arrangePlaylist.IsEnabled = true;
+            if (open is { } playlist) _arrangePlaylist.Content = L.F("Выстроить «{0}»", playlist.Name);
+            _arrangeResult.IsVisible = !string.IsNullOrEmpty(_arrangeResult.Text);
             _tempo.SelectedIndex = Array.FindIndex(AutomixSettings.TempoOptions, t => Math.Abs(t - a.MaxTempoChange) < 1e-9);
             _tempo.IsEnabled = _glide.IsEnabled = a.Mode.NeedsBeatGrid();
             _glide.IsChecked = a.GlideTempoBack;

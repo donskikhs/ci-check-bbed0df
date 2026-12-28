@@ -113,7 +113,7 @@ public partial class MainWindow : Window
         _player.Changed += OnPlayerChanged;
         _player.WaveformChanged += levels => { Waveform.Levels = levels; UpdateWaveMarks(); };
         _player.CuesChanged += () => Dispatcher.UIThread.Post(() => { UpdateWaveMarks(); InvalidateRowCues(); });
-        _player.Message += text => StatusText.Text = text;
+        _player.Message += Say;
         _player.PlayCounted += OnPlayCounted;
         SetupAutomixUi();
         SetupDJ();
@@ -260,6 +260,14 @@ public partial class MainWindow : Window
         if (_player is { } player) player.StopAfterTrack = !player.StopAfterTrack;
     }
 
+    private void OnFade(object? sender, RoutedEventArgs e)
+    {
+        _player?.ToggleFade();
+        ShowFading(); // не играет — фейда нет, а кнопка уже нажалась
+    }
+
+    private void ShowFading() => FadeButton.IsChecked = _player?.IsFading == true;
+
     private void OnPlayerChanged()
     {
         if (_player == null) return;
@@ -277,6 +285,7 @@ public partial class MainWindow : Window
         ShuffleButton.IsChecked = _player.Shuffle;
         RepeatButton.IsChecked = _player.Repeat != RepeatMode.Off;
         StopAfterButton.IsChecked = _player.StopAfterTrack;
+        ShowFading();
         RepeatIcon.Data = (Avalonia.Media.Geometry)this.FindResource(_player.Repeat == RepeatMode.One ? "IconRepeatOne" : "IconRepeat")!;
         ToolTip.SetTip(RepeatButton, _player.Repeat.Title());
         _updatingVolume = true;
@@ -616,15 +625,6 @@ public partial class MainWindow : Window
         AddItem(menu, L.T("Выстроить очередь для сведения"), () => _ = ArrangeQueueAsync(), enabled: _player?.CanArrangeQueue == true);
         menu.Items.Add(QueueSortMenu(selected.Select(i => i.Index).ToList()));
         AddQueueToolsItems(menu);
-    }
-
-    /// <summary>«Выстроить очередь для сведения» — из меню очереди и окна автосведения.</summary>
-    internal async Task ArrangeQueueAsync()
-    {
-        if (_player == null) return;
-        StatusText.Text = L.T("Выстраиваю очередь для сведения…");
-        var moved = await _player.ArrangeQueueForMixAsync();
-        StatusText.Text = moved > 0 ? L.F("Очередь выстроена для сведения: {0}", Plural(moved, "трек", "трека", "треков")) : "";
     }
 
     /// <summary>Метки и петли звучащего трека — на волну в панели плеера (как на Mac).</summary>

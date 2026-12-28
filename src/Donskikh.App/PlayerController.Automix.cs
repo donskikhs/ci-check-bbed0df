@@ -174,7 +174,7 @@ public sealed partial class PlayerController
             if (_prepared is not { IsManual: true } && (_preparingMix || _prepared != null || _service.HasTransition)) CancelPreparedMix();
             return;
         }
-        if (!_automix.IsEnabled || StopsAtTrackEnd || !IsPlaying || LoadedTrack is not { } current)
+        if (!_automix.IsEnabled || StopsAtTrackEnd || !IsPlaying || IsFading || LoadedTrack is not { } current)
         {
             if (_service.TransitionProgress == null) SetMixState(new MixState.Idle());
             return;
@@ -226,7 +226,7 @@ public sealed partial class PlayerController
     /// </summary>
     private bool MixManually(int index)
     {
-        if (!_automix.IsEnabled || !IsPlaying || LoadedTrack is not { } outgoing
+        if (!_automix.IsEnabled || !IsPlaying || IsFading || LoadedTrack is not { } outgoing
             || index < 0 || index >= _queue.Tracks.Count) return false;
         var incoming = WithStructure(_queue.Tracks[index]);
         if (incoming.IsMissing) return false;
@@ -242,8 +242,7 @@ public sealed partial class PlayerController
         var withStructure = WithStructure(outgoing);
         var settings = SettingsForIncoming(incoming);
         var planned = TransitionPlanner.Plan(withStructure, incoming, settings, _service.ActiveTempo, outgoing.Duration);
-        var plan = TransitionPlanner.StartingNow(planned, withStructure, TrackTime(outgoing), outgoing.Duration,
-            _service.ActiveTempo, incoming, settings);
+        var plan = TransitionPlanner.Manual(planned, withStructure, TrackTime(outgoing), outgoing.Duration, _service.ActiveTempo, incoming, settings);
         _mixFailedFor = null;
         PrepareMix(index, incoming, plan, outgoing.Id, isManual: true);
         return true;
@@ -279,6 +278,7 @@ public sealed partial class PlayerController
             source = null;
             PrepareWaveform(track);
             MixNote = plan.FallbackReason;
+            if (isManual && plan.FallbackReason is { } why) Message?.Invoke(why); // почему переход не такой, как в прошлый раз
             AppLog.Info($"Переход подготовлен: {plan.Mode.RawValue()}{(plan.Anchor.Length > 0 ? $" ({plan.Anchor})" : "")} через {Math.Max(0, deckPlan.OutStart - _service.Position.TotalSeconds):0.0} с" +
                         string.Format(System.Globalization.CultureInfo.InvariantCulture, ", темп нового ×{0:0.000}", plan.IncomingRate) +
                         $", уход с {Clock(plan.OutStart)} из {Clock(_service.Duration.TotalSeconds)}, длина {plan.Duration:0.0} с, вход с {Clock(plan.InStart)}" +

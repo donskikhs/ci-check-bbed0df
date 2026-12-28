@@ -48,6 +48,7 @@ public partial class MainWindow
             AddPlaylistSortItems(menu);
             return;
         }
+        AddArrangeItems((header, action, enabled) => AddItem(menu, header, action, enabled), id);
         menu.Items.Add(new Separator());
         if (node.IsSmart) AddItem(menu, L.T("Изменить правила…"), () => _ = EditSmartAsync(id, node.Title));
         AddItem(menu, L.T("Переименовать…"), () => _ = RenamePlaylistAsync(id, node.Title));

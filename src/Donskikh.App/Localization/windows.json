@@ -747,6 +747,17 @@
   "tr": "“{0}” yeniden analiz edilecek.",
   "zh-Hans": "“{0}”将重新分析。"
  },
+ "«{0}» выстроен для сведения: {1}": {
+  "de": "„{0}“ zum Mixen geordnet: {1}",
+  "en": "“{0}” arranged for mixing: {1}",
+  "es": "«{0}» ordenada para mezclar: {1}",
+  "fr": "« {0} » organisée pour le mix : {1}",
+  "ja": "「{0}」をミックス向けに並べ替えました: {1}",
+  "ko": "“{0}” 믹싱용으로 정렬됨: {1}",
+  "pt": "“{0}” organizada para mixagem: {1}",
+  "tr": "“{0}” miks için sıralandı: {1}",
+  "zh-Hans": "“{0}”已按混音排好：{1}"
+ },
  "«{0}» играет целиком.": {
   "de": "„{0}“ wird vollständig abgespielt.",
   "en": "“{0}” plays in full.",
@@ -1198,6 +1209,17 @@
   "tr": "“{0}” listesine eklendi: {1}.",
   "zh-Hans": "已添加到“{0}”：{1}。"
  },
+ "В «{0}» меньше двух треков, которые можно переставить.": {
+  "de": "„{0}“ enthält weniger als zwei Titel, die verschoben werden können.",
+  "en": "“{0}” has fewer than two tracks that can be moved.",
+  "es": "En «{0}» hay menos de dos pistas que se puedan mover.",
+  "fr": "« {0} » contient moins de deux morceaux déplaçables.",
+  "ja": "「{0}」には並べ替えられる曲が2曲未満です。",
+  "ko": "“{0}”에 옮길 수 있는 트랙이 두 개 미만입니다.",
+  "pt": "“{0}” tem menos de duas faixas que podem ser movidas.",
+  "tr": "“{0}” içinde taşınabilecek ikiden az parça var.",
+  "zh-Hans": "“{0}”中可移动的曲目不足两首。"
+ },
  "В «{0}» после играющего: {1}.": {
   "de": "In „{0}“ nach dem laufenden Titel: {1}.",
   "en": "Added to “{0}” after the playing track: {1}.",
@@ -1319,6 +1341,17 @@
   "tr": "“Seçki” çalma listesine ekle (S)",
   "zh-Hans": "加入“精选”播放列表 (S)"
  },
+ "В плейлисте уже другие треки — прежний порядок не вернуть.": {
+  "de": "Die Playlist enthält jetzt andere Titel – die vorige Reihenfolge lässt sich nicht wiederherstellen.",
+  "en": "The playlist now has different tracks — the previous order can’t be restored.",
+  "es": "La lista ya tiene otras pistas: no se puede restaurar el orden anterior.",
+  "fr": "La playlist contient désormais d’autres morceaux : l’ordre précédent ne peut pas être rétabli.",
+  "ja": "プレイリストの曲が変わったため、以前の順序に戻せません。",
+  "ko": "재생목록의 트랙이 바뀌어 이전 순서로 되돌릴 수 없습니다.",
+  "pt": "A playlist já tem outras faixas — não é possível restaurar a ordem anterior.",
+  "tr": "Çalma listesinde artık farklı parçalar var — önceki sıra geri getirilemiyor.",
+  "zh-Hans": "播放列表中的曲目已改变，无法恢复之前的顺序。"
+ },
  "В списке нет треков.": {
   "de": "Die Liste enthält keine Titel.",
   "en": "The list has no tracks.",
@@ -1429,6 +1462,17 @@
   "tr": "Hariç tutulan klasörü geri al",
   "zh-Hans": "恢复已排除的文件夹"
  },
+ "Вернуть прежний порядок": {
+  "de": "Vorige Reihenfolge wiederherstellen",
+  "en": "Restore previous order",
+  "es": "Restaurar el orden anterior",
+  "fr": "Rétablir l’ordre précédent",
+  "ja": "以前の順序に戻す",
+  "ko": "이전 순서로 되돌리기",
+  "pt": "Restaurar a ordem anterior",
+  "tr": "Önceki sırayı geri getir",
+  "zh-Hans": "恢复之前的顺序"
+ },
  "Вернуть прежний порядок папок": {
   "de": "Vorherige Ordnerreihenfolge wiederherstellen",
   "en": "Restore previous folder order",
@@ -1461,6 +1505,17 @@
   "pt": "Restaurar…",
   "tr": "Geri al…",
   "zh-Hans": "恢复…"
+ },
+ "Включено перемешивание — порядок очереди не действует. Выключите его и выстройте снова.": {
+  "de": "Zufallswiedergabe ist an, die Reihenfolge der Warteschlange wirkt nicht. Schalten Sie sie aus und ordnen Sie erneut.",
+  "en": "Shuffle is on, so the queue order has no effect. Turn it off and arrange again.",
+  "es": "La reproducción aleatoria está activada y el orden de la cola no se aplica. Desactívala y ordena de nuevo.",
+  "fr": "La lecture aléatoire est activée : l’ordre de la file n’a pas d’effet. Désactivez-la et recommencez.",
+  "ja": "シャッフルがオンのため、キューの順序は反映されません。オフにしてからもう一度並べ替えてください。",
+  "ko": "셔플이 켜져 있어 대기열 순서가 적용되지 않습니다. 끄고 다시 정렬하세요.",
+  "pt": "O modo aleatório está ativado e a ordem da fila não tem efeito. Desative-o e organize novamente.",
+  "tr": "Karıştırma açık, sıranın düzeni etkisiz. Kapatıp yeniden sıralayın.",
+  "zh-Hans": "已开启随机播放，队列顺序不起作用。请关闭后重新排列。"
  },
  "Включили другой список — треки не поставлены.": {
   "de": "Eine andere Liste wurde gestartet, die Titel wurden nicht eingefügt.",
@@ -1781,6 +1836,28 @@
   "tr": "Kuyruk miks için diziliyor…",
   "zh-Hans": "正在为混音排列队列…"
  },
+ "Выстроить «{0}»": {
+  "de": "„{0}“ ordnen",
+  "en": "Arrange “{0}”",
+  "es": "Ordenar «{0}»",
+  "fr": "Organiser « {0} »",
+  "ja": "「{0}」を並べ替え",
+  "ko": "“{0}” 정렬",
+  "pt": "Organizar “{0}”",
+  "tr": "“{0}” listesini sırala",
+  "zh-Hans": "排列“{0}”"
+ },
+ "Выстроить плейлист для сведения": {
+  "de": "Playlist zum Mixen ordnen",
+  "en": "Arrange playlist for mixing",
+  "es": "Ordenar la lista para mezclar",
+  "fr": "Organiser la playlist pour le mix",
+  "ja": "プレイリストをミックス向けに並べ替え",
+  "ko": "재생목록을 믹싱용으로 정렬",
+  "pt": "Organizar playlist para mixagem",
+  "tr": "Çalma listesini miks için sırala",
+  "zh-Hans": "按混音排列播放列表"
+ },
  "Выше": {
   "de": "Nach oben",
   "en": "Move up",
@@ -1978,6 +2055,17 @@
   "pt": "Volume, balanço e dispositivo de saída",
   "tr": "Ses, denge ve çıkış aygıtı",
   "zh-Hans": "音量、平衡和输出设备"
+ },
+ "Громкостью": {
+  "de": "Lautstärke",
+  "en": "Volume",
+  "es": "Volumen",
+  "fr": "Volume",
+  "ja": "音量",
+  "ko": "볼륨",
+  "pt": "Volume",
+  "tr": "Ses düzeyi",
+  "zh-Hans": "音量"
  },
  "Группировка": {
   "de": "Gruppierung",
@@ -2308,6 +2396,17 @@
   "pt": "FIXADOS",
   "tr": "SABİTLENENLER",
   "zh-Hans": "已固定"
+ },
+ "За сколько затихает": {
+  "de": "Länge der Ausblendung",
+  "en": "Fade length",
+  "es": "Duración del fundido",
+  "fr": "Durée du fondu",
+  "ja": "フェードの長さ",
+  "ko": "페이드 길이",
+  "pt": "Duração do fade",
+  "tr": "Kısılma süresi",
+  "zh-Hans": "淡出时长"
  },
  "Загрузки": {
   "de": "Downloads",
@@ -2902,6 +3001,17 @@
   "pt": "Botão {0}, canal {1}",
   "tr": "Düğme {0}, kanal {1}",
   "zh-Hans": "按键 {0}，通道 {1}"
+ },
+ "Кнопка «Фейд» плавно глушит трек и останавливает его; следующий не вступает. Нажать ещё раз, пока трек затихает, — вернуть звук.": {
+  "de": "Die Fade-Taste blendet den Titel sanft aus und stoppt ihn; der nächste startet nicht. Beim Ausblenden erneut drücken, um den Ton zurückzuholen.",
+  "en": "The Fade button smoothly fades the track out and stops it; the next track doesn’t start. Press again while it’s fading to bring the sound back.",
+  "es": "El botón Fade baja la pista suavemente y la detiene; la siguiente no empieza. Púlsalo de nuevo durante el fundido para recuperar el sonido.",
+  "fr": "Le bouton Fondu baisse progressivement le morceau puis l’arrête ; le suivant ne démarre pas. Appuyez à nouveau pendant le fondu pour rétablir le son.",
+  "ja": "「フェード」ボタンは曲をなめらかにフェードアウトして停止します。次の曲は始まりません。フェード中にもう一度押すと音が戻ります。",
+  "ko": "페이드 버튼은 트랙을 부드럽게 줄인 뒤 정지하며 다음 트랙은 시작되지 않습니다. 페이드 중에 다시 누르면 소리가 돌아옵니다.",
+  "pt": "O botão Fade reduz a faixa suavemente e a interrompe; a próxima não começa. Pressione de novo durante o fade para recuperar o som.",
+  "tr": "Fade düğmesi parçayı yumuşakça kısıp durdurur; sonraki parça başlamaz. Kısılırken yeniden basarsanız ses geri gelir.",
+  "zh-Hans": "“淡出”按钮会让曲目平滑淡出并停止，下一首不会开始。淡出过程中再按一次可恢复声音。"
  },
  "Кнопка громкости: баланс и устройство вывода. У многоканальной карты можно выбрать пару каналов (1–2, 3–4…).": {
   "de": "Lautstärke-Schaltfläche: Balance und Ausgabegerät. Bei einer Mehrkanal-Karte lässt sich das Kanalpaar wählen (1–2, 3–4…).",
@@ -4058,6 +4168,17 @@
   "tr": "Parçanın tepe noktasının üstüne çıkarma (taşma olmadan)",
   "zh-Hans": "不超过曲目峰值（防止削波）"
  },
+ "Не проанализировано: {0} — после анализа порядок будет точнее.": {
+  "de": "Nicht analysiert: {0} – nach der Analyse wird die Reihenfolge genauer.",
+  "en": "Not analyzed: {0} — the order will be more accurate after analysis.",
+  "es": "Sin analizar: {0}; tras el análisis el orden será más preciso.",
+  "fr": "Non analysés : {0} — l’ordre sera plus précis après l’analyse.",
+  "ja": "未解析: {0}。解析後は順序がより正確になります。",
+  "ko": "분석되지 않음: {0} — 분석 후 순서가 더 정확해집니다.",
+  "pt": "Não analisadas: {0} — a ordem ficará mais precisa após a análise.",
+  "tr": "Analiz edilmedi: {0} — analizden sonra sıra daha isabetli olur.",
+  "zh-Hans": "未分析：{0}。分析后顺序会更准确。"
+ },
  "Не проверено: {0}.": {
   "de": "Nicht geprüft: {0}.",
   "en": "Not checked: {0}.",
@@ -4695,6 +4816,17 @@
   "pt": "Abrir arquivo…",
   "tr": "Dosya Aç…",
   "zh-Hans": "打开文件…"
+ },
+ "Отменить фейд": {
+  "de": "Ausblenden abbrechen",
+  "en": "Cancel fade",
+  "es": "Cancelar el fundido",
+  "fr": "Annuler le fondu",
+  "ja": "フェードをキャンセル",
+  "ko": "페이드 취소",
+  "pt": "Cancelar fade",
+  "tr": "Kısılmayı iptal et",
+  "zh-Hans": "取消淡出"
  },
  "Отметить все": {
   "de": "Alle auswählen",
@@ -5961,6 +6093,17 @@
   "tr": "Klasör sırası geri yüklendi.",
   "zh-Hans": "文件夹顺序已恢复。"
  },
+ "Порядок плейлиста — как был.": {
+  "de": "Reihenfolge der Playlist wiederhergestellt.",
+  "en": "Playlist order restored.",
+  "es": "Orden de la lista restaurado.",
+  "fr": "Ordre de la playlist rétabli.",
+  "ja": "プレイリストの順序を元に戻しました。",
+  "ko": "재생목록 순서를 되돌렸습니다.",
+  "pt": "Ordem da playlist restaurada.",
+  "tr": "Çalma listesinin sırası geri getirildi.",
+  "zh-Hans": "播放列表顺序已恢复。"
+ },
  "Порядок плейлистов — как был.": {
   "de": "Playlist-Reihenfolge wiederhergestellt.",
   "en": "Playlist order restored.",
@@ -5983,6 +6126,17 @@
   "tr": "Parça sırası şu anda değiştirilemiyor",
   "zh-Hans": "当前无法更改曲目顺序"
  },
+ "Порядок уже подходит для сведения — менять нечего.": {
+  "de": "Die Reihenfolge passt bereits zum Mixen – nichts zu ändern.",
+  "en": "The order already suits mixing — nothing to change.",
+  "es": "El orden ya es adecuado para mezclar: no hay nada que cambiar.",
+  "fr": "L’ordre convient déjà au mix : rien à changer.",
+  "ja": "すでにミックスに適した順序です。変更はありません。",
+  "ko": "이미 믹싱에 알맞은 순서입니다. 바꿀 것이 없습니다.",
+  "pt": "A ordem já serve para mixagem — nada a mudar.",
+  "tr": "Sıra zaten mikse uygun — değiştirilecek bir şey yok.",
+  "zh-Hans": "当前顺序已适合混音，无需更改。"
+ },
  "После анализа трек проверяется и по спектру: настоящий ли битрейт (около секунды на трек). Без этого — «Проверить качество» в контекстном меню.": {
   "de": "Nach der Analyse wird auch das Spektrum des Titels geprüft, ob die Bitrate echt ist (etwa eine Sekunde pro Titel). Sonst „Qualität prüfen“ im Kontextmenü verwenden.",
   "en": "After analysis, the track’s spectrum is also checked to see whether its bitrate is genuine (about a second per track). Otherwise use Check Quality in the context menu.",
@@ -5993,6 +6147,17 @@
   "pt": "Após a análise, o espectro da faixa também é verificado para saber se a taxa de bits é real (cerca de um segundo por faixa). Caso contrário, use Verificar qualidade no menu de contexto.",
   "tr": "Analizden sonra parçanın spektrumu da denetlenir: bit hızı gerçek mi (parça başına yaklaşık bir saniye). Aksi halde bağlam menüsündeki Kaliteyi denetle’yi kullanın.",
   "zh-Hans": "分析后还会检查曲目的频谱，判断比特率是否真实（每首约一秒）。否则请使用右键菜单中的“检查音质”。"
+ },
+ "После играющего трека в очереди меньше двух треков — выстраивать нечего.": {
+  "de": "Nach dem laufenden Titel stehen weniger als zwei Titel in der Warteschlange – nichts zu ordnen.",
+  "en": "Fewer than two tracks follow the playing one in the queue — nothing to arrange.",
+  "es": "Hay menos de dos pistas tras la que suena en la cola: no hay nada que ordenar.",
+  "fr": "Moins de deux morceaux suivent celui en lecture dans la file : rien à organiser.",
+  "ja": "再生中の曲の後ろに2曲未満しかないため、並べ替えるものがありません。",
+  "ko": "대기열에서 재생 중인 트랙 뒤에 두 곡 미만이라 정렬할 것이 없습니다.",
+  "pt": "Há menos de duas faixas depois da atual na fila — nada a organizar.",
+  "tr": "Sırada çalan parçadan sonra ikiden az parça var — sıralanacak bir şey yok.",
+  "zh-Hans": "队列中当前曲目之后不足两首，无需排列。"
  },
  "Последнее": {
   "de": "Zuletzt",
@@ -6863,6 +7028,17 @@
   "tr": "Parça ses düzeyini şu an ReplayGain belirliyor (“Ekolayzır ve ses düzeyi” penceresi).",
   "zh-Hans": "当前曲目响度由 ReplayGain 设置（“均衡器和响度”窗口）。"
  },
+ "Сейчас список показан с сортировкой или поиском — новый порядок виден без них.": {
+  "de": "Die Liste wird gerade sortiert oder gefiltert angezeigt – ohne das ist die neue Reihenfolge sichtbar.",
+  "en": "The list is currently sorted or filtered — clear that to see the new order.",
+  "es": "La lista se muestra ordenada o filtrada; quítalo para ver el nuevo orden.",
+  "fr": "La liste est affichée triée ou filtrée : retirez cela pour voir le nouvel ordre.",
+  "ja": "現在は並べ替えまたは検索中の表示です。解除すると新しい順序が見えます。",
+  "ko": "지금은 정렬 또는 검색된 상태로 표시됩니다. 해제하면 새 순서가 보입니다.",
+  "pt": "A lista está ordenada ou filtrada no momento — remova isso para ver a nova ordem.",
+  "tr": "Liste şu anda sıralanmış veya aranmış olarak gösteriliyor — yeni sırayı görmek için bunları kaldırın.",
+  "zh-Hans": "列表当前处于排序或搜索状态，取消后可看到新顺序。"
+ },
  "Сервер не выдал ссылку на установщик Windows.": {
   "de": "Der Server hat keinen Link zum Windows-Installationsprogramm geliefert.",
   "en": "The server did not provide a link to the Windows installer.",
@@ -7501,6 +7677,17 @@
   "tr": "Liste değişti — lütfen yeniden onaylayın.",
   "zh-Hans": "列表已更改——请再次确认。"
  },
+ "Список изменился, пока шёл расчёт, — порядок оставлен прежним.": {
+  "de": "Die Liste hat sich während der Berechnung geändert – die Reihenfolge blieb unverändert.",
+  "en": "The list changed during the calculation — the order was left as it was.",
+  "es": "La lista cambió durante el cálculo: el orden no se ha modificado.",
+  "fr": "La liste a changé pendant le calcul : l’ordre est resté le même.",
+  "ja": "計算中にリストが変わったため、順序はそのままです。",
+  "ko": "계산하는 동안 목록이 바뀌어 순서를 그대로 두었습니다.",
+  "pt": "A lista mudou durante o cálculo — a ordem foi mantida.",
+  "tr": "Hesaplama sırasında liste değişti — sıra olduğu gibi bırakıldı.",
+  "zh-Hans": "计算过程中列表发生变化，顺序保持不变。"
+ },
  "Список не сохранён": {
   "de": "Liste nicht gesichert",
   "en": "List Not Saved",
@@ -7710,6 +7897,17 @@
   "tr": "Bu bilgisayardaki mevcut kitaplık, dosyadaki kitaplıkla değiştirilecek (önce oynatıcı yedeğini alır). Oynatıcı yeniden başlayacak.",
   "zh-Hans": "此电脑当前的媒体库将被文件中的媒体库替换（之前播放器会先备份）。播放器将重新启动。"
  },
+ "Темп и тональность треков неизвестны — выстроить не по чему. Сначала проанализируйте треки.": {
+  "de": "Tempo und Tonart der Titel sind unbekannt, es fehlt die Grundlage zum Ordnen. Analysieren Sie die Titel zuerst.",
+  "en": "The tempo and key of the tracks are unknown, so there is nothing to arrange by. Analyze the tracks first.",
+  "es": "No se conocen el tempo ni la tonalidad de las pistas, así que no hay criterio para ordenarlas. Analízalas primero.",
+  "fr": "Le tempo et la tonalité des morceaux sont inconnus : impossible de les organiser. Analysez-les d’abord.",
+  "ja": "曲のテンポとキーが不明なため並べ替えられません。先に曲を解析してください。",
+  "ko": "트랙의 템포와 키를 알 수 없어 정렬할 기준이 없습니다. 먼저 트랙을 분석하세요.",
+  "pt": "O andamento e o tom das faixas são desconhecidos, não há como organizar. Analise as faixas primeiro.",
+  "tr": "Parçaların temposu ve tonu bilinmiyor, sıralanacak ölçüt yok. Önce parçaları analiz edin.",
+  "zh-Hans": "曲目的速度和调性未知，无法排列。请先分析曲目。"
+ },
  "Темп различается на {0:0}% — переход кроссфейдом": {
   "de": "Tempo weicht um {0:0}% ab – Übergang per Crossfade",
   "en": "Tempo differs by {0:0}% — crossfade transition",
@@ -7731,6 +7929,17 @@
   "pt": "Versão de teste — só para dons",
   "tr": "Test sürümü — yalnızca donlar için",
   "zh-Hans": "测试版——仅限 dons"
+ },
+ "Тональности не сочетаются — переход короче": {
+  "de": "Tonarten passen nicht – kürzerer Übergang",
+  "en": "Keys don’t match — shorter transition",
+  "es": "Las tonalidades no combinan: transición más corta",
+  "fr": "Tonalités incompatibles : transition plus courte",
+  "ja": "キーが合わないため短いトランジション",
+  "ko": "키가 맞지 않아 전환이 짧아짐",
+  "pt": "Os tons não combinam — transição mais curta",
+  "tr": "Tonlar uyuşmuyor — geçiş daha kısa",
+  "zh-Hans": "调性不匹配，过渡缩短"
  },
  "Тональность + BPM ↑": {
   "de": "Tonart + BPM ↑",
@@ -8645,6 +8854,50 @@
   "tr": "Dosyalar kullanılamıyor, Serato işaretleri okunamıyor — atlandı: {0}.",
   "zh-Hans": "文件不可用，无法读取 Serato 提示点，已跳过：{0}。"
  },
+ "Фейд": {
+  "de": "Fade",
+  "en": "Fade",
+  "es": "Fundido",
+  "fr": "Fondu",
+  "ja": "フェード",
+  "ko": "페이드",
+  "pt": "Fade",
+  "tr": "Fade",
+  "zh-Hans": "淡出"
+ },
+ "Фейд: плавно остановить": {
+  "de": "Fade: sanft stoppen",
+  "en": "Fade: stop smoothly",
+  "es": "Fundido: detener suavemente",
+  "fr": "Fondu : arrêter en douceur",
+  "ja": "フェード: なめらかに停止",
+  "ko": "페이드: 부드럽게 정지",
+  "pt": "Fade: parar suavemente",
+  "tr": "Fade: yumuşakça durdur",
+  "zh-Hans": "淡出：平滑停止"
+ },
+ "Фейд: плавно остановить (правая кнопка — длина и вид)": {
+  "de": "Fade: sanft stoppen (Rechtsklick: Länge und Art)",
+  "en": "Fade: stop smoothly (right-click for length and type)",
+  "es": "Fundido: detener suavemente (clic derecho: duración y tipo)",
+  "fr": "Fondu : arrêter en douceur (clic droit : durée et type)",
+  "ja": "フェード: なめらかに停止（右クリックで長さと種類）",
+  "ko": "페이드: 부드럽게 정지(오른쪽 클릭: 길이와 종류)",
+  "pt": "Fade: parar suavemente (botão direito: duração e tipo)",
+  "tr": "Fade: yumuşakça durdur (sağ tık: süre ve tür)",
+  "zh-Hans": "淡出：平滑停止（右键设置时长和类型）"
+ },
+ "Фильтром": {
+  "de": "Filter",
+  "en": "Filter",
+  "es": "Filtro",
+  "fr": "Filtre",
+  "ja": "フィルター",
+  "ko": "필터",
+  "pt": "Filtro",
+  "tr": "Filtre",
+  "zh-Hans": "滤波器"
+ },
  "Функции": {
   "de": "Funktionen",
   "en": "Functions",
@@ -8754,6 +9007,17 @@
   "pt": "Parte",
   "tr": "Bölüm",
   "zh-Hans": "段落"
+ },
+ "Чем глушить": {
+  "de": "Art der Ausblendung",
+  "en": "Fade type",
+  "es": "Tipo de fundido",
+  "fr": "Type de fondu",
+  "ja": "フェードの種類",
+  "ko": "페이드 종류",
+  "pt": "Tipo de fade",
+  "tr": "Kısılma türü",
+  "zh-Hans": "淡出类型"
  },
  "Что улучшить или добавить в плеер? Пожелание уйдёт автору (без журнала и списка музыки).": {
   "de": "Was soll am Player verbessert oder ergänzt werden? Der Vorschlag geht an den Autor (ohne Protokoll und Musikliste).",
@@ -9128,6 +9392,17 @@
   "pt": "Esta faixa já está em reprodução.",
   "tr": "Bu parça zaten çalıyor.",
   "zh-Hans": "该曲目正在播放。"
+ },
+ "Эхом": {
+  "de": "Echo",
+  "en": "Echo",
+  "es": "Eco",
+  "fr": "Écho",
+  "ja": "エコー",
+  "ko": "에코",
+  "pt": "Eco",
+  "tr": "Yankı",
+  "zh-Hans": "回声"
  },
  "Яндекс Музыка": {
   "de": "Yandex Music",

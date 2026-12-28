@@ -59,6 +59,19 @@ public static class MixOrder
     /// <summary>Сколько ближайших по темпу соседей рассматривается для длинной очереди.</summary>
     public const int NeighbourWindow = 48;
 
+    /// <summary>Сумма удачности переходов, если играть подряд.</summary>
+    public static double Total(IReadOnlyList<Item> items, double maxTempoChange = 0.08)
+    {
+        var sum = 0.0;
+        for (var i = 0; i + 1 < items.Count; i++) sum += Score(items[i], items[i + 1], maxTempoChange);
+        return sum;
+    }
+
+    /// <summary>Порядок, который лучше нынешнего; null — нынешний уже не хуже найденного, и трогать его незачем.</summary>
+    public static int[]? Better(IReadOnlyList<Item> items, int? first, double maxTempoChange = 0.08) =>
+        Order(items, first, maxTempoChange) is { } order
+        && Total(order.Select(i => items[i]).ToList(), maxTempoChange) > Total(items, maxTempoChange) + 1e-9 ? order : null;
+
     /// <summary>
     /// Порядок индексов; null — расчёт отменён. <paramref name="first"/> — трек, с которого путь начинается (играющий),
     /// он остаётся первым. Короткая очередь — таблица n², длинная — O(n) (только соседи по темпу).

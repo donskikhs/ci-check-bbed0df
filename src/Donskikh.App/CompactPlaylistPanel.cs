@@ -843,6 +843,13 @@ public sealed partial class CompactPlaylistPanel : DockPanel
             menu.Items.Add(_main.QueueSortMenu(rows.Select(r => r.QueueIndex!.Value).ToList()));
             Add(menu, L.T("Выстроить очередь для сведения"), () => _ = _main.ArrangeQueueAsync(), _player.CanArrangeQueue);
         }
+        else if (_current.PlaylistId is { } open)
+        {
+            var separator = new Separator();
+            menu.Items.Add(separator);
+            _main.AddArrangeItems((header, action, enabled) => Add(menu, header, action, enabled), open);
+            if (ReferenceEquals(menu.Items[^1], separator)) menu.Items.Remove(separator); // умный плейлист не переставить
+        }
         var regular = _main.PlaylistsForPanel.Where(p => !p.IsSmart).ToList();
         if (regular.Count > 0)
         {
@@ -881,6 +888,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
         Add(L.T("Играть"), () => _ = PlayPlaylistAsync(id));
         // Корень раздела Serato, rekordbox, Traktor… — то же, что в боковой панели: его состав и место ведёт синхронизация.
         if (_main.AddDJRootItems(id, (header, action) => Add(header, action))) return;
+        _main.AddArrangeItems(Add, id);
         var order = _main.PlaylistSiblings(id);
         var place = order.ToList().IndexOf(id);
         if (order.Count > 1 && place >= 0)

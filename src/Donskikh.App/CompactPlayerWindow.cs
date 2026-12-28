@@ -38,6 +38,7 @@ public sealed class CompactPlayerWindow : Window
     private readonly CompactWaveView _wave = new();
     private readonly PathIcon _playIcon = new() { Width = 18, Height = 18 };
     private readonly ToggleButton _shuffle = new();
+    private readonly ToggleButton _fade = new();
     private readonly ToggleButton _repeat = new();
     private readonly PathIcon _repeatIcon = new() { Width = 16, Height = 16 };
     private readonly Slider _volume = new() { Minimum = 0, Maximum = 1, MinWidth = 100 };
@@ -333,9 +334,14 @@ public sealed class CompactPlayerWindow : Window
         _repeat.Content = _repeatIcon;
         _repeat.Classes.Add("transport");
         _repeat.Click += (_, _) => _player.Repeat = _player.Repeat.Next();
+        _fade.Content = MakeIcon("IconFade");
+        _fade.Classes.Add("transport");
+        ToolTip.SetTip(_fade, L.T("Фейд: плавно остановить (правая кнопка — длина и вид)"));
+        _fade.Click += (_, _) => { _player.ToggleFade(); _fade.IsChecked = _player.IsFading; };
+        _fade.ContextMenu = _main.CreateFadeMenu();
         var controls = new StackPanel
         {
-            Orientation = Orientation.Horizontal, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Center,
+            Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center,
             Children =
             {
                 _shuffle,
@@ -344,6 +350,7 @@ public sealed class CompactPlayerWindow : Window
                 Transport("IconStop", _player.Stop, L.T("Остановить")),
                 Transport("IconNext", _player.Next, L.T("Следующий")),
                 _repeat,
+                _fade,
             },
         };
 
@@ -737,6 +744,7 @@ public sealed class CompactPlayerWindow : Window
         _wave.Levels = _player.CurrentWaveform;
         _art.Source = _main.CurrentArtwork;
         _shuffle.IsChecked = _player.Shuffle;
+        _fade.IsChecked = _player.IsFading;
         _repeat.IsChecked = _player.Repeat != RepeatMode.Off;
         _repeatIcon.Data = CompactIcons.Res(_player.Repeat == RepeatMode.One ? "IconRepeatOne" : "IconRepeat") as Geometry;
         ToolTip.SetTip(_repeat, _player.Repeat.Title());

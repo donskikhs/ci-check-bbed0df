@@ -158,7 +158,7 @@ public sealed partial class PlayerController
         PreviewChanged?.Invoke();
         if (!_mainPausedForPreview) return;
         _mainPausedForPreview = false;
-        if (_service.IsLoaded && !_service.IsPlaying) { _service.Play(); Changed?.Invoke(); }
+        if (_service.IsLoaded && !_service.IsPlaying) { ResumeSound(); Changed?.Invoke(); }
     }
 
     /// <summary>Прослушка закрывается в той же очереди, что и основной вывод: ждёт её уже он (и не дольше своего срока).</summary>
@@ -176,7 +176,7 @@ public sealed partial class PlayerController
     {
         using var uiStep = UiSteps.Enter("Прослушка: вкл/выкл");
         if (PreviewTrackId == track.Id) { StopPreview(); return; }
-        if (track.IsMissing || track.Duration <= 0) return;
+        if (track.IsMissing) return;
         StartPreview(track, Core.Player.PreviewStart.Time(track));
     }
 

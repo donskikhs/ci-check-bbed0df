@@ -91,7 +91,6 @@ public partial class MainWindow
 
     private void QueueTracks(PlayerController player, IReadOnlyList<Track> tracks, bool next)
     {
-        void Say(string text) { StatusText.Text = text; _compact?.Panel?.ShowNote(text); }
         if (tracks.Count == 0) { Say(L.T("Выберите трек в списке")); return; }
         if (next) player.PlayNext(tracks); else player.AddToQueue(tracks);
         var what = tracks.Count == 1 ? $"«{tracks[0].DisplayTitle}»" : Plural(tracks.Count, "трек", "трека", "треков");
@@ -154,6 +153,7 @@ public partial class MainWindow
             case HotkeyAction.Next: p.Next(); break;
             case HotkeyAction.Previous: p.Previous(); break;
             case HotkeyAction.Stop: p.Stop(); break;
+            case HotkeyAction.Fade: p.ToggleFade(); break;
             case HotkeyAction.SeekForward: p.SeekBy(HotkeySettings.SeekStep); break;
             case HotkeyAction.SeekBackward: p.SeekBy(-HotkeySettings.SeekStep); break;
             case HotkeyAction.VolumeUp: VolumeSlider.Value = Math.Min(1, p.Volume + HotkeySettings.VolumeStep); break;

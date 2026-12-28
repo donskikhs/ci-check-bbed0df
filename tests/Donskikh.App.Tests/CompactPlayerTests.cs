@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Reflection;
+using Donskikh.Core;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -273,6 +275,60 @@ public sealed class CompactPlayerTests : IDisposable
         Assert.Equal("medium", await window.Library!.Run(r => r.Setting(MainWindow.PlayerModeSettingKey)));
         window.CompactWindow!.Close();
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task ClosingFullWindowLeavesVisibleMediumPlayerRunning()
+    {
+        var window = await OpenDemoAsync(5);
+        (UiSettings.Load() with { ConfirmQuit = false }).Save();
+        var (compact, _) = await OpenMediumAsync(window);
+        var player = window.Player;
+        window.PerformHotkey(HotkeyAction.ShowPlayer);
+        Assert.True(window.IsVisible);
+        Assert.True(compact.IsVisible);
+
+        try
+        {
+            var handleClosing = typeof(Window).GetMethod("HandleClosing", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            Assert.Equal(true, handleClosing.Invoke(window, [WindowCloseReason.WindowClosing]));
+            Assert.False(window.IsVisible);
+            Assert.True(compact.IsVisible);
+            Assert.Same(player, window.Player);
+            Assert.Equal("medium", await window.Library!.Run(r => r.Setting(MainWindow.PlayerModeSettingKey)));
+
+            window.PerformHotkey(HotkeyAction.ShowPlayer);
+            Assert.True(window.IsVisible);
+            Assert.Same(compact, window.CompactWindow);
+            Assert.Same(player, window.Player);
+        }
+        finally
+        {
+            window.Close();
+            Assert.False(compact.IsVisible);
+        }
+    }
+
+    [AvaloniaFact]
+    public async Task PreviewReportsUnreadableM4aEvenWithUnknownDuration()
+    {
+        var window = await OpenDemoAsync(5);
+        try
+        {
+            var player = window.Player!;
+            var path = Path.Combine(_dir, "unreadable.m4a");
+            File.WriteAllText(path, "invalid audio container");
+            var track = window.VisibleRows[0].Track with { FilePath = path, Duration = 0 };
+            string? message = null;
+            player.Message += value => message = value;
+            player.TogglePreview(track);
+            await WaitUntil(() => message != null, "плеер объяснил, почему файл не читается", 3000);
+            Assert.Null(player.PreviewTrackId);
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     /// <summary>Режим окна помнится между запусками: закрыли в мини-плеере — мини-плеер и откроется.</summary>

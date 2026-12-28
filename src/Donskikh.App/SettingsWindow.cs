@@ -6,6 +6,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Donskikh.Core;
+using Donskikh.Core.Mixing;
 using Donskikh.Core.Sound;
 
 namespace Donskikh.App;
@@ -347,6 +348,12 @@ public sealed class SettingsWindow : Window
                 L.T("Трек доиграл — плеер останавливается на нём. Следующий — кнопкой «Вперёд» или двойным щелчком. Повтор одного трека по-прежнему повторяет.")),
             Toggle(L.T("Без паузы между треками (gapless)"), _player.Gapless, v => _player.Gapless = v,
                 L.T("Следующий трек вступает точно в момент окончания текущего — альбомы с непрерывным звуком и треки из CUE играют без разрывов. Когда включено автосведение, переходы делает оно."))));
+
+        page.Children.Add(Section(L.T("Фейд"), L.T("Кнопка «Фейд» плавно глушит трек и останавливает его; следующий не вступает. Нажать ещё раз, пока трек затихает, — вернуть звук."),
+            Row(L.T("За сколько затихает"), Picker(FadeCurves.SecondsOptions.Select(s => L.F("{0:0} с", s)), Array.IndexOf(FadeCurves.SecondsOptions, _player.FadeSeconds),
+                i => _player.FadeSeconds = FadeCurves.SecondsOptions[i], 120)),
+            Row(L.T("Чем глушить"), Picker(FadeCurves.All.Select(k => k.Title()), Array.IndexOf(FadeCurves.All, _player.FadeKind),
+                i => _player.FadeKind = FadeCurves.All[i], 160))));
 
         page.Children.Add(Section(L.T("Тишина и метки"), null,
             Toggle(L.T("Сразу записывать метки в теги файла"), _player.WriteCuesToTags, _player.SetWriteCuesToTags,
