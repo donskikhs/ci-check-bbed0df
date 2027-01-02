@@ -450,8 +450,13 @@ public sealed class MainWindowTests : IDisposable
         Assert.True(window.FrameLoopRunning);
         window.OnFrame(TimeSpan.FromSeconds(1)); // первый кадр
         Assert.True(window.FrameLoopRunning, "цикл кадров жив после первого кадра");
-        await Task.Delay(300);
-        window.OnFrame(TimeSpan.FromSeconds(1.5));
+        // На занятом компьютере карта отдаёт первый звук позже: кадры идут, пока курсор не сдвинется.
+        watch.Restart();
+        for (var frame = 1.5; window.Waveform.Progress <= 0 && watch.ElapsedMilliseconds < 5000; frame += 0.05)
+        {
+            await Task.Delay(50);
+            window.OnFrame(TimeSpan.FromSeconds(frame));
+        }
         Assert.True(window.Waveform.Progress > 0, "курсор сдвинулся");
         Assert.True(window.FrameLoopRunning);
         player.Stop();

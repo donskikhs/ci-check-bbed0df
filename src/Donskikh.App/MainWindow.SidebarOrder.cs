@@ -96,6 +96,7 @@ public partial class MainWindow
     private void OnGroupPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         _orderPress = null;
+        _menuSubfolder = e.GetCurrentPoint(this).Properties.IsRightButtonPressed ? SubfolderAt(e.Source) : null;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.ClickCount > 1 || SubfolderAt(e.Source) is not { } id) return;
         if (Find(PlaylistTree.ItemsSource as IEnumerable<SidebarNode> ?? [], $"playlist:{id}") is not { } node) return;
         _orderPress = e;

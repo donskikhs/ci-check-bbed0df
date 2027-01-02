@@ -44,7 +44,12 @@ public partial class MainWindow
     private void SetupLibraryUi()
     {
         TrackGrid.ContextMenu = new ContextMenu();
-        TrackGrid.ContextMenu.Opening += (_, _) => BuildTrackMenu(TrackGrid.ContextMenu);
+        TrackGrid.ContextMenu.Opening += (_, _) =>
+        {
+            var subfolder = _menuSubfolder;
+            _menuSubfolder = null; // меню с клавиатуры — про выбранные треки
+            if (subfolder is not { } id || !BuildSubfolderMenu(TrackGrid.ContextMenu, id)) BuildTrackMenu(TrackGrid.ContextMenu);
+        };
         FolderTree.ContextMenu = new ContextMenu();
         FolderTree.ContextMenu.Opening += (_, _) => BuildFolderMenu(FolderTree.ContextMenu);
         FoldersHeader.ContextMenu = new ContextMenu();

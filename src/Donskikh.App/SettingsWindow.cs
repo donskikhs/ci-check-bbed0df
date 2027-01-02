@@ -397,8 +397,21 @@ public sealed class SettingsWindow : Window
             try { fill(); }
             finally { _updating = was; }
         }
-        var device = Picker([], 0, index => { _player.PreferredDevice = index == 0 ? null : names[index - 1]; FillMainPairs(); }, 260);
-        var previewDevice = Picker([], 0, index => { _player.PreviewDevice = index == 0 ? null : names[index - 1]; FillPreviewPairs(); }, 260);
+        var shown = new StackPanel { Spacing = 4 };
+        void FillShown()
+        {
+            shown.Children.Clear();
+            foreach (var name in _player.Devices().Select(d => d.Name).Distinct())
+            {
+                var chosen = _player.IsChosenOutput(name);
+                var box = new CheckBox { Content = name, IsChecked = chosen || !_player.IsOutputHidden(name), IsEnabled = !chosen };
+                box.IsCheckedChanged += (_, _) => _player.SetOutputHidden(name, box.IsChecked != true);
+                shown.Children.Add(box);
+            }
+            if (shown.Children.Count == 0) shown.Children.Add(Note(_player.DevicesKnown ? L.T("Устройства не найдены") : "…"));
+        }
+        var device = Picker([], 0, index => { _player.PreferredDevice = index == 0 ? null : names[index - 1]; FillMainPairs(); FillShown(); }, 260);
+        var previewDevice = Picker([], 0, index => { _player.PreviewDevice = index == 0 ? null : names[index - 1]; FillPreviewPairs(); FillShown(); }, 260);
         void Fill() => Silently(() =>
         {
             var defaultName = _player.Devices().FirstOrDefault(d => d.IsDefault).Name;
@@ -411,6 +424,7 @@ public sealed class SettingsWindow : Window
             reading.IsVisible = !_player.DevicesKnown;
             FillMainPairs();
             FillPreviewPairs();
+            FillShown();
         });
         Fill();
         _refillOutput = Fill;
@@ -424,6 +438,8 @@ public sealed class SettingsWindow : Window
                     Row(L.T("Устройство"), device), PairsRow(pairs), reading),
                 Section(L.T("Предпрослушка"), L.T("Куда звучит прослушка с меток в окне «Границы и метки». Другая звуковая карта или другие каналы — основной трек играет дальше. Тот же выход — на время прослушки основной трек встаёт на паузу."),
                     Row(L.T("Устройство"), previewDevice), PairsRow(previewPairs)),
+                Section(L.T("Какие выходы показывать"), L.T("Снимите галочку с выхода, который не нужен (например, HDMI): его не будет в списках, и случайно его не выбрать. Выбранный сейчас выход убрать нельзя. При «По умолчанию» выход назначает Windows, поэтому на мероприятии лучше выбрать карту здесь самому."),
+                    shown),
             },
         };
     }

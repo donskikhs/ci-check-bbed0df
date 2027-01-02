@@ -2903,6 +2903,17 @@
   "tr": "Ana çıkışla aynı",
   "zh-Hans": "与主输出相同"
  },
+ "Какие выходы показывать": {
+  "de": "Angezeigte Ausgänge",
+  "en": "Outputs to show",
+  "es": "Qué salidas mostrar",
+  "fr": "Sorties à afficher",
+  "ja": "表示する出力",
+  "ko": "표시할 출력",
+  "pt": "Saídas a mostrar",
+  "tr": "Gösterilecek çıkışlar",
+  "zh-Hans": "显示哪些输出"
+ },
  "Какие метки оставить?": {
   "de": "Welche Cues sollen bleiben?",
   "en": "Which cues should be kept?",
@@ -7413,6 +7424,17 @@
   "tr": "Renkli alanın üst sınırına bakın. 16–17 kHz'de düz bir kesim 128 kbps MP3'ün, 19 kHz'de 192 kbps'nin işaretidir; gerçek 320 kbps ve kayıpsız dosyalar 20–22 kHz'e kadar uzanır. Eski kayıtlar ve koyu masterlar orijinalde bile düşük kesimli olabilir.",
   "zh-Hans": "请看彩色区域的上边界。在 16–17 kHz 处平直截止是 128 kbps MP3 的特征，19 kHz 处为 192 kbps；真正的 320 kbps 和无损音频可达 20–22 kHz。老录音和偏暗的母带即使是原版也可能截止较低。"
  },
+ "Снимите галочку с выхода, который не нужен (например, HDMI): его не будет в списках, и случайно его не выбрать. Выбранный сейчас выход убрать нельзя. При «По умолчанию» выход назначает Windows, поэтому на мероприятии лучше выбрать карту здесь самому.": {
+  "de": "Entfernen Sie das Häkchen bei einem nicht benötigten Ausgang (z. B. HDMI): Er verschwindet aus den Listen und wird nicht versehentlich gewählt. Der verwendete Ausgang lässt sich nicht ausblenden. Bei „Standard“ bestimmt Windows den Ausgang – auf einer Veranstaltung wählen Sie die Soundkarte besser hier selbst.",
+  "en": "Clear the check box for an output you don't need (HDMI, for example): it disappears from the lists, so you can't pick it by accident. The output in use can't be hidden. With “Default”, Windows chooses the output, so at an event it's better to pick the sound card here yourself.",
+  "es": "Desmarca la salida que no necesites (por ejemplo, HDMI): desaparecerá de las listas y no la elegirás por error. La salida en uso no se puede ocultar. Con «Predeterminado», la salida la decide Windows, así que en un evento es mejor elegir aquí la tarjeta de sonido.",
+  "fr": "Décochez la sortie inutile (HDMI, par exemple) : elle disparaît des listes et ne peut plus être choisie par erreur. La sortie utilisée ne peut pas être masquée. Avec « Par défaut », c'est Windows qui choisit la sortie ; lors d'un événement, mieux vaut choisir la carte son ici.",
+  "ja": "不要な出力（HDMI など）のチェックを外すと、一覧に表示されなくなり、誤って選ぶことがなくなります。使用中の出力は非表示にできません。「デフォルト」では Windows が出力を決めるため、イベントではここでサウンドカードを選ぶことをおすすめします。",
+  "ko": "필요 없는 출력(예: HDMI)의 선택을 해제하면 목록에서 사라져 실수로 고를 일이 없습니다. 사용 중인 출력은 숨길 수 없습니다. ‘기본값’에서는 Windows가 출력을 정하므로 행사에서는 여기서 사운드 카드를 직접 고르는 것이 좋습니다.",
+  "pt": "Desmarque a saída de que não precisa (por exemplo, HDMI): ela some das listas e não será escolhida por engano. A saída em uso não pode ser ocultada. Com “Padrão”, quem escolhe a saída é o Windows; em um evento, é melhor escolher a placa de som aqui.",
+  "tr": "Gerekmeyen çıkışın (örneğin HDMI) işaretini kaldırın: listelerden kaybolur ve yanlışlıkla seçilmez. Kullanılan çıkış gizlenemez. “Varsayılan” seçiliyken çıkışı Windows belirler; bu yüzden etkinlikte ses kartını burada kendiniz seçmeniz daha iyidir.",
+  "zh-Hans": "取消勾选不需要的输出（例如 HDMI）：它将不再出现在列表中，不会被误选。当前选中的输出无法隐藏。选择“默认”时由 Windows 决定输出，因此在活动现场最好在此手动选择声卡。"
+ },
  "Снять": {
   "de": "Aufheben",
   "en": "Remove",
@@ -8425,6 +8447,17 @@
   "tr": "Klasörü kütüphaneden kaldır…",
   "zh-Hans": "从资料库中移除文件夹…"
  },
+ "Убрать подпапку, треки оставить": {
+  "de": "Unterordner entfernen, Titel behalten",
+  "en": "Remove subfolder, keep tracks",
+  "es": "Quitar la subcarpeta y conservar las pistas",
+  "fr": "Supprimer le sous-dossier, garder les morceaux",
+  "ja": "サブフォルダを外して曲は残す",
+  "ko": "하위 폴더만 제거하고 트랙은 유지",
+  "pt": "Remover subpasta e manter as faixas",
+  "tr": "Alt klasörü kaldır, parçaları bırak",
+  "zh-Hans": "移除子文件夹，保留曲目"
+ },
  "Убрать раздел «{0}»?": {
   "de": "Bereich „{0}“ entfernen?",
   "en": "Remove the “{0}” section?",
@@ -8578,6 +8611,17 @@
   "pt": "Apagar a playlist “{0}”?\n\nAs faixas ficam na biblioteca. As subplaylists sobem para o nível dela.",
   "tr": "“{0}” çalma listesi silinsin mi?\n\nParçalar kütüphanede kalır. İç içe listeler onun düzeyine çıkar.",
   "zh-Hans": "删除播放列表“{0}”？\n\n曲目保留在资料库中。嵌套的播放列表将上移到它的层级。"
+ },
+ "Удалить подпапку с треками…": {
+  "de": "Unterordner mit Titeln löschen…",
+  "en": "Delete subfolder with its tracks…",
+  "es": "Eliminar la subcarpeta con sus pistas…",
+  "fr": "Supprimer le sous-dossier et ses morceaux…",
+  "ja": "サブフォルダを曲ごと削除…",
+  "ko": "하위 폴더와 트랙 삭제…",
+  "pt": "Excluir subpasta com as faixas…",
+  "tr": "Alt klasörü parçalarıyla sil…",
+  "zh-Hans": "删除子文件夹及其曲目…"
  },
  "Удалить пресет": {
   "de": "Preset löschen",
@@ -8775,6 +8819,17 @@
   "ko": "파일을 읽지 못했습니다: {0}",
   "pt": "Arquivo não lido: {0}",
   "tr": "Dosya okunamadı: {0}",
+  "zh-Hans": "无法读取文件：{0}"
+ },
+ "Файл не читается: {0}": {
+  "de": "Datei nicht lesbar: {0}",
+  "en": "The file can't be read: {0}",
+  "es": "No se puede leer el archivo: {0}",
+  "fr": "Fichier illisible : {0}",
+  "ja": "ファイルを読み込めません: {0}",
+  "ko": "파일을 읽을 수 없음: {0}",
+  "pt": "Não foi possível ler o arquivo: {0}",
+  "tr": "Dosya okunamıyor: {0}",
   "zh-Hans": "无法读取文件：{0}"
  },
  "Файл сейчас меняет другая программа — повторите позже.": {
@@ -10063,6 +10118,17 @@
   "pt": "fila",
   "tr": "kuyruk",
   "zh-Hans": "队列"
+ },
+ "ошибка": {
+  "de": "Fehler",
+  "en": "error",
+  "es": "error",
+  "fr": "erreur",
+  "ja": "エラー",
+  "ko": "오류",
+  "pt": "erro",
+  "tr": "hata",
+  "zh-Hans": "错误"
  },
  "память {0:0} ГБ": {
   "de": "Speicher {0:0} GB",

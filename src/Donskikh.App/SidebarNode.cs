@@ -8,7 +8,7 @@ namespace Donskikh.App;
 /// <summary>Пункт боковой панели: раздел медиатеки, папка или подпапка.</summary>
 public sealed class SidebarNode : INotifyPropertyChanged
 {
-    private bool _isExpanded;
+    private bool _isExpanded, _isPlaying;
 
     public SidebarNode(string key, string title, string icon, TrackSource source, int? count = null)
     {
@@ -50,6 +50,15 @@ public sealed class SidebarNode : INotifyPropertyChanged
         get => _isExpanded;
         set { if (_isExpanded != value) { _isExpanded = value; OnChanged(); } }
     }
+
+    /// <summary>Из этого плейлиста играет трек: вместо значка — динамик, название цветом (просьба тестера 28.12).</summary>
+    public bool IsPlaying
+    {
+        get => _isPlaying;
+        set { if (_isPlaying != value) { _isPlaying = value; OnChanged(); OnChanged(nameof(ShownIcon)); } }
+    }
+
+    public string ShownIcon => _isPlaying ? "IconVolume" : Icon;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     private void OnChanged([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

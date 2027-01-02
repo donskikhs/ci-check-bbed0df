@@ -200,7 +200,7 @@ public sealed class MiniWaveView : Control
 /// <summary>
 /// Вид «Отбор» (0.22.0, как <c>SelectionListView</c> на Mac 1.1.15): у строки своя мини-волна. Щелчок по волне — прослушка
 /// с этого места; ↑/↓ — следующий трек сразу звучит с того же места волны; S или звёздочка — трек в плейлист «Отбор».
-/// Двойной щелчок — играть, как в списке.
+/// Двойной щелчок — тоже прослушка: в основной выход отсюда играют только пунктом меню «Играть».
 /// </summary>
 public partial class MainWindow
 {
@@ -228,7 +228,8 @@ public partial class MainWindow
             // Быстрые «слушать — стоп» и щелчки по звёздочке — не двойной щелчок по строке: трек ушёл бы в эфир.
             if (e.Source is Visual v && (v.FindAncestorOfType<MiniWaveView>(true) != null || v.FindAncestorOfType<Button>(true) != null
                                          || v.GetSelfAndVisualAncestors().OfType<Border>().Any(b => b.Classes.Contains("rowStar")))) return;
-            if (_selectionList.SelectedItem is TrackRow row) PlayFromList(row);
+            // Двойной щелчок здесь — прослушка, а не игра: на мероприятии трек уходил в зал (чат 29.12). Играть — правой кнопкой.
+            if (_selectionList.SelectedItem is TrackRow row && _player is { } player && player.PreviewTrackId != row.Track.Id) ListenAt(row, _lastFraction);
         };
         _selectionList.AddHandler(KeyDownEvent, OnSelectionKeyDown, RoutingStrategies.Tunnel);
         _selectionList.ContextMenu = new ContextMenu();

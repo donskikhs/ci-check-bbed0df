@@ -24,6 +24,7 @@ internal static class CompactIcons
     public const string Plus = "M11,5 H13 V11 H19 V13 H13 V19 H11 V13 H5 V11 H11 Z";
     public const string Ellipsis = "M6,10.4 A1.6,1.6 0 1 1 5.99,10.4 Z M12,10.4 A1.6,1.6 0 1 1 11.99,10.4 Z M18,10.4 A1.6,1.6 0 1 1 17.99,10.4 Z";
     public const string Minimize = "M5,11.25 H19 V12.75 H5 Z";
+    public const string Gear = "M10.3,2.5 H13.7 L14.2,5.2 A7.2,7.2 0 0 1 16.2,6.35 L18.8,5.45 L20.5,8.4 L18.4,10.2 A7.2,7.2 0 0 1 18.4,13.8 L20.5,15.6 L18.8,18.55 L16.2,17.65 A7.2,7.2 0 0 1 14.2,18.8 L13.7,21.5 H10.3 L9.8,18.8 A7.2,7.2 0 0 1 7.8,17.65 L5.2,18.55 L3.5,15.6 L5.6,13.8 A7.2,7.2 0 0 1 5.6,10.2 L3.5,8.4 L5.2,5.45 L7.8,6.35 A7.2,7.2 0 0 1 9.8,5.2 Z M12,8.6 A3.4,3.4 0 1 0 12.01,8.6 Z";
     public const string Close = "M6,5 L12,11 L18,5 L19,6 L13,12 L19,18 L18,19 L12,13 L6,19 L5,18 L11,12 L5,6 Z";
     public const string Merge = "M11,21 V13.5 L6,8.5 V11 H4 V5 H10 V7 H7.5 L12,11.5 L16.5,7 H14 V5 H20 V11 H18 V8.5 L13,13.5 V21 Z";
     public const string Speaker = "M3,9 H7 L12,5 V19 L7,15 H3 Z M15,8.5 A5,5 0 0 1 15,15.5 L14,14.5 A3.6,3.6 0 0 0 14,9.5 Z";

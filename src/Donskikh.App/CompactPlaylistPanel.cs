@@ -350,7 +350,11 @@ public sealed partial class CompactPlaylistPanel : DockPanel
 
     private void MarkQuick()
     {
-        foreach (var b in _quick.Children.OfType<ToggleButton>()) b.IsChecked = b.Tag is long id && id == _current.PlaylistId;
+        foreach (var b in _quick.Children.OfType<ToggleButton>())
+        {
+            b.IsChecked = b.Tag is long id && id == _current.PlaylistId;
+            if (b.Content is DockPanel title) SetPlays(title, b.Tag is long playing && playing == _markedPlaying, onAccent: b.IsChecked == true);
+        }
     }
 
     private long? _markedPlaying;
@@ -363,8 +367,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     {
         if (!force && _markedPlaying == playlist) return;
         _markedPlaying = playlist;
-        foreach (var b in _quick.Children.OfType<ToggleButton>())
-            if (b.Content is DockPanel { Children: [PathIcon icon, ..] }) icon.IsVisible = b.Tag is long id && id == playlist;
+        MarkQuick();
         foreach (var item in _picker.Items.OfType<ComboBoxItem>())
             if (item is { Tag: PanelSource { PlaylistId: { } id } source })
             {
@@ -391,9 +394,20 @@ public sealed partial class CompactPlaylistPanel : DockPanel
     {
         if (face == null) return new TextBlock();
         var title = PlayingTitle(face.Title, 13);
-        title.Children[0].IsVisible = face.Plays;
+        SetPlays(title, face.Plays);
         return title;
     });
+
+    /// <summary>Играющий плейлист — динамик и цвет (просьба тестера 28.12).</summary>
+    private static void SetPlays(DockPanel title, bool plays, bool onAccent = false)
+    {
+        if (title.Children is not [PathIcon icon, TextBlock text]) return;
+        icon.IsVisible = plays;
+        text.FontWeight = plays ? FontWeight.SemiBold : FontWeight.Normal;
+        // На кнопке открытого плейлиста подложка того же цвета — там цвет даёт сама кнопка.
+        if (plays && !onAccent) icon.Foreground = text.Foreground = CompactIcons.Accent;
+        else { icon.ClearValue(PathIcon.ForegroundProperty); text.ClearValue(TextBlock.ForegroundProperty); }
+    }
 
     private static DockPanel PlayingTitle(string title, double size)
     {

@@ -16,7 +16,7 @@ public sealed partial class PlayerController : IDisposable
 {
     private const string KeyVolume = "win.volume", KeyBalance = "win.balance", KeyShuffle = "win.shuffle",
         KeyRepeat = "win.repeat", KeyDevice = "win.device", KeyQueue = "win.queue",
-        KeyEqualizer = "win.eq", KeyEqualizerPresets = "win.eq.presets", KeyReplayGain = "win.rg", KeyStopAfter = "win.stopAfter", KeyChannelPair = "win.channelPair";
+        KeyEqualizer = "win.eq", KeyEqualizerPresets = "win.eq.presets", KeyReplayGain = "win.rg", KeyStopAfter = "win.stopAfter", KeyChannelPair = "win.channelPair", KeyHiddenOutputs = "win.hiddenOutputs";
 
     private readonly PlaybackService _service = new();
     private readonly PlaybackQueue _queue = new();
@@ -265,7 +265,22 @@ public sealed partial class PlayerController : IDisposable
     {
         var names = Devices().Select(d => d.Name).ToList();
         if (!DevicesKnown) names.AddRange(new[] { PreferredDevice, PreviewDevice }.OfType<string>().Distinct());
-        return names;
+        return names.Where(n => !_hiddenOutputs.Contains(n) || IsChosenOutput(n)).ToList();
+    }
+
+    private HashSet<string> _hiddenOutputs = [];
+
+    /// <summary>Выход сейчас выбран — основным или для прослушки: из списков он не пропадает.</summary>
+    public bool IsChosenOutput(string name) => name == PreferredDevice || name == PreviewDevice;
+
+    /// <summary>Выход убран из списков (просьба тестера 28.12: HDMI не использовать никогда).</summary>
+    public bool IsOutputHidden(string name) => _hiddenOutputs.Contains(name);
+
+    public void SetOutputHidden(string name, bool hidden)
+    {
+        if (hidden ? !_hiddenOutputs.Add(name) : !_hiddenOutputs.Remove(name)) return;
+        Persist(KeyHiddenOutputs, string.Join('\n', _hiddenOutputs));
+        DevicesChanged?.Invoke();
     }
 
     /// <summary>Карта сейчас открывается или меняется.</summary>
@@ -284,13 +299,14 @@ public sealed partial class PlayerController : IDisposable
             [KeyVolume] = r.Setting(KeyVolume), [KeyBalance] = r.Setting(KeyBalance), [KeyShuffle] = r.Setting(KeyShuffle),
             [KeyRepeat] = r.Setting(KeyRepeat), [KeyDevice] = r.Setting(KeyDevice), [KeyQueue] = r.Setting(KeyQueue),
             [KeyEqualizer] = r.Setting(KeyEqualizer), [KeyEqualizerPresets] = r.Setting(KeyEqualizerPresets),
-            [KeyReplayGain] = r.Setting(KeyReplayGain), [KeyStopAfter] = r.Setting(KeyStopAfter), ["win.beatJump"] = r.Setting("win.beatJump"), ["win.previewDevice"] = r.Setting("win.previewDevice"), ["win.previewPair"] = r.Setting("win.previewPair"), [KeyChannelPair] = r.Setting(KeyChannelPair),
+            [KeyReplayGain] = r.Setting(KeyReplayGain), [KeyStopAfter] = r.Setting(KeyStopAfter), ["win.beatJump"] = r.Setting("win.beatJump"), ["win.previewDevice"] = r.Setting("win.previewDevice"), ["win.previewPair"] = r.Setting("win.previewPair"), [KeyChannelPair] = r.Setting(KeyChannelPair), [KeyHiddenOutputs] = r.Setting(KeyHiddenOutputs),
             [KeyAutomix] = r.Setting(KeyAutomix), [KeyTrustTagTempo] = r.Setting(KeyTrustTagTempo), [KeyTrackMixModes] = r.Setting(KeyTrackMixModes),
             [KeyNeuralBeatGrid] = r.Setting(KeyNeuralBeatGrid),
             [KeyQuantize] = r.Setting(KeyQuantize), [KeyWriteCues] = r.Setting(KeyWriteCues),
             [KeyFadeSeconds] = r.Setting(KeyFadeSeconds), [KeyFadeKind] = r.Setting(KeyFadeKind),
             [KeyGapless] = r.Setting(KeyGapless), [KeySkipSilence] = r.Setting(KeySkipSilence),
         });
+        _hiddenOutputs = (s[KeyHiddenOutputs] ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries).ToHashSet();
         LoadFadeSettings(s[KeyFadeSeconds], s[KeyFadeKind]);
         LoadPlaybackSettings(s[KeyGapless], s[KeySkipSilence]);
         LoadCueSettings(s[KeyQuantize], s[KeyWriteCues]);

@@ -188,6 +188,34 @@ public partial class MainWindow
         (source as Avalonia.Visual)?.FindAncestorOfType<DataGridRowGroupHeader>(includeSelf: true)?.DataContext
             is DataGridCollectionViewGroup { Key: RowGroup { PlaylistId: { } id } } ? id : null;
 
+    /// <summary>Подпапка, по заголовку которой щёлкнули правой кнопкой.</summary>
+    private long? _menuSubfolder;
+
+    /// <summary>
+    /// Меню заголовка подпапки (отчёт 2a8158: «созданную подпапку нельзя удалить или переименовать»): раньше здесь
+    /// открывалось меню трека, а нужные пункты были только у вложенного плейлиста в боковой панели.
+    /// </summary>
+    internal bool BuildSubfolderMenu(ContextMenu menu, long id)
+    {
+        if (_source is not TrackSource.Playlist(var root) || id == root || _djRoots.ContainsKey(root)) return false;
+        if (_playlists.FirstOrDefault(p => p.Id == id) is not { } folder) return false;
+        menu.Items.Clear();
+        if (Find(PlaylistTree.ItemsSource as IEnumerable<SidebarNode> ?? [], $"playlist:{id}") is { } node)
+            AddItem(menu, L.T("Играть"), () => PlayPlaylist(node), enabled: node.Count > 0);
+        AddItem(menu, L.T("Переименовать…"), () => _ = RenamePlaylistAsync(id, folder.Name));
+        menu.Items.Add(new Separator());
+        AddItem(menu, L.T("Убрать подпапку, треки оставить"), () => _ = DissolveSubfolderAsync(root, id));
+        AddItem(menu, L.T("Удалить подпапку с треками…"), () => _ = DeletePlaylistAsync(id, folder.Name));
+        return true;
+    }
+
+    /// <summary>Подпапки больше нет, а её треки и вложенные подпапки — на уровень выше.</summary>
+    internal Task DissolveSubfolderAsync(long root, long id)
+    {
+        var parent = _playlists.FirstOrDefault(p => p.Id == id)?.ParentId ?? root;
+        return ChangePlaylistsAsync(r => r.DissolvePlaylist(id, parent));
+    }
+
     /// <summary>Пункт «Переложить в подпапку» в меню трека.</summary>
     private void AddSubfolderItems(ContextMenu menu, long playlistId, IReadOnlyList<TrackRow> rows)
     {

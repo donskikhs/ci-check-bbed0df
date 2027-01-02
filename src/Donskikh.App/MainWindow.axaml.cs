@@ -313,6 +313,7 @@ public partial class MainWindow : Window
             }
         }
         RefreshRowClasses();
+        MarkPlayingPlaylist();
         RefreshQueue();
         _compact?.Refresh();
         UpdateMediaControls();

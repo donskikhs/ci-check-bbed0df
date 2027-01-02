@@ -336,6 +336,10 @@ public partial class MainWindow
     {
         if (_library == null) return;
         var files = await _library.Run(r => { r.ForgetVanishedUnreadable(); return r.UnreadableFiles(); });
+        // И те, что в медиатеку попали, а звука в них не нашлось.
+        var known = files.Select(f => f.Path).ToHashSet(FolderPath.Comparer);
+        files = [.. files, .. _all.Where(t => t.IsUnreadable && !known.Contains(t.FilePath))
+            .Select(t => new Core.Database.LibraryRepository.UnreadableFile(t.FilePath, t.AnalysisError!, false, t.AnalysisFailedAt ?? 0))];
         _unreadableNotice = 0;
         UpdateListState();
         await UnreadableFilesWindow.Create(files, path => Reveal(path)).ShowDialog(WindowOwner.Visible(this));

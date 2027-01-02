@@ -6,7 +6,7 @@ namespace Donskikh.Audio.Tests;
 public class Mp3SeekTests
 {
     /// <summary>Длинный MP3: звуковые кадры tone.mp3 подряд <paramref name="copies"/> раз (с заголовком Info или без).</summary>
-    private static string LongMp3(int copies, bool keepInfo)
+    internal static string LongMp3(int copies, bool keepInfo)
     {
         var bytes = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Fixtures", "tone.mp3"));
         var i = 0;

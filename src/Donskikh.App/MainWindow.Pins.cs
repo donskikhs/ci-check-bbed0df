@@ -32,6 +32,7 @@ public partial class MainWindow
             });
         }
         PinnedList.ItemsSource = pinned;
+        MarkPlayingPlaylist(force: true); // узлы панели созданы заново
         PinnedList.IsVisible = PinnedHeader.IsVisible = pinned.Count > 0;
         PinnedList.SelectedItem = pinned.FirstOrDefault(n => n.Key == _selectedKey && LibraryList.SelectedItem == null
                                                               && FolderTree.SelectedItem == null && PlaylistTree.SelectedItem == null);
@@ -40,6 +41,26 @@ public partial class MainWindow
             PinnedList.ContextMenu = new ContextMenu();
             PinnedList.ContextMenu.Opening += (_, _) => BuildPinnedMenu(PinnedList.ContextMenu);
         }
+    }
+
+    private long? _markedPlaylist;
+
+    /// <summary>Пометить в панели плейлист, из которого играет трек.</summary>
+    private void MarkPlayingPlaylist(bool force = false)
+    {
+        var playing = _player?.CurrentTrack == null ? null : _player.QueuePlaylistId;
+        if (!force && playing == _markedPlaylist) return;
+        _markedPlaylist = playing;
+        void Mark(IEnumerable<SidebarNode> nodes)
+        {
+            foreach (var node in nodes)
+            {
+                node.IsPlaying = playing != null && node.PlaylistId == playing;
+                Mark(node.Children);
+            }
+        }
+        Mark(PlaylistTree.ItemsSource as IEnumerable<SidebarNode> ?? []);
+        Mark(PinnedList.ItemsSource as IEnumerable<SidebarNode> ?? []);
     }
 
     private void OnPinnedSelectionChanged(object? sender, SelectionChangedEventArgs e) => OnSidebarSelection(PinnedList.SelectedItem);

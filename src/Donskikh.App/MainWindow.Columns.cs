@@ -374,6 +374,9 @@ public partial class MainWindow
         var track = (row.DataContext as TrackRow)?.Track;
         var playing = track != null && track.Id == _player?.CurrentTrack?.Id;
         row.Classes.Set("missing", track?.IsMissing == true);
+        var unreadable = track?.IsUnreadable == true;
+        row.Classes.Set("unreadable", unreadable);
+        ToolTip.SetTip(row, unreadable ? L.F("Файл не читается: {0}", track!.AnalysisError!) : null);
         row.Classes.Set("playing", playing);
         row.Tag = playing ? "▶" : (row.Index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
     }

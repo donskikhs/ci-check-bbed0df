@@ -171,6 +171,9 @@
         <Style Selector="DataGridRow.missing">
             <Setter Property="Opacity" Value="0.45" />
         </Style>
+        <Style Selector="DataGridRow.unreadable">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
         <Style Selector="DataGridRow.playing">
             <Setter Property="Foreground" Value="{DynamicResource Accent}" />
             <Setter Property="FontWeight" Value="SemiBold" />
@@ -194,6 +197,10 @@
         <Style Selector=":is(ItemsControl).sidebar PathIcon.item">
             <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         </Style>
+        <Style Selector=":is(ItemsControl).sidebar TextBlock.playing">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
         <Style Selector=":is(ItemsControl).sidebar TextBlock.count">
             <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         </Style>
@@ -214,10 +221,11 @@
             <Setter Property="Background" Value="{DynamicResource Accent}" />
             <Setter Property="CornerRadius" Value="6" />
         </Style>
-        <Style Selector="TreeView.sidebar TreeViewItem:selected /template/ Border#PART_LayoutRoot PathIcon">
+        <!-- Содержимое строки — из шаблона данных, через /template/ его не достать: значок и название сливались с подложкой. -->
+        <Style Selector="TreeView.sidebar DockPanel.picked > PathIcon.item">
             <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
         </Style>
-        <Style Selector="TreeView.sidebar TreeViewItem:selected /template/ Border#PART_LayoutRoot TextBlock">
+        <Style Selector="TreeView.sidebar DockPanel.picked > TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
         </Style>
         <Style Selector="Button.sectionHeader">

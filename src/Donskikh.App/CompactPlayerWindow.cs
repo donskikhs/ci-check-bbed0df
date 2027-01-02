@@ -39,6 +39,7 @@ public sealed class CompactPlayerWindow : Window
     private readonly PathIcon _playIcon = new() { Width = 18, Height = 18 };
     private readonly ToggleButton _shuffle = new();
     private readonly ToggleButton _fade = new();
+    private readonly ToggleButton _stopAfter = new();
     private readonly ToggleButton _repeat = new();
     private readonly PathIcon _repeatIcon = new() { Width = 16, Height = 16 };
     private readonly Slider _volume = new() { Minimum = 0, Maximum = 1, MinWidth = 100 };
@@ -158,6 +159,7 @@ public sealed class CompactPlayerWindow : Window
     internal CompactPlaylistPanel? Panel => _panel;
     internal CompactCuePads? Pads => _pads;
     internal ToggleButton AutoButton => _auto;
+    internal ToggleButton StopAfterButton => _stopAfter;
     internal CompactWaveView Wave => _wave;
     internal Border? ArtBox => _artBox;
     internal string ElapsedText => _elapsed.Text ?? "";
@@ -311,6 +313,7 @@ public sealed class CompactPlayerWindow : Window
         _sections = CompactIcons.Button(CompactIcons.Grid, L.T("Панель меток: что показывать"), () => { });
         _sections.Flyout = LiveMenu.Create(BuildSectionsMenu);
         _artButton = CompactIcons.Button(CompactIcons.Photo, "", ToggleArtwork);
+        var settings = CompactIcons.Button(CompactIcons.Gear, L.T("Настройки…"), _main.OpenSettings); // просьба тестера 29.12
         var mini = CompactIcons.Button(CompactIcons.Pip, L.T("Мини-плеер"), () => Switch(CompactMode.Mini));
         var full = CompactIcons.Button(CompactIcons.Window, L.T("Полный плеер с медиатекой"), ShowFull);
         var minimize = CompactIcons.Button(CompactIcons.Minimize, L.T("Свернуть"), () => WindowState = WindowState.Minimized, 12);
@@ -321,7 +324,7 @@ public sealed class CompactPlayerWindow : Window
             Margin = new Thickness(10, 3, 6, 0), Height = 28,
             Children =
             {
-                _pin, _eqButton, _sections, _artButton, mini, full,
+                _pin, _eqButton, _sections, _artButton, settings, mini, full,
                 new Border { Width = 1, Height = 14, Background = new SolidColorBrush(Colors.White, 0.12), Margin = new Thickness(4, 0) },
                 minimize, close,
             },
@@ -334,6 +337,10 @@ public sealed class CompactPlayerWindow : Window
         _repeat.Content = _repeatIcon;
         _repeat.Classes.Add("transport");
         _repeat.Click += (_, _) => _player.Repeat = _player.Repeat.Next();
+        _stopAfter.Content = MakeIcon("IconStopAfter");
+        _stopAfter.Classes.Add("transport");
+        ToolTip.SetTip(_stopAfter, L.T("Не переходить к следующему треку"));
+        _stopAfter.Click += (_, _) => _player.StopAfterTrack = !_player.StopAfterTrack;
         _fade.Content = MakeIcon("IconFade");
         _fade.Classes.Add("transport");
         ToolTip.SetTip(_fade, L.T("Фейд: плавно остановить (правая кнопка — длина и вид)"));
@@ -341,7 +348,7 @@ public sealed class CompactPlayerWindow : Window
         _fade.ContextMenu = _main.CreateFadeMenu();
         var controls = new StackPanel
         {
-            Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Center,
+            Orientation = Orientation.Horizontal, Spacing = 3, HorizontalAlignment = HorizontalAlignment.Center, // восемь кнопок помещаются и в самом узком окне
             Children =
             {
                 _shuffle,
@@ -350,6 +357,7 @@ public sealed class CompactPlayerWindow : Window
                 Transport("IconStop", _player.Stop, L.T("Остановить")),
                 Transport("IconNext", _player.Next, L.T("Следующий")),
                 _repeat,
+                _stopAfter,
                 _fade,
             },
         };
@@ -744,6 +752,7 @@ public sealed class CompactPlayerWindow : Window
         _wave.Levels = _player.CurrentWaveform;
         _art.Source = _main.CurrentArtwork;
         _shuffle.IsChecked = _player.Shuffle;
+        _stopAfter.IsChecked = _player.StopAfterTrack;
         _fade.IsChecked = _player.IsFading;
         _repeat.IsChecked = _player.Repeat != RepeatMode.Off;
         _repeatIcon.Data = CompactIcons.Res(_player.Repeat == RepeatMode.One ? "IconRepeatOne" : "IconRepeat") as Geometry;

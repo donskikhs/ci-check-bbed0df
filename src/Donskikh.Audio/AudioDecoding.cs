@@ -102,7 +102,7 @@ public static class AudioDecoding
                 var stream = new Mp3Seeker.SubStream(OpenStream(path), start);
                 try
                 {
-                    var decoder = MiniAudio.CreateDecoder(stream, "mp3", new AudioFormat { Format = SampleFormat.F32, Channels = channels, SampleRate = rate });
+                    var decoder = Mp3Decoder.Create(stream, channels, rate);
                     if (decoder != null && decoder.SampleRate == rate && decoder.Channels == channels) return new DecoderFrameSource(decoder, stream);
                     decoder?.Dispose();
                 }
@@ -248,10 +248,12 @@ public static class AudioDecoding
             return null;
         }
         if (rate <= 0 || channels <= 0) return null;
-        var stream = OpenStream(path);
+        Stream stream = OpenStream(path);
         try
         {
-            var decoder = MiniAudio.CreateDecoder(stream, formatId, new AudioFormat { Format = SampleFormat.F32, Channels = channels, SampleRate = rate });
+            if (formatId == "mp3" && Mp3ConstantLength.Wrap(stream, LongMp3Bytes) is { } known) stream = known;
+            var decoder = formatId == "mp3" ? Mp3Decoder.Create(stream, channels, rate)
+                : MiniAudio.CreateDecoder(stream, formatId, new AudioFormat { Format = SampleFormat.F32, Channels = channels, SampleRate = rate });
             if (decoder == null || decoder.SampleRate != rate || decoder.Channels != channels) { decoder?.Dispose(); stream.Dispose(); return null; }
             return new DecoderFrameSource(decoder, stream);
         }
@@ -261,6 +263,9 @@ public static class AudioDecoding
             return null; // повреждённый файл — попробует FFmpeg, он терпимее
         }
     }
+
+    /// <summary>С какого размера длина MP3 берётся по битрейту, а не чтением всего файла (тесты подменяют).</summary>
+    internal static long LongMp3Bytes { get; set; } = Mp3ConstantLength.MinBytes;
 
     private static FileStream OpenStream(string path) =>
         new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, bufferSize: 1 << 16, FileOptions.RandomAccess);

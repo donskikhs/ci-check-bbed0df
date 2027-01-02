@@ -38,6 +38,7 @@ public partial class MainWindow
             return;
         }
         UpdateRows(map, duringAnalysis);
+        if (fresh.Any(t => t.IsUnreadable)) RefreshRowClasses(); // пометка — сразу, а не со следующим треком
     }
 
     private static readonly TimeSpan ReorderPause = TimeSpan.FromSeconds(15);

@@ -224,8 +224,8 @@
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Classes="count" Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" Margin="6,0,0,0" />
                                     <PathIcon Width="15" Height="15" Margin="0,0,9,0" Classes="item"
-                                              Data="{Binding Icon, Converter={x:Static local:IconConverter.Instance}}" />
-                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                              Data="{Binding ShownIcon, Converter={x:Static local:IconConverter.Instance}}" />
+                                    <TextBlock Classes.playing="{Binding IsPlaying}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 </DockPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -278,7 +278,7 @@
                               SelectionChanged="OnFolderSelectionChanged">
                         <TreeView.ItemTemplate>
                             <TreeDataTemplate x:DataType="local:SidebarNode" ItemsSource="{Binding Children}">
-                                <DockPanel>
+                                <DockPanel Classes="node" Classes.picked="{Binding $parent[TreeViewItem].IsSelected}">
                                     <TextBlock DockPanel.Dock="Right" Classes="count" Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" Margin="6,0,8,0" />
                                     <PathIcon Width="14" Height="14" Margin="0,0,7,0" Classes="item"
                                               Data="{Binding Icon, Converter={x:Static local:IconConverter.Instance}}" />
@@ -308,11 +308,11 @@
                               SelectionChanged="OnPlaylistSelectionChanged">
                         <TreeView.ItemTemplate>
                             <TreeDataTemplate x:DataType="local:SidebarNode" ItemsSource="{Binding Children}">
-                                <DockPanel>
+                                <DockPanel Classes="node" Classes.picked="{Binding $parent[TreeViewItem].IsSelected}">
                                     <TextBlock DockPanel.Dock="Right" Classes="count" Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" Margin="6,0,8,0" />
                                     <PathIcon Width="14" Height="14" Margin="0,0,7,0" Classes="item"
-                                              Data="{Binding Icon, Converter={x:Static local:IconConverter.Instance}}" />
-                                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                              Data="{Binding ShownIcon, Converter={x:Static local:IconConverter.Instance}}" />
+                                    <TextBlock Classes.playing="{Binding IsPlaying}" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                 </DockPanel>
                             </TreeDataTemplate>
                         </TreeView.ItemTemplate>

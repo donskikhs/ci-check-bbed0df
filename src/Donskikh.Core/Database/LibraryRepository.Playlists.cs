@@ -57,6 +57,15 @@ public sealed partial class LibraryRepository
         Run("UPDATE playlists SET smart_rules_json = $j, modified_at = $now WHERE id = $id",
             ("$j", (object?)definition?.ToJson() ?? DBNull.Value), ("$now", Now()), ("$id", id));
 
+    /// <summary>Убрать подпапку: её записи — в конец <paramref name="into"/>, вложенные подпапки — на уровень выше.</summary>
+    public void DissolvePlaylist(long id, long into)
+    {
+        IReadOnlyList<long> entries;
+        using (var tx = Begin()) { entries = EntryIds(id, tx).ToList(); tx.Commit(); }
+        MoveEntriesTo(into, entries, null);
+        DeletePlaylist(id);
+    }
+
     /// <summary>Удаляет плейлист; вложенные поднимаются на его уровень (как на Mac).</summary>
     public void DeletePlaylist(long id)
     {

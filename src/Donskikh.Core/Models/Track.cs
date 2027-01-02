@@ -153,10 +153,15 @@ public sealed record Track
     /// <summary>Темп для сведения: найденный анализом, иначе из тега.</summary>
     public double? MixBpm => AnalyzedBpm ?? Bpm;
 
+    /// <summary>Файл на месте, но звука в нём нет или он не открывается: длина неизвестна и анализ не смог его прочитать.</summary>
+    public bool IsUnreadable => !IsMissing && Duration <= 0 && AnalyzedAt == null && AnalysisError != null;
+
     public string DurationText
     {
         get
         {
+            if (IsUnreadable) return Localizer.T("ошибка");
+            if (!(Duration > 0)) return "—"; // длина ещё не известна: «0:00» выглядело как обычный трек (видео 27.12)
             var t = TimeSpan.FromSeconds(Math.Max(0, Duration));
             return t.TotalHours >= 1 ? t.ToString(@"h\:mm\:ss") : t.ToString(@"m\:ss");
         }

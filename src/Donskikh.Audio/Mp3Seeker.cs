@@ -1,7 +1,3 @@
-using SoundFlow.Backends.MiniAudio;
-using SoundFlow.Enums;
-using SoundFlow.Structs;
-
 namespace Donskikh.Audio;
 
 /// <summary>
@@ -14,7 +10,6 @@ namespace Donskikh.Audio;
 /// </summary>
 internal sealed class Mp3Seeker
 {
-    private static readonly MiniAudioCodecFactory MiniAudio = new();
     private const int WarmFrames = 10;
 
     private readonly string _path;
@@ -151,6 +146,33 @@ internal sealed class Mp3Seeker
         return -1;
     }
 
+    /// <summary>
+    /// Первый звуковой кадр за тегом; −1 — кадров нет, служебный кадр (Xing/Info/VBRI) перед ними уже стоит или звук
+    /// начинается не сразу за тегом (мусор в начале: такой файл пусть разбирает декодер).
+    /// </summary>
+    internal static long FirstFrame(FileBytes b)
+    {
+        var tag = AfterTag(b);
+        foreach (var (at, _) in Frames(b, tag, tag + 4096)) return at - tag < 4 || OnlyZeros(b, tag, at) ? at : -1;
+        return -1;
+    }
+
+    private static bool OnlyZeros(FileBytes b, long from, long to)
+    {
+        for (var i = from; i < to; i++) if (b[i] != 0) return false;
+        return true;
+    }
+
+    /// <summary>Размер кадра без выравнивания — дробный (у 44,1 кГц кадры чередуются на байт) — и отсчётов в кадре.</summary>
+    internal static (double Bytes, int Samples) ExactFrameSize(byte[] head)
+    {
+        int[] kbps1 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+        int[] kbps2 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+        int[] rates = ((head[1] >> 3) & 3) switch { 3 => [44100, 48000, 32000], 2 => [22050, 24000, 16000], _ => [11025, 12000, 8000] };
+        var mpeg1 = ((head[1] >> 3) & 3) == 3;
+        return ((mpeg1 ? 144_000.0 * kbps1[head[2] >> 4] : 72_000.0 * kbps2[head[2] >> 4]) / rates[(head[2] >> 2) & 3], mpeg1 ? 1152 : 576);
+    }
+
     /// <summary>Частота и число каналов кадра.</summary>
     internal static (int Rate, int Channels) FormatAt(FileBytes b, long at)
     {
@@ -236,7 +258,7 @@ internal sealed class Mp3Seeker
         try
         {
             var sub = new SubStream(stream, _offsets[frameIndex], endOffset);
-            var decoder = MiniAudio.CreateDecoder(sub, "mp3", new AudioFormat { Format = SampleFormat.F32, Channels = _channels, SampleRate = _rate });
+            var decoder = Mp3Decoder.Create(sub, _channels, _rate);
             if (decoder == null || decoder.SampleRate != _rate || decoder.Channels != _channels) { decoder?.Dispose(); sub.Dispose(); return null; }
             return new RawDecoderSource(decoder, sub);
         }
