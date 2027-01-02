@@ -490,11 +490,12 @@ public partial class MainWindow : Window
     private bool _frameLoop;
 
     /// <summary>
-    /// Нужны ли кадры экрана: курсор проходит полточки быстрее, чем тикает таймер окна (короткий трек, широкое окно). Обычному
-    /// треку хватает таймера, а цикл кадров будил окно 60 раз в секунду зря.
+    /// Нужны ли кадры экрана: за тик таймера окна курсор проходит больше двух точек (трек короче 45 с на волне в 1126 точек).
+    /// Остальным хватает таймера: курсор и уровень рисуются одним кадром. С порогом в полточки волна во всю ширину включала
+    /// цикл кадров почти для любой песни, и окно брало 34 % ядра вместо 20 (замер 02.01.2027).
     /// </summary>
     internal bool NeedsFrames(TimeSpan duration) =>
-        duration > TimeSpan.Zero && duration.TotalSeconds * 0.5 / Math.Max(1, WaveformView.Pixels(Waveform)) < _timer.Interval.TotalSeconds;
+        duration > TimeSpan.Zero && Waveform.Bounds.Width * _timer.Interval.TotalSeconds / duration.TotalSeconds > 2;
 
     /// <summary>Курсор на волне — каждый кадр экрана, пока играет (Mac 1.1.14: без рывков таймера и отставания).</summary>
     internal void EnsureFrameLoop()

@@ -173,6 +173,18 @@ public sealed class MacLookTests : IDisposable
         window.Close();
     }
 
+    /// <summary>Широкая волна не включает цикл кадров для обычной песни: 02.01.2027 окно из-за него брало 34 % ядра вместо 20.</summary>
+    [AvaloniaFact]
+    public async Task WideWaveDoesNotNeedFramesForSongs()
+    {
+        var window = await OpenAsync(5);
+        Assert.True(window.Waveform.Bounds.Width > 1000);
+        Assert.False(window.NeedsFrames(TimeSpan.FromSeconds(60)));
+        Assert.False(window.NeedsFrames(TimeSpan.FromMinutes(4)));
+        Assert.True(window.NeedsFrames(TimeSpan.FromSeconds(20))); // короткий звук — курсор быстрый, нужны кадры
+        window.Close();
+    }
+
     /// <summary>Боковая панель прячется кнопкой, меню и клавишами, тянется от 200 до 320 — и всё помнит после перезапуска.</summary>
     [AvaloniaFact]
     public async Task SidebarHidesAndRemembers()
