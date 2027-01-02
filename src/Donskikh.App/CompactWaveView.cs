@@ -111,7 +111,7 @@ public sealed class CompactWaveView : Control
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
         using (context.PushOpacity(_incoming?.OutgoingOpacity ?? 1)) RenderTrack(context, w, h);
         if (_incoming is { } incoming)
-            _incomingBars.DrawIncoming(context, incoming, FlagHeight, w, Math.Max(4, h - FlagHeight - LoopBand), 1, RestBrush, PlayedBrush);
+            _incomingBars.DrawIncoming(context, incoming, FlagHeight, w, Math.Max(4, h - FlagHeight - LoopBand), 1, RestBrush, PlayedBrush, WaveformView.Scale(this));
     }
 
     private void RenderTrack(DrawingContext context, double w, double h)
@@ -132,7 +132,7 @@ public sealed class CompactWaveView : Control
         if (_levels is { Length: > 0 } levels)
         {
             using (context.PushTransform(Matrix.CreateTranslation(0, top)))
-                _bars.Draw(context, levels, w, barsH, 1, progress, RestBrush, PlayedBrush);
+                _bars.Draw(context, levels, w, barsH, 1, progress, RestBrush, PlayedBrush, WaveformView.Scale(this));
         }
         else
         {

@@ -341,6 +341,11 @@ public sealed class MainWindowTests : IDisposable
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         }
         Assert.Equal(1, wave.BarsBuilt);
+        Assert.Equal(1, wave.PicturesDrawn); // и рисуются один раз: кадр выводит готовую картинку
+        wave.PlayedBrush = Avalonia.Media.Brushes.Orange;   // сменили схему — картинка новая, столбики те же
+        Dispatcher.UIThread.RunJobs();
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Assert.Equal((1, 2), (wave.BarsBuilt, wave.PicturesDrawn));
         wave.Levels = Enumerable.Repeat(0.3f, 1000).ToArray(); // новый трек — строятся заново
         Dispatcher.UIThread.RunJobs();
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();

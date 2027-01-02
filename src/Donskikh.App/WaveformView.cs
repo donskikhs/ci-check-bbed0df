@@ -71,7 +71,10 @@ public sealed class WaveformView : Control
     internal static bool CursorMoved(Control view, double from, double to) =>
         from != to && (to is 0 or 1 || Math.Abs(to - from) * Pixels(view) >= 0.5);
 
-    internal static double Pixels(Control view) => view.Bounds.Width * (TopLevel.GetTopLevel(view)?.RenderScaling ?? 1);
+    internal static double Pixels(Control view) => view.Bounds.Width * Scale(view);
+
+    /// <summary>Точек экрана на единицу разметки.</summary>
+    internal static double Scale(Visual view) => TopLevel.GetTopLevel(view)?.RenderScaling ?? 1;
 
     /// <summary>Пользователь держит волну (перетаскивает) — позицию по таймеру не двигать.</summary>
     public bool IsDragging => _dragging;
@@ -80,6 +83,8 @@ public sealed class WaveformView : Control
 
     /// <summary>Сколько раз строились столбики (для теста: не каждый кадр).</summary>
     internal int BarsBuilt => _bars.Built;
+    /// <summary>Сколько раз рисовались картинки волны (для теста).</summary>
+    internal int PicturesDrawn => _bars.Pictures;
 
     private IncomingWave? _incoming;
 
@@ -108,7 +113,7 @@ public sealed class WaveformView : Control
         {
             if (Levels is { Length: > 0 } levels)
                 using (context.PushTransform(Matrix.CreateTranslation(0, top)))
-                    _bars.Draw(context, levels, w, h - top, 2, progress, rest, played);
+                    _bars.Draw(context, levels, w, h - top, 2, progress, rest, played, Scale(this));
             else
             {
                 context.FillRectangle(rest, new Rect(0, mid - 1, w, 2));
@@ -119,7 +124,7 @@ public sealed class WaveformView : Control
             // Метка позиции.
             context.FillRectangle(Brushes.White, new Rect(Math.Clamp(w * progress - 1, 0, w - 2), top, 2, h - top));
         }
-        if (_incoming is { } incoming) _incomingBars.DrawIncoming(context, incoming, top, w, h - top, 2, rest, played);
+        if (_incoming is { } incoming) _incomingBars.DrawIncoming(context, incoming, top, w, h - top, 2, rest, played, Scale(this));
         // Линия под указателем (как на Mac).
         if (_hover is { } hover && !_dragging && Levels is { Length: > 0 })
             context.FillRectangle(HoverBrush, new Rect(Math.Clamp(w * hover, 0, w - 1), top, 1, h - top));
