@@ -127,15 +127,12 @@ public partial class MainWindow
                 var entries = rows.Where(r => r.EntryId != null).Select(r => r.EntryId!.Value).ToList();
                 menu.Items.Add(new Separator());
                 // В умный плейлист записи не переносятся: он показывает треки по правилам (аудит Mac 1.1.7, № 5).
-                var others = _playlists.Where(p => p.Id != playlistId && !p.IsSmart).ToList();
+                var others = PlaylistTargets(p => p.Id != playlistId);
                 if (others.Count > 0)
                 {
                     var transfer = new MenuItem { Header = L.T("Перенести в плейлист"), IsEnabled = entries.Count > 0 };
-                    foreach (var p in others)
-                    {
-                        var target = p;
-                        AddItem(transfer, p.Name, () => _ = TransferEntriesAsync(entries, playlistId, target.Id, target.Name));
-                    }
+                    foreach (var (target, path) in others)
+                        AddItem(transfer, path, () => _ = TransferEntriesAsync(entries, playlistId, target.Id, target.Name));
                     menu.Items.Add(transfer);
                 }
                 if (!ShowsOwnOrder) AddItem(menu, L.T("Показать в порядке плейлиста"), ShowOwnOrder);
@@ -346,13 +343,13 @@ public partial class MainWindow
         }
     }
 
-    /// <summary>Папка, брошенная на плейлист: все её треки (в порядке папки) — в конец плейлиста.</summary>
-    internal async Task AddFolderToPlaylistAsync(FolderDrag folder, long playlistId)
+    /// <summary>Папка, брошенная на плейлист: все её треки (в порядке папки) — в конец плейлиста или перед записью <paramref name="before"/>.</summary>
+    internal async Task AddFolderToPlaylistAsync(FolderDrag folder, long playlistId, long? before = null)
     {
         if (_library == null || IsSmartPlaylist(playlistId)) return;
         var all = _all;
         var ids = await _library.Run(r => r.FolderTrackIds(folder.FolderId, folder.SubPath, all));
-        await AddToPlaylistAsync(playlistId, ids.Where(id => all.FirstOrDefault(t => t.Id == id) is { IsMissing: false }).ToList());
+        await AddToPlaylistAsync(playlistId, ids.Where(id => all.FirstOrDefault(t => t.Id == id) is { IsMissing: false }).ToList(), before);
     }
 
     private void OnFolderPointerPressed(object? sender, PointerPressedEventArgs e)

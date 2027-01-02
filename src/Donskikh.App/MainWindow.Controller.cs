@@ -216,7 +216,7 @@ public partial class MainWindow
             case ControllerAction.Volume(var value): VolumeSlider.Value = Math.Clamp(value, 0, 1); break;
             case ControllerAction.Browse(var steps): BrowseList(steps); break;
             case ControllerAction.PlaySelected:
-                if (TrackGrid.SelectedItem is TrackRow row) PlayFromList(row);
+                if (!AlbumsShown && TrackGrid.SelectedItem is TrackRow row) PlayFromList(row); // за сеткой альбомов выделения не видно
                 break;
         }
         UpdateControllerLights();
@@ -226,7 +226,7 @@ public partial class MainWindow
     private void BrowseList(int steps)
     {
         var rows = DisplayedRows();
-        if (rows.Count == 0) return;
+        if (rows.Count == 0 || AlbumsShown) return;
         var current = TrackGrid.SelectedItem is TrackRow r ? rows.ToList().IndexOf(r) : -1;
         var target = current < 0 ? (steps > 0 ? 0 : rows.Count - 1) : Math.Clamp(current + steps, 0, rows.Count - 1);
         TrackGrid.SelectedItem = rows[target];

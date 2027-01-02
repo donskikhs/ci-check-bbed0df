@@ -102,6 +102,7 @@ public partial class MainWindow
     /// <summary>«Показать в медиатеке»: «Все треки» без поиска и фильтра, найденные строки выделены, первая — на виду.</summary>
     private async Task ShowTracksInListAsync(IReadOnlyList<long> ids)
     {
+        SetAlbumsView(false); // показываем строки, а не сетку альбомов
         _formatFilter = null;
         UpdateFilterButton();
         if (!string.IsNullOrEmpty(SearchBox.Text))

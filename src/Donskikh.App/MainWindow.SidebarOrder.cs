@@ -208,7 +208,9 @@ public partial class MainWindow
         };
         if (node == null) return;
         e.Handled = true;
-        if (sender == PinnedList) _ = SetPinnedAsync(node.Key, false);
+        if (sender == FolderTree && Picked(FolderTree).Count > 1 && PickedRootFolders() is var folders) _ = RemoveFoldersAsync(folders);
+        else if (sender == PlaylistTree && Picked(PlaylistTree).Count > 1 && PickedPlaylists() is var playlists) _ = DeletePlaylistsAsync(playlists);
+        else if (sender == PinnedList) _ = SetPinnedAsync(node.Key, false);
         else if (node.DJSource is { } dj) _ = RemoveDJSectionAsync(dj);
         else if (node.PlaylistId is { } pid) _ = DeletePlaylistAsync(pid, node.Title);
         else if (node is { IsRootFolder: true, FolderId: { } fid }) _ = RemoveFolderAsync(fid, node.Title);

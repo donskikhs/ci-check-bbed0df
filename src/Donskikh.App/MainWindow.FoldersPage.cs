@@ -58,7 +58,7 @@ public partial class MainWindow
             AddItem(menu, L.T("Проверить папку"), () => _ = RescanAsync([f.Id], L.T("меню")));
             AddItem(menu, OperatingSystem.IsWindows() ? L.T("Показать в Проводнике") : L.T("Показать в Finder"), () => Reveal(f.Path, isFolder: true), enabled: available);
             menu.Items.Add(new Separator());
-            AddItem(menu, L.T("Убрать папку из медиатеки…"), () => _ = RemoveFolderAsync(f.Id, f.Name));
+            AddItem(menu, L.T("Убрать из медиатеки…"), () => _ = RemoveFolderAsync(f.Id, f.Name));
             row.ContextMenu = menu;
             row.DoubleTapped += (_, _) => SelectFolderNode(f.Id);
             table.Children.Add(row);

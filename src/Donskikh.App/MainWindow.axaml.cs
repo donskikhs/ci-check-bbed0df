@@ -615,7 +615,7 @@ public partial class MainWindow : Window
         menu.Items.Clear();
         var selected = QueueList.SelectedItems?.OfType<QueueItem>().Where(i => !i.IsCurrent).ToList() ?? [];
         if (QueueList.SelectedItem is QueueItem first)
-            AddItem(menu, L.T("Играть"), () => _player?.PlayQueueIndex(first.Index));
+            AddItem(menu, L.T("Воспроизвести"), () => _player?.PlayQueueIndex(first.Index));
         AddItem(menu, selected.Count > 1 ? L.F("Убрать из очереди ({0})", selected.Count) : L.T("Убрать из очереди"),
             () => _player?.RemoveFromQueue(selected.Select(i => i.Index).ToList()), enabled: selected.Count > 0);
         AddItem(menu, L.T("Очистить очередь"), () => _player?.ClearUpNext());
@@ -777,7 +777,7 @@ public partial class MainWindow : Window
         if (source != TrackGrid && source.FindAncestorOfType<DataGrid>(includeSelf: true) != TrackGrid) return false;
         var rows = TrackGrid.SelectedItems.OfType<TrackRow>().ToList();
         if (rows.Count == 0) return false;
-        if (_source is TrackSource.Playlist(var playlistId) && _playlists.FirstOrDefault(p => p.Id == playlistId) is { IsSmart: false })
+        if (PlaylistOfRows is { } playlistId && _playlists.FirstOrDefault(p => p.Id == playlistId) is { IsSmart: false })
         {
             var entries = rows.Where(r => r.EntryId != null).Select(r => r.EntryId!.Value).ToList();
             if (entries.Count == 0) return false;

@@ -68,7 +68,7 @@ public partial class MainWindow
     private void AddPinItem(ItemsControl menu, SidebarNode node)
     {
         var pinned = Pins.Contains(node.Key);
-        AddItem(menu, pinned ? L.T("Открепить") : L.T("Закрепить вверху"), () => _ = SetPinnedAsync(node.Key, !pinned));
+        AddItem(menu, pinned ? L.T("Убрать из избранных") : L.T("Добавить в избранные"), () => _ = SetPinnedAsync(node.Key, !pinned));
     }
 
     private void BuildPinnedMenu(ContextMenu menu)
@@ -79,7 +79,7 @@ public partial class MainWindow
         AddItem(menu, L.T("Выше"), () => _ = MovePinAsync(node.Key, -1), enabled: index > 0);
         AddItem(menu, L.T("Ниже"), () => _ = MovePinAsync(node.Key, +1), enabled: index >= 0 && index < Pins.Count - 1);
         menu.Items.Add(new Separator());
-        AddItem(menu, L.T("Открепить"), () => _ = SetPinnedAsync(node.Key, false));
+        AddItem(menu, L.T("Убрать из избранных"), () => _ = SetPinnedAsync(node.Key, false));
     }
 
     internal async Task SetPinnedAsync(string key, bool pinned)

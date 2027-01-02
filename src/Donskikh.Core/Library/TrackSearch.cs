@@ -20,8 +20,8 @@ public static partial class TrackSearch
         SearchScope.File => "Файл", SearchScope.Bpm => "BPM", _ => "Тональность",
     };
 
-    /// <summary>Без учёта регистра; «ё» = «е».</summary>
-    public static string Fold(string text) => text.ToLowerInvariant().Replace('ё', 'е');
+    /// <summary>Без учёта регистра и диакритики, как на Mac: «ё» = «е», «é» = «e».</summary>
+    public static string Fold(string text) => TextFold.Fold(text);
 
     /// <summary>Слова запроса; управляющие символы (вставка из буфера) — тоже разделители.</summary>
     public static string[] Tokens(string text) =>

@@ -159,7 +159,9 @@ public sealed class MainWindowTests : IDisposable
 
     private static bool IsSortedByBpm(IReadOnlyList<TrackRow> rows)
     {
-        var bpms = rows.Select(r => r.Track.Bpm ?? double.MinValue).ToList();
+        // Без BPM — в конце при любом направлении, как на Mac.
+        var bpms = rows.TakeWhile(r => r.Track.Bpm > 0).Select(r => r.Track.Bpm!.Value).ToList();
+        if (rows.Skip(bpms.Count).Any(r => r.Track.Bpm > 0)) return false;
         var asc = bpms.Zip(bpms.Skip(1)).All(p => p.First <= p.Second);
         var desc = bpms.Zip(bpms.Skip(1)).All(p => p.First >= p.Second);
         return rows.Count > 2 && (asc || desc) && bpms.Distinct().Count() > 2;
@@ -637,8 +639,8 @@ public sealed class MainWindowTests : IDisposable
         await WaitUntil(() => window.ShownAlbums.Count > 0 && window.AltView.IsVisible, "сетка альбомов");
         Assert.True(window.ViewAlbumsButton.IsChecked);
         Assert.False(window.ViewListButton.IsChecked);
-        Assert.Null(window.LibraryList.SelectedItem);
-        Assert.Equal(stats.Albums, window.ShownAlbums.Count);
+        Assert.Equal("all", Assert.IsType<SidebarNode>(window.LibraryList.SelectedItem).Key); // у «Обзора» альбомов нет — «Все треки»
+        await WaitUntil(() => window.ShownAlbums.Count == stats.Albums, "все альбомы");
         var album = window.ShownAlbums[0];
         await window.OpenAlbumAsync(album);
         await WaitUntil(() => window.TrackGrid.IsVisible && window.VisibleRows.Count == album.TrackCount, "альбом списком");
@@ -650,7 +652,6 @@ public sealed class MainWindowTests : IDisposable
         window.SearchBox.Text = album.Title;
         await WaitUntil(() => window.ShownAlbums.Count < stats.Albums && window.ShownAlbums.Contains(album), "поиск по альбомам");
         window.SearchBox.Text = "";
-        // «Список» — назад к пункту, с которого ушли в альбомы (здесь «Обзор» не таблица — значит «Все треки»).
         window.ShowListView();
         await WaitUntil(() => window.TrackGrid.IsVisible && window.ViewListButton.IsChecked == true, "назад к списку");
         Assert.Equal("all", Assert.IsType<SidebarNode>(window.LibraryList.SelectedItem).Key);

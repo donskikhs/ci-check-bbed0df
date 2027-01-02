@@ -200,7 +200,7 @@ public partial class MainWindow
             items.Add(Sub(L.T("Синхронизировать"), sub => Add(sub, "syncSerato", "syncRekordbox", "syncVirtualDJ", "syncITunes", "syncTraktor")));
             Add(items, "exportPlaylist", "-", "settings", "-", "exit");
         });
-        yield return (L.T("Правка"), items => Add(items, "cut", "copy", "paste", "selectAll", "-", "trash", "-", "find"));
+        yield return (L.T("Правка"), items => Add(items, "cut", "copy", "paste", "selectAll", "-", "removeFromLibrary", "trash", "-", "find"));
         yield return (L.T("Вид"), items =>
         {
             Add(items, "sidebar", "-", "viewList", "viewAlbums", "selectionView", "waveColumn", "-", "modeFull", "modeMedium", "modeMini", "compactOnTop", "-", "nextPlaylist", "previousPlaylist", "-",
@@ -283,6 +283,7 @@ public partial class MainWindow
         Define("copy", L.T("Копировать"), G(Key.C, Ctrl), () => _ = CopySelectionAsync(), hasRows);
         Define("paste", L.T("Вставить"), G(Key.V, Ctrl), () => _ = PasteAsync());
         Define("selectAll", L.T("Выделить все треки"), G(Key.A, Ctrl), () => { TrackGrid.SelectAll(); TrackGrid.Focus(); });
+        Define("removeFromLibrary", L.T("Удалить из медиатеки…"), G(Key.Delete, KeyModifiers.Alt), () => _ = RemoveTracksAsync(SelectedTracks()), () => hasRows() && TrackGrid.IsVisible);
         // Без сочетания клавиш — решение автора: в Корзину только из меню (Mac 1.1.17).
         Define("trash", L.T("Переместить в Корзину…"), null, () => _ = MoveToTrashAsync(SelectedTracks()), hasRows);
         Define("find", L.T("Найти"), G(Key.F, Ctrl), () => SearchBox.Focus());
@@ -336,15 +337,16 @@ public partial class MainWindow
             () => { if (_player is { } p) p.SetWriteCuesToTags(!p.WriteCuesToTags); }, check: () => _player?.WriteCuesToTags == true);
 
         Define("sidebar", L.T("Боковая панель"), G(Key.S, CtrlAlt), ToggleSidebar, check: () => SidebarPanel.IsVisible);
-        Define("viewList", L.T("Список"), null, () => OnViewList(null, new RoutedEventArgs()), check: () => _source is not TrackSource.Albums && !SelectionViewOn);
+        Define("viewList", L.T("Список"), null, () => OnViewList(null, new RoutedEventArgs()), check: () => !AlbumsShown && !SelectionViewOn);
         Define("selectionView", L.T("Отбор"), null, () =>
         {
             var on = !SelectionViewOn;
-            if (on && _source is TrackSource.Albums or TrackSource.Overview) SelectLibrarySection("all");
+            if (on && AlbumsShown) ShowListView();
+            if (on && _source is TrackSource.Overview) SelectLibrarySection("all");
             SetSelectionView(on);
         }, check: () => SelectionViewOn);
         Define("waveColumn", L.T("Волна и метки в списке"), null, () => SetWaveColumn(!WaveColumnOn), check: () => WaveColumnOn);
-        Define("viewAlbums", L.T("Альбомы"), null, ShowAlbumsView, check: () => _source is TrackSource.Albums);
+        Define("viewAlbums", L.T("Альбомы"), null, ShowAlbumsView, check: () => AlbumsShown);
 
         // Медиатека: разделы Ctrl+1…7 (как ⌘1…⌘7 на Mac)
         Define("sectionLibrary", () => SectionTitle("overview", L.T("Обзор")), G(Key.D1, Ctrl), () => SelectLibrarySection("overview"));
@@ -441,6 +443,7 @@ public partial class MainWindow
     {
         if (LibraryList.ItemsSource is IEnumerable<SidebarNode> nodes && nodes.FirstOrDefault(n => n.Key == key) is { } node)
         {
+            if (ReferenceEquals(LibraryList.SelectedItem, node)) _ = CloseAlbumAsync(); // открыт альбом этого же раздела
             LibraryList.SelectedItem = node;
             return;
         }
@@ -530,28 +533,6 @@ public partial class MainWindow
             await MovePinAsync(pin.Key, delta);
             return;
         }
-        if (_selectedKey.StartsWith("playlist:", StringComparison.Ordinal) && long.TryParse(_selectedKey["playlist:".Length..], out var pid)
-            && _playlists.FirstOrDefault(p => p.Id == pid) is { } playlist)
-        {
-            var siblings = _playlists.Where(p => p.ParentId == playlist.ParentId).Select(p => p.Id).ToList();
-            if (Swap(siblings, pid, delta)) await ChangePlaylistsAsync(r => r.ReorderPlaylists(siblings));
-            return;
-        }
-        if (_selectedKey.StartsWith("folder:", StringComparison.Ordinal) && long.TryParse(_selectedKey["folder:".Length..], out var fid)
-            && FolderTree.ItemsSource is IEnumerable<SidebarNode> folders)
-        {
-            var ids = folders.Select(f => long.TryParse(f.Key["folder:".Length..], out var id) ? id : -1).Where(id => id >= 0).ToList();
-            if (Swap(ids, fid, delta)) await ChangePlaylistsAsync(r => r.ReorderFolders(ids));
-        }
-    }
-
-    /// <summary>Поменять элемент с соседом; false — двигать некуда.</summary>
-    internal static bool Swap(List<long> ids, long id, int delta)
-    {
-        var i = ids.IndexOf(id);
-        var j = i + Math.Sign(delta);
-        if (i < 0 || j < 0 || j >= ids.Count) return false;
-        (ids[i], ids[j]) = (ids[j], ids[i]);
-        return true;
+        await MoveInSidebarAsync(delta);
     }
 }

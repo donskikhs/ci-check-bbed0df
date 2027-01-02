@@ -270,10 +270,9 @@ public sealed class MenuBarTests : IDisposable
         Assert.Equal("a", MainWindow.Adjacent(order, "c", 1));
         Assert.Equal("c", MainWindow.Adjacent(order, "a", -1));
         Assert.Null(MainWindow.Adjacent(Array.Empty<string>(), null, 1));
-        var ids = new List<long> { 1, 2, 3 };
-        Assert.True(MainWindow.Swap(ids, 2, -1));
-        Assert.Equal([2L, 1, 3], ids);
-        Assert.False(MainWindow.Swap(ids, 2, -1));
+        Assert.Equal([2L, 1, 3], MainWindow.MoveBlock([1, 2, 3], [2], -1));
+        Assert.Equal([2L, 1, 3], MainWindow.MoveBlock([2, 1, 3], [2], -1)); // двигать некуда
+        Assert.Equal([1L, 2, 4, 3], MainWindow.MoveBlock([2, 1, 4, 3], [2, 4], 1)); // выделенные — вместе
     }
 
     // ── Умный плейлист ───────────────────────────────────────────────────────

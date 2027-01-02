@@ -61,6 +61,7 @@ public partial class MainWindow
         };
         SetupPlaylistUi();
         SetupSidebarOrder();
+        SetupViewSwitch();
         SetupListTools(); // фильтр, полосы, прослушка, «Отбор», очередь (0.22.0, MainWindow.Filter.cs)
     }
 
@@ -80,14 +81,16 @@ public partial class MainWindow
             _library.WatchEnabled = UiSettings.Load().WatchFolders;
             CreatePlayer(Path.GetDirectoryName(path)!);
             _library.FoldersChanged += ids => Dispatcher.UIThread.Post(() => _ = RescanAsync(ids, L.T("изменения на диске")));
-            var (selection, columns, collapsed, selectionView, sidebarHidden, sidebarWidth) = await _library.Run(r =>
+            var (selection, columns, collapsed, selectionView, sidebarHidden, sidebarWidth, albumsView) = await _library.Run(r =>
                 (r.Setting(SelectionSettingKey), r.Setting(ColumnsSettingKey), r.Setting(SidebarCollapsedSettingKey), r.Setting(SelectionViewSettingKey),
-                 r.Setting(SidebarHiddenSettingKey), r.Setting(SidebarWidthSettingKey)));
+                 r.Setting(SidebarHiddenSettingKey), r.Setting(SidebarWidthSettingKey), r.Setting(AlbumsViewSettingKey)));
             LoadColumns(columns);
             await LoadGroupingAsync();
             RestoreSidebarSections(collapsed);
             RestoreSidebarPanel(sidebarHidden, sidebarWidth);
             if (!string.IsNullOrEmpty(selection)) _selectedKey = selection;
+            _albumsView = albumsView == "1";
+            if (_selectedKey == "albums") (_selectedKey, _albumsView) = ("all", true); // до 0.19.19 «Альбомы» были пунктом панели
             await ReloadAsync();
             if (selectionView == "1") SetSelectionView(true); // вид «Отбор» — как был при закрытии
             await _player!.AttachAsync(_library, _all);
@@ -300,9 +303,7 @@ public partial class MainWindow
             2 => SortTracks(rows, t => TrackSorting.KeyThenTempo(t, descending: true)),
             3 => SortTracks(rows, t => TrackSorting.TempoThenKey(t)),
             4 => SortTracks(rows, t => TrackSorting.TempoThenKey(t, descending: true)),
-            5 => rows.OrderBy(r => r.Track.DisplayArtist.Length == 0) // без исполнителя — в конце
-                     .ThenBy(r => r.Track.DisplayArtist, StringComparer.CurrentCultureIgnoreCase)
-                     .ThenBy(r => r.Track.DisplayTitle, StringComparer.CurrentCultureIgnoreCase),
+            5 => new ListSortDescription("Track.DisplayTitle", true).SortAfter(new ListSortDescription("Track.DisplayArtist", true), rows), // без исполнителя — в конце
             _ => rows,
         };
         _visible = rows.ToList();
@@ -386,7 +387,6 @@ public partial class MainWindow
     {
         SectionTitleText.Text = _source switch
         {
-            TrackSource.Albums => AlbumsNode.Title,
             TrackSource.Album a => a.Title,
             _ => new System.Collections.IEnumerable?[] { LibraryList.ItemsSource, AllFoldersList.ItemsSource, FolderTree.ItemsSource, PlaylistTree.ItemsSource }
                 .Select(nodes => FindNode(nodes, _selectedKey)).FirstOrDefault(n => n != null)?.Title ?? L.T("Все треки"),
@@ -470,7 +470,7 @@ public partial class MainWindow
         SearchBox.PlaceholderText = CurrentSearchScope == SearchScope.All ? L.T("Поиск: название, исполнитель, альбом")
             : CurrentSearchScope == SearchScope.Bpm ? L.T("BPM: 124, 12 или 120-125") : L.F("Поиск: {0}", L.T(TrackSearch.Title(CurrentSearchScope)));
         ApplyView();
-        if (_source is TrackSource.Albums) UpdateAltView();
+        if (AlbumsShown) UpdateAltView();
     }
 
     private void OnSortChanged(object? sender, SelectionChangedEventArgs e)
@@ -498,7 +498,7 @@ public partial class MainWindow
         if (_searchTimer == null)
         {
             _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
-            _searchTimer.Tick += (_, _) => { _searchTimer.Stop(); ApplyView(); if (_source is TrackSource.Albums) UpdateAltView(); };
+            _searchTimer.Tick += (_, _) => { _searchTimer.Stop(); ApplyView(); if (AlbumsShown) UpdateAltView(); };
         }
         _searchTimer.Stop();
         _searchTimer.Start();
@@ -509,6 +509,7 @@ public partial class MainWindow
     private void BuildSidebar(IReadOnlyList<LibraryFolder> folders, IReadOnlyList<Playlist> playlists)
     {
         _syncingSelection = true;
+        var (pickedFolders, pickedPlaylists) = (Picked(FolderTree).Select(n => n.Key).ToList(), Picked(PlaylistTree).Select(n => n.Key).ToList());
         try
         {
             var all = _all;
@@ -559,7 +560,7 @@ public partial class MainWindow
 
             // Вернуть выбор; если пункта больше нет — «Все треки».
             var allFolders = AllFoldersList.ItemsSource as List<SidebarNode> ?? [];
-            var selected = (_selectedKey == AlbumsNode.Key ? AlbumsNode : null) ?? library.FirstOrDefault(n => n.Key == _selectedKey) ?? allFolders.FirstOrDefault(n => n.Key == _selectedKey)
+            var selected = library.FirstOrDefault(n => n.Key == _selectedKey) ?? allFolders.FirstOrDefault(n => n.Key == _selectedKey)
                 ?? Find(tree, _selectedKey) ?? Find(playlistTree, _selectedKey);
             if (selected == null)
             {
@@ -570,7 +571,9 @@ public partial class MainWindow
             AllFoldersList.SelectedItem = allFolders.Contains(selected) ? selected : null;
             FolderTree.SelectedItem = Find(tree, selected.Key);
             PlaylistTree.SelectedItem = Find(playlistTree, selected.Key);
-            _source = selected.Source;
+            RestorePicked(FolderTree, tree, pickedFolders, selected.Key);
+            RestorePicked(PlaylistTree, playlistTree, pickedPlaylists, selected.Key);
+            if (_source is not TrackSource.Album album || !Equals(album.Within, selected.Source)) _source = selected.Source; // открытый альбом остаётся
         }
         finally
         {
@@ -631,18 +634,18 @@ public partial class MainWindow
     }
 
     private void OnLibrarySelectionChanged(object? sender, SelectionChangedEventArgs e) => OnSidebarSelection(LibraryList.SelectedItem);
-    private void OnFolderSelectionChanged(object? sender, SelectionChangedEventArgs e) => OnSidebarSelection(FolderTree.SelectedItem);
-    private void OnPlaylistSelectionChanged(object? sender, SelectionChangedEventArgs e) => OnSidebarSelection(PlaylistTree.SelectedItem);
+    private void OnFolderSelectionChanged(object? sender, SelectionChangedEventArgs e) => OnTreeSelection(FolderTree, e);
+    private void OnPlaylistSelectionChanged(object? sender, SelectionChangedEventArgs e) => OnTreeSelection(PlaylistTree, e);
     private void OnAllFoldersSelectionChanged(object? sender, SelectionChangedEventArgs e) => OnSidebarSelection(AllFoldersList.SelectedItem);
 
     /// <summary>Выбран пункт в одном из трёх списков панели — в остальных выбор снимается.</summary>
-    private void OnSidebarSelection(object? item)
+    private void OnSidebarSelection(object? item, TreeView? tree = null)
     {
         if (_syncingSelection || item is not SidebarNode node) return;
         _syncingSelection = true;
         if (!ReferenceEquals(LibraryList.SelectedItem, node)) LibraryList.SelectedItem = null;
-        if (!ReferenceEquals(FolderTree.SelectedItem, node)) FolderTree.SelectedItem = null;
-        if (!ReferenceEquals(PlaylistTree.SelectedItem, node)) PlaylistTree.SelectedItem = null;
+        if (tree != FolderTree && !ReferenceEquals(FolderTree.SelectedItem, node)) FolderTree.SelectedItem = null;
+        if (tree != PlaylistTree && !ReferenceEquals(PlaylistTree.SelectedItem, node)) PlaylistTree.SelectedItem = null;
         if (!ReferenceEquals(PinnedList.SelectedItem, node)) PinnedList.SelectedItem = null;
         if (!ReferenceEquals(AllFoldersList.SelectedItem, node)) AllFoldersList.SelectedItem = null;
         _syncingSelection = false;
@@ -786,8 +789,17 @@ public partial class MainWindow
 
     // ── Меню ──────────────────────────────────────────────────────────────────
 
-    private List<Track> SelectedTracks() =>
-        TrackGrid.SelectedItems.OfType<TrackRow>().Select(r => r.Track).DistinctBy(t => t.Id).ToList();
+    /// <summary>Выделенные треки в порядке списка, а не в том, в каком их выделяли.</summary>
+    private List<Track> SelectedTracks()
+    {
+        var rows = TrackGrid.SelectedItems.OfType<TrackRow>().ToList();
+        if (rows.Count > 1)
+        {
+            var chosen = rows.ToHashSet<object>(ReferenceEqualityComparer.Instance);
+            rows = DisplayedRows().Where(chosen.Contains).ToList();
+        }
+        return rows.Select(r => r.Track).DistinctBy(t => t.Id).ToList();
+    }
 
     internal void BuildTrackMenu(ContextMenu menu)
     {
@@ -796,28 +808,28 @@ public partial class MainWindow
         if (tracks.Count == 0) return;
         var first = tracks[0];
 
-        AddItem(menu, L.T("Играть"), () => PlayFromList(first), enabled: !first.IsMissing);
         var playable = tracks.Where(t => !t.IsMissing).ToList();
+        var many = tracks.Count > 1;
+        // Один трек — дальше играет список с этого места; выделено несколько — только они, в порядке списка (как на Mac).
+        if (many) AddItem(menu, L.T("Воспроизвести выбранное"), () => _player?.PlayList(playable, 0), enabled: playable.Count > 0);
+        else AddItem(menu, L.T("Воспроизвести"), () => PlayFromList(first), enabled: !first.IsMissing);
         AddItem(menu, L.T("Играть следующим"), () => _player?.PlayNext(playable), enabled: playable.Count > 0);
         AddAfterPlayingItem(menu, playable.Count > 0, into => PlaceAfterPlayingAsync(playable.Select(t => t.Id).ToList(), into));
         AddItem(menu, L.T("В конец очереди"), () => _player?.AddToQueue(playable), enabled: playable.Count > 0);
         menu.Items.Add(new Separator());
-        AddPlaylistItems(menu, tracks);
-        AddListOrderItems(menu, tracks); // папка и плейлист: свой порядок, в начало / в конец, перенести (0.22.0)
-        menu.Items.Add(new Separator());
-        AddItem(menu, tracks.Count > 1 ? L.F("Изменить теги ({0})…", tracks.Count) : L.T("Изменить теги…"), () => _ = EditTagsAsync(tracks),
+        AddItem(menu, many ? L.T("Конвертировать выбранные…") : L.T("Конвертировать…"),
+            () => new ConvertWindow(playable, ImportFolderAsync).Show(WindowOwner.Visible(this)), enabled: playable.Count > 0);
+        AddItem(menu, many ? L.T("Изменить теги выбранных…") : L.T("Изменить теги…"), () => _ = EditTagsAsync(tracks),
             enabled: tracks.All(t => !t.IsMissing));
-        AddItem(menu, L.T("Границы и метки…"), () => _ = EditBoundsAsync(first), enabled: tracks.Count == 1 && !first.IsMissing);
+        AddItem(menu, L.T("Границы и метки…"), () => _ = EditBoundsAsync(first), enabled: !many && !first.IsMissing);
         AddAutoCuesItem(menu, tracks);
-        AddItem(menu, tracks.Count > 1 ? L.F("Конвертировать ({0})…", tracks.Count) : L.T("Конвертировать…"),
-            () => new ConvertWindow(tracks.Where(t => !t.IsMissing).ToList(), ImportFolderAsync).Show(WindowOwner.Visible(this)), enabled: tracks.Any(t => !t.IsMissing));
-        AddItem(menu, tracks.Count > 1 ? L.F("Проанализировать заново ({0})", tracks.Count) : L.T("Проанализировать заново"),
-            () => _ = ReanalyzeAsync(tracks), enabled: _analysis != null && tracks.Any(t => !t.IsMissing));
-        AddItem(menu, tracks.Count > 1 ? L.T("Рассчитать ReplayGain для выбранных") : L.T("Рассчитать ReplayGain"),
-            () => _ = CalculateReplayGainAsync(tracks), enabled: !_loudnessRunning && tracks.Any(t => !t.IsMissing));
+        AddItem(menu, many ? L.T("Проанализировать выбранные заново") : L.T("Проанализировать заново"),
+            () => _ = ReanalyzeAsync(tracks), enabled: _analysis != null && playable.Count > 0);
+        AddItem(menu, many ? L.T("Рассчитать ReplayGain для выбранных") : L.T("Рассчитать ReplayGain"),
+            () => _ = CalculateReplayGainAsync(tracks), enabled: !_loudnessRunning && playable.Count > 0);
         AddQualityItems(menu, tracks); // проверка качества по спектру и окно «Спектр…» (MainWindow.Quality.cs)
         var allFavorite = tracks.All(t => t.IsFavorite);
-        AddItem(menu, allFavorite ? L.T("Убрать из избранного") : L.T("В избранное"),
+        AddItem(menu, allFavorite ? L.T("Убрать из избранного") : L.T("Добавить в избранное"),
             () => _ = ChangeAsync(r => r.SetFavorite(tracks.Select(t => t.Id), !allFavorite)));
         var rating = new MenuItem { Header = L.T("Рейтинг") };
         AddRatingItems(rating.Items, tracks);
@@ -843,14 +855,17 @@ public partial class MainWindow
             }
             menu.Items.Add(transition);
         }
+        AddPlaylistItems(menu, tracks);
+        AddListOrderItems(menu, tracks); // папка и плейлист: свой порядок, в начало / в конец, перенести (0.22.0)
         menu.Items.Add(new Separator());
         AddItem(menu, OperatingSystem.IsWindows() ? L.T("Показать в Проводнике") : L.T("Показать в Finder"),
             () => Reveal(first.AudioPath), enabled: !first.IsMissing);
         AddItem(menu, L.T("Копировать путь"), () => _ = Clipboard?.SetTextAsync(string.Join(Environment.NewLine, tracks.Select(t => t.FilePath))));
         menu.Items.Add(new Separator());
-        AddItem(menu, tracks.Count == 1 ? L.T("Удалить из медиатеки…") : L.F("Удалить из медиатеки ({0})…", tracks.Count),
-            () => _ = RemoveTracksAsync(tracks));
-        AddItem(menu, L.T("Переместить в Корзину…"), () => _ = MoveToTrashAsync(tracks), enabled: tracks.Any(t => !t.IsMissing));
+        // Три уровня удаления по порядку, как на Mac: из плейлиста → из медиатеки → в Корзину.
+        AddRemoveFromPlaylistItem(menu);
+        AddItem(menu, L.T("Удалить из медиатеки…"), () => _ = RemoveTracksAsync(tracks));
+        AddItem(menu, L.T("Переместить в Корзину…"), () => _ = MoveToTrashAsync(tracks), enabled: playable.Count > 0);
         if (_source is TrackSource.Missing)
             AddItem(menu, L.T("Убрать все ненайденные…"), () => _ = RemoveMissingAsync());
     }
@@ -859,7 +874,13 @@ public partial class MainWindow
     {
         menu.Items.Clear();
         if (FolderTree.SelectedItem is not SidebarNode node || node.FolderPathOnDisk is not { } path) return;
-        AddPinItem(menu, node);
+        if (PickedRootFolders() is { Count: > 1 } picked)
+        {
+            AddMoveItems(menu);
+            menu.Items.Add(new Separator());
+            AddItem(menu, L.F("Убрать выбранные папки ({0})…", picked.Count), () => _ = RemoveFoldersAsync(picked));
+            return;
+        }
         if (node.FolderId is { } folderId)
             AddItem(menu, L.T("Проверить папку"), () => _ = RescanAsync([folderId], L.T("меню")));
         if (node.Source is TrackSource.Folder(var rootId))
@@ -868,14 +889,17 @@ public partial class MainWindow
             enabled: !node.IsUnavailable);
         AddItem(menu, L.T("Нечитаемые файлы…"), () => _ = ShowUnreadableFilesAsync());
         menu.Items.Add(new Separator());
+        if (node.IsRootFolder) AddMoveItems(menu);
+        AddPinItem(menu, node);
+        if (node.IsRootFolder) AddFolderSortItems(menu);
+        menu.Items.Add(new Separator());
         if (node.IsRootFolder && node.FolderId is { } id)
         {
-            AddItem(menu, L.T("Убрать папку из медиатеки…"), () => _ = RemoveFolderAsync(id, node.Title));
+            AddItem(menu, L.T("Убрать из медиатеки…"), () => _ = RemoveFolderAsync(id, node.Title));
             AddRemoveFoldersItems(menu, id);
         }
         else
             AddItem(menu, L.T("Исключить из медиатеки…"), () => _ = ExcludeAsync(path, node.Title));
-        if (node.IsRootFolder) AddFolderSortItems(menu);
         if (node.IsRootFolder) _ = AddExclusionsAsync(menu, path);
     }
 
@@ -1013,9 +1037,11 @@ public partial class MainWindow
         var roots = RootFolders().Where(r => ids.Contains(r.Id)).ToList();
         if (roots.Count == 0) return;
         var tracks = roots.Sum(r => r.Tracks);
+        var all = roots.Count == RootFolders().Count;
+        var size = Plural(tracks, "трек", "трека", "треков");
         if (!confirmed && !await MessageWindow.Show(this, L.T("Убрать папки"),
-                L.F("Убрать из медиатеки все папки ({0}, {1})?\n\nФайлы на диске останутся. Избранное, рейтинг и история их треков пропадут. Перед удалением делается резервная копия медиатеки.",
-                    roots.Count, Plural(tracks, "трек", "трека", "треков")),
+                all ? L.F("Убрать из медиатеки все папки ({0}, {1})?\n\nФайлы на диске останутся. Избранное, рейтинг и история их треков пропадут. Перед удалением делается резервная копия медиатеки.", roots.Count, size)
+                    : L.F("Убрать из медиатеки выбранные папки ({0}, {1})?\n\nФайлы на диске останутся. Избранное, рейтинг и история их треков пропадут. Перед удалением делается резервная копия медиатеки.", roots.Count, size),
                 primary: L.T("Убрать"), secondary: L.T("Отмена"))) return;
         StatusText.Text = L.F("Убираю папки: {0}…", roots.Count);
         await WaitScanAsync();

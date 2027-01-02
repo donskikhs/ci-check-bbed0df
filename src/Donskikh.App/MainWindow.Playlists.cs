@@ -38,10 +38,17 @@ public partial class MainWindow
             AddPlaylistSortItems(menu);
             return;
         }
-        AddItem(menu, L.T("Играть"), () => PlayPlaylist(node));
-        AddPinItem(menu, node);
+        if (PickedPlaylists() is { Count: > 1 } picked)
+        {
+            AddMoveItems(menu);
+            menu.Items.Add(new Separator());
+            AddItem(menu, L.F("Удалить выбранные плейлисты ({0})…", picked.Count), () => _ = DeletePlaylistsAsync(picked));
+            return;
+        }
+        AddItem(menu, L.T("Воспроизвести"), () => PlayPlaylist(node));
         if (node.DJSource is { } dj)
         {
+            AddPinItem(menu, node);
             menu.Items.Add(new Separator());
             AddItem(menu, L.T("Синхронизировать снова"), () => _ = ResyncDJAsync(dj));
             AddItem(menu, L.T("Убрать раздел…"), () => _ = RemoveDJSectionAsync(dj));
@@ -50,34 +57,34 @@ public partial class MainWindow
         }
         AddArrangeItems((header, action, enabled) => AddItem(menu, header, action, enabled), id);
         menu.Items.Add(new Separator());
-        if (node.IsSmart) AddItem(menu, L.T("Изменить правила…"), () => _ = EditSmartAsync(id, node.Title));
-        AddItem(menu, L.T("Переименовать…"), () => _ = RenamePlaylistAsync(id, node.Title));
-        AddItem(menu, L.T("Новый вложенный плейлист…"), () => _ = CreatePlaylistAsync(id, []));
-        var move = new MenuItem { Header = L.T("Переместить в") };
-        var top = new MenuItem { Header = L.T("Верхний уровень"), IsEnabled = _playlists.FirstOrDefault(p => p.Id == id)?.ParentId != null };
-        top.Click += (_, _) => _ = ChangePlaylistsAsync(r => r.SetPlaylistParent(id, null));
-        move.Items.Add(top);
-        foreach (var p in _playlists.Where(p => p.Id != id && !p.IsSmart))
+        if (node.IsSmart)
         {
-            var item = new MenuItem { Header = p.Name };
-            var target = p.Id;
-            item.Click += async (_, _) =>
-            {
-                var ok = false;
-                await ChangePlaylistsAsync(r => ok = r.SetPlaylistParent(id, target));
-                if (!ok) StatusText.Text = L.T("Плейлист нельзя вложить в самого себя или в свой вложенный.");
-            };
-            move.Items.Add(item);
+            AddItem(menu, L.T("Изменить правила…"), () => _ = EditSmartAsync(id, node.Title));
+            AddItem(menu, L.T("Обновить"), () => _ = ReloadAsync());
         }
+        AddItem(menu, L.T("Переименовать…"), () => _ = RenamePlaylistAsync(id, node.Title));
+        AddItem(menu, L.T("Экспортировать в M3U8…"), () => _ = ExportM3UAsync(id, node.Title));
+        AddItem(menu, L.T("Экспортировать для DONSKIKH…"), () => _ = ExportPortableAsync(id, node.Title, share: false));
+        AddItem(menu, L.T("Отправить другу (без путей моего компьютера)…"), () => _ = ExportPortableAsync(id, node.Title, share: true));
+        menu.Items.Add(new Separator());
+        AddItem(menu, L.T("Новый вложенный плейлист…"), () => _ = CreatePlaylistAsync(id, []));
+        var parent = _playlists.FirstOrDefault(p => p.Id == id)?.ParentId;
+        var blocked = PlaylistSubtree(id); // в себя и в свои вложенные не вложить, а в нынешнем он уже лежит
+        var move = new MenuItem { Header = L.T("Вложить в") };
+        AddItem(move, L.T("Верхний уровень"), () => _ = ChangePlaylistsAsync(r => r.SetPlaylistParent(id, null)), enabled: parent != null);
+        var targets = PlaylistTargets(p => !blocked.Contains(p.Id) && p.Id != parent);
+        if (targets.Count > 0) move.Items.Add(new Separator());
+        foreach (var (target, path) in targets)
+            AddItem(move, path, () => _ = ChangePlaylistsAsync(r => r.SetPlaylistParent(id, target.Id)));
         menu.Items.Add(move);
         menu.Items.Add(new Separator());
-        AddItem(menu, L.T("Экспорт в M3U…"), () => _ = ExportM3UAsync(id, node.Title));
-        AddItem(menu, L.T("Экспорт для DONSKIKH (Mac и Windows)…"), () => _ = ExportPortableAsync(id, node.Title, share: false));
-        AddItem(menu, L.T("Отправить другу (без путей моего компьютера)…"), () => _ = ExportPortableAsync(id, node.Title, share: true));
+        AddMoveItems(menu);
+        AddPlaylistSortItems(menu);
+        menu.Items.Add(new Separator());
+        AddPinItem(menu, node);
         menu.Items.Add(new Separator());
         if (!node.IsSmart) AddItem(menu, L.T("Очистить плейлист…"), () => _ = ClearPlaylistAsync(id, node.Title), enabled: HasOwnTracks(id));
         AddItem(menu, L.T("Удалить плейлист…"), () => _ = DeletePlaylistAsync(id, node.Title));
-        AddPlaylistSortItems(menu);
     }
 
     private async void PlayPlaylist(SidebarNode node)
@@ -92,39 +99,37 @@ public partial class MainWindow
         LinkQueueToPanel(node.Source, rows, playable[0]); // очередь идёт за плейлистом и отсюда, а не только из таблицы
     }
 
-    /// <summary>Пункты меню трека «Добавить в плейлист» и «Убрать из плейлиста».</summary>
+    /// <summary>Пункты меню трека «Добавить в плейлист» и место в подпапках.</summary>
     private void AddPlaylistItems(ContextMenu menu, IReadOnlyList<Track> tracks)
     {
         var add = new MenuItem { Header = L.T("Добавить в плейлист") };
-        AddItem(add, L.T("Новый плейлист из выбранных…"), () => _ = CreatePlaylistAsync(null, tracks.Select(t => t.Id).ToList()));
-        var regular = _playlists.Where(p => !p.IsSmart).ToList();
-        if (regular.Count > 0) add.Items.Add(new Separator());
-        foreach (var p in regular)
-        {
-            var item = new MenuItem { Header = p.Name };
-            var id = p.Id;
-            item.Click += async (_, _) =>
-            {
-                await ChangePlaylistsAsync(r => r.AppendToPlaylist(id, tracks.Select(t => t.Id).ToList()));
-                StatusText.Text = L.F("В «{0}» добавлено: {1}.", p.Name, Plural(tracks.Count, "трек", "трека", "треков"));
-            };
-            add.Items.Add(item);
-        }
+        foreach (var (p, path) in PlaylistTargets())
+            AddItem(add, path, () => _ = GuardAsync(() => AddToPlaylistAsync(p.Id, tracks.Select(t => t.Id).ToList())));
+        if (add.Items.Count > 0) add.Items.Add(new Separator());
+        AddItem(add, L.T("Новый плейлист…"), () => _ = CreatePlaylistAsync(null, tracks.Select(t => t.Id).ToList()));
         menu.Items.Add(add);
 
-        if (_source is TrackSource.Playlist(var playlistId) && _playlists.FirstOrDefault(p => p.Id == playlistId) is { IsSmart: false })
-        {
-            var entries = TrackGrid.SelectedItems.OfType<TrackRow>().Where(r => r.EntryId != null).ToList();
-            AddItem(menu, entries.Count > 1 ? L.F("Убрать из плейлиста ({0})", entries.Count) : L.T("Убрать из плейлиста"),
-                () => _ = ChangePlaylistsAsync(r => r.RemovePlaylistEntries(entries.Select(e => e.EntryId!.Value).ToList())), enabled: entries.Count > 0);
-            AddSubfolderItems(menu, playlistId, entries);
-            var own = entries.Where(e => _rows.Any(x => x.EntryId == e.EntryId)).ToList();
-            if (own.Count == 1 && ShowsOwnOrder)
-            {
-                AddItem(menu, L.T("Переместить выше"), () => _ = MoveEntryAsync(own[0], -1), enabled: CanMoveEntry(own[0], -1));
-                AddItem(menu, L.T("Переместить ниже"), () => _ = MoveEntryAsync(own[0], 1), enabled: CanMoveEntry(own[0], 1));
-            }
-        }
+        if (_source is not TrackSource.Playlist(var playlistId) || IsSmartPlaylist(playlistId)) return;
+        var entries = SelectedEntries();
+        AddSubfolderItems(menu, playlistId, entries);
+        var own = entries.Where(e => _rows.Any(x => x.EntryId == e.EntryId)).ToList();
+        if (own.Count != 1 || !ShowsOwnOrder) return;
+        AddItem(menu, L.T("Переместить выше"), () => _ = MoveEntryAsync(own[0], -1), enabled: CanMoveEntry(own[0], -1));
+        AddItem(menu, L.T("Переместить ниже"), () => _ = MoveEntryAsync(own[0], 1), enabled: CanMoveEntry(own[0], 1));
+    }
+
+    /// <summary>Плейлист, чьи записи в таблице: открытый или тот, из которого открыт альбом.</summary>
+    private long? PlaylistOfRows => (_source is TrackSource.Album album ? album.Within : _source) is TrackSource.Playlist(var id) ? id : null;
+
+    private List<TrackRow> SelectedEntries() => TrackGrid.SelectedItems.OfType<TrackRow>().Where(r => r.EntryId != null).ToList();
+
+    /// <summary>«Удалить из плейлиста» — первым из трёх удалений; у умного серый: его состав — по правилам.</summary>
+    private void AddRemoveFromPlaylistItem(ContextMenu menu)
+    {
+        if (PlaylistOfRows is not { } playlistId) return;
+        var entries = SelectedEntries().Select(r => r.EntryId!.Value).ToList();
+        AddItem(menu, L.T("Удалить из плейлиста"), () => _ = ChangePlaylistsAsync(r => r.RemovePlaylistEntries(entries)),
+            enabled: entries.Count > 0 && !IsSmartPlaylist(playlistId));
     }
 
     /// <summary>Место строки среди записей её же плейлиста: в подпапке — среди строк подпапки.</summary>

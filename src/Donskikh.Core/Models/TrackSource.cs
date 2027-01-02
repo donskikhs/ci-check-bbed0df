@@ -15,9 +15,8 @@ public abstract record TrackSource
     public sealed record Playlist(long PlaylistId) : TrackSource;
     /// <summary>«Обзор»: сводка медиатеки (таблица не показывается).</summary>
     public sealed record Overview : TrackSource;
-    /// <summary>«Альбомы»: сетка обложек; <see cref="Album"/> — треки одного альбома списком.</summary>
-    public sealed record Albums : TrackSource;
-    public sealed record Album(string Key, string Title) : TrackSource;
+    /// <summary>Треки одного альбома из списка <paramref name="Within"/> («Альбомы» — вид этого списка).</summary>
+    public sealed record Album(string Key, string Title, TrackSource Within) : TrackSource;
     /// <summary>«Статистика»: страница прослушиваний в окне (таблица не показывается).</summary>
     public sealed record Statistics : TrackSource;
     /// <summary>«Все папки»: таблица папок медиатеки со статусом (таблица треков не показывается).</summary>

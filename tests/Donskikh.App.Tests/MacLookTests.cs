@@ -222,7 +222,8 @@ public sealed class MacLookTests : IDisposable
         window.RunMenuCommand("sortNone");
         Assert.DoesNotContain("on", window.SortButton.Classes);
         window.ShowAlbumsView();
-        await Until(() => window.SectionTitleText.Text == "Альбомы", "заголовок альбомов");
+        await Until(() => window.ShownAlbums.Count > 0 && window.AltView.IsVisible, "сетка альбомов");
+        Assert.Equal("Все треки", window.SectionTitleText.Text); // «Альбомы» — вид открытого списка, как на Mac
         window.Close();
     }
 
