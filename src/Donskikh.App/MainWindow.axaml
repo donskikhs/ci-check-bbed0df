@@ -213,7 +213,7 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <TreeView x:Name="FolderTree" Classes="sidebar" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    <TreeView x:Name="FolderTree" Classes="sidebar" SelectionMode="Multiple" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               SelectionChanged="OnFolderSelectionChanged">
                         <TreeView.ItemTemplate>
                             <TreeDataTemplate x:DataType="local:SidebarNode" ItemsSource="{Binding Children}">
@@ -243,7 +243,7 @@
                         </Button>
                     </DockPanel>
                     <StackPanel x:Name="PlaylistsSection">
-                    <TreeView x:Name="PlaylistTree" Classes="sidebar" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                    <TreeView x:Name="PlaylistTree" Classes="sidebar" SelectionMode="Multiple" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               SelectionChanged="OnPlaylistSelectionChanged">
                         <TreeView.ItemTemplate>
                             <TreeDataTemplate x:DataType="local:SidebarNode" ItemsSource="{Binding Children}">

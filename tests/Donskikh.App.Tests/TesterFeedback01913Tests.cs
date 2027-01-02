@@ -214,7 +214,7 @@ public sealed class TesterFeedback01913Tests : IDisposable
         window.Close();
     }
 
-    /// <summary>«Играть» в боковой панели: очередь связана с плейлистом, хотя прежняя связь осталась от другой очереди.</summary>
+    /// <summary>«Воспроизвести» в боковой панели: очередь связана с плейлистом, хотя прежняя связь осталась от другой очереди.</summary>
     [AvaloniaFact]
     public async Task PlaylistStartedFromTheSidebarLeadsTheQueue()
     {
@@ -222,7 +222,7 @@ public sealed class TesterFeedback01913Tests : IDisposable
         var menu = new ContextMenu();
         window.PlaylistTree.SelectedItem = ((IEnumerable<SidebarNode>)window.PlaylistTree.ItemsSource!).First(n => n.PlaylistId == pid);
         typeof(MainWindow).GetMethod("BuildPlaylistMenu", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance, [typeof(ContextMenu)])!.Invoke(window, [menu]);
-        Click(Item(menu, "Играть"));
+        Click(Item(menu, "Воспроизвести"));
         await Until(() => window.CurrentTrack?.Id == ids[0], "играет первый");
         Assert.Equal(pid, window.Player!.QueuePlaylistId);
         await window.AddToPlaylistAsync(pid, [ids[5]]);

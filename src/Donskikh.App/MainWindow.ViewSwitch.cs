@@ -1,30 +1,78 @@
 using Avalonia.Interactivity;
-using Donskikh.Core;
+using Avalonia.VisualTree;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
 using Donskikh.Core.Models;
 
 namespace Donskikh.App;
 
-/// <summary>Переключатель вида в шапке: «Список» или «Альбомы» (сетка альбомов медиатеки) — как на Mac.</summary>
+/// <summary>
+/// Переключатель вида в шапке: «Список» или «Альбомы» — как на Mac. «Альбомы» — альбомы того, что открыто (плейлиста,
+/// папки, «Всех треков»), пункт панели остаётся выбранным; щелчок по альбому показывает его треки списком.
+/// </summary>
 public partial class MainWindow
 {
-    internal readonly SidebarNode AlbumsNode = new("albums", L.T("Альбомы"), "IconAlbums", new TrackSource.Albums());
-    private SidebarNode? _beforeAlbums;
+    private const string AlbumsViewSettingKey = "win.albumsView";
+    private bool _albumsView;
+
+    /// <summary>Открыт список треков, а не страница («Обзор», «Статистика», «Все папки», «Загрузки»).</summary>
+    private bool IsTrackListOpen => _source is not (TrackSource.Overview or TrackSource.Statistics or TrackSource.AllFolders or TrackSource.Downloads);
+
+    /// <summary>Вместо таблицы показана сетка альбомов открытого списка.</summary>
+    internal bool AlbumsShown => _albumsView && IsTrackListOpen && _source is not TrackSource.Album;
+
+    private void SetupViewSwitch()
+    {
+        // Открыт альбом, а пункт панели прежний: щелчок по нему — назад ко всему списку (сам выбор при этом не меняется).
+        foreach (var list in new Control[] { LibraryList, FolderTree, PlaylistTree, PinnedList })
+            list.AddHandler(TappedEvent, (_, e) =>
+            {
+                if (_source is TrackSource.Album && e.KeyModifiers == KeyModifiers.None
+                    && (e.Source as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().Select(c => c.DataContext).OfType<SidebarNode>().FirstOrDefault()?.Key == _selectedKey)
+                    _ = CloseAlbumAsync();
+            }, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    private void SetAlbumsView(bool on)
+    {
+        if (_albumsView == on) return;
+        _albumsView = on;
+        if (_library != null) _ = _library.Run(r => r.SetSetting(AlbumsViewSettingKey, on ? "1" : "0"));
+    }
 
     internal void ShowAlbumsView()
     {
-        if (_source is not (TrackSource.Albums or TrackSource.Album))
-            _beforeAlbums = (LibraryList.SelectedItem ?? AllFoldersList.SelectedItem ?? FolderTree.SelectedItem ?? PlaylistTree.SelectedItem ?? PinnedList.SelectedItem) as SidebarNode;
-        _syncingSelection = true;
-        LibraryList.SelectedItem = AllFoldersList.SelectedItem = FolderTree.SelectedItem = PlaylistTree.SelectedItem = PinnedList.SelectedItem = null;
-        _syncingSelection = false;
-        _ = SelectAsync(AlbumsNode);
+        SetAlbumsView(true);
+        if (!IsTrackListOpen) { SelectSidebarKey("all"); return; } // у страницы альбомов нет
+        if (_source is TrackSource.Album) { _ = CloseAlbumAsync(); return; }
+        ApplyViewMode();
     }
 
     internal void ShowListView()
     {
-        if (_source is not (TrackSource.Albums or TrackSource.Album)) { SyncViewButtons(); return; }
-        var back = _beforeAlbums is { Source: not (TrackSource.Overview or TrackSource.Statistics or TrackSource.AllFolders or TrackSource.Downloads) } b ? b.Key : "all";
-        SelectSidebarKey(back);
+        SetAlbumsView(false);
+        if (_source is TrackSource.Album) { _ = CloseAlbumAsync(); return; }
+        ApplyViewMode();
+    }
+
+    private void ApplyViewMode()
+    {
+        SyncViewButtons();
+        UpdateListState();
+        UpdateAltView();
+    }
+
+    /// <summary>Из альбома — назад ко всему списку, из которого его открыли.</summary>
+    internal async Task CloseAlbumAsync()
+    {
+        if (_source is not TrackSource.Album album) return;
+        RememberSort();
+        _source = album.Within;
+        SyncViewButtons();
+        UpdateSectionTitle();
+        RestoreSort();
+        await LoadRowsAsync();
     }
 
     private void SelectSidebarKey(string key)
@@ -47,9 +95,8 @@ public partial class MainWindow
 
     private void SyncViewButtons()
     {
-        var albums = _source is TrackSource.Albums;
-        ViewAlbumsButton.IsChecked = albums;
-        ViewListButton.IsChecked = !albums && !SelectionViewOn;
+        ViewAlbumsButton.IsChecked = AlbumsShown;
+        ViewListButton.IsChecked = !AlbumsShown && !SelectionViewOn;
         if (_selectionToggle != null) _selectionToggle.IsChecked = SelectionViewOn;
     }
 

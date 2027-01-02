@@ -6,7 +6,7 @@
 ; Версию и папку программы можно задать снаружи (ISCC /DAppVersion=… /DSourceDir=…) — так облако собирает
 ; «следующую версию» для проверки обновления.
 #ifndef AppVersion
-#define AppVersion "0.19.18"
+#define AppVersion "0.19.19"
 #endif
 #ifndef SourceDir
 #define SourceDir "..\artifacts\win-x64"

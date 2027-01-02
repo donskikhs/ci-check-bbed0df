@@ -403,10 +403,11 @@ public sealed partial class LibraryRepository(LibraryDatabase db)
                 return InFolderOrder(folderId, FolderPath.Inside(path, all, t => t.FilePath));
             case TrackSource.Playlist(var playlistId):
                 return PlaylistRows(playlistId, all);
-            case TrackSource.Album(var key, _):
-                return all.Where(t => !string.IsNullOrWhiteSpace(t.Album) && Library.LibraryOverview.AlbumKey(t) == key)
-                    .OrderBy(t => t.DiscNumber ?? 0).ThenBy(t => t.TrackNumber ?? 0).ThenBy(t => t.FilePath, StringComparer.OrdinalIgnoreCase)
-                    .Select(t => new TrackRow(t)).ToList();
+            case TrackSource.Album(var key, _, var within):
+                return Rows(within, all).Where(r => !string.IsNullOrWhiteSpace(r.Track.Album) && Library.LibraryOverview.AlbumKey(r.Track) == key)
+                    .DistinctBy(r => r.Track.Id)
+                    .OrderBy(r => r.Track.DiscNumber ?? 0).ThenBy(r => r.Track.TrackNumber ?? 0).ThenBy(r => r.Track.FilePath, StringComparer.OrdinalIgnoreCase)
+                    .Select(r => new TrackRow(r.Track) { EntryId = r.EntryId }).ToList();
             default:
                 return [];
         }

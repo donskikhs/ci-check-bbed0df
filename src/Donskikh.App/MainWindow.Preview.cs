@@ -133,7 +133,7 @@ public partial class MainWindow
         if (_previewHost == null) return;
         EnsurePreviewHooked();
         var id = _player?.PreviewTrackId;
-        var track = id == null || SelectionViewOn || _source is TrackSource.Overview or TrackSource.Albums ? null
+        var track = id == null || SelectionViewOn || _source is TrackSource.Overview || AlbumsShown ? null
             : _visible.FirstOrDefault(r => r.Track.Id == id)?.Track;
         if (track == null)
         {

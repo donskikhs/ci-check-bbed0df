@@ -843,7 +843,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
             item.Click += (_, _) => action();
             parent.Items.Add(item);
         }
-        Add(menu, L.T("Играть"), () => Play(rows[0]), !rows[0].Track.IsMissing);
+        Add(menu, L.T("Воспроизвести"), () => Play(rows[0]), !rows[0].Track.IsMissing);
         Add(menu, L.T("Играть следующим"), () => _player.PlayNext(tracks));
         _main.AddAfterPlayingItem(menu, tracks.Any(t => !t.IsMissing), async into =>
         {
@@ -864,17 +864,17 @@ public sealed partial class CompactPlaylistPanel : DockPanel
             _main.AddArrangeItems((header, action, enabled) => Add(menu, header, action, enabled), open);
             if (ReferenceEquals(menu.Items[^1], separator)) menu.Items.Remove(separator); // умный плейлист не переставить
         }
-        var regular = _main.PlaylistsForPanel.Where(p => !p.IsSmart).ToList();
+        var regular = _main.PlaylistTargets();
         if (regular.Count > 0)
         {
             var add = new MenuItem { Header = L.T("Добавить в плейлист") };
-            foreach (var p in regular) Add(add, p.Name, () => _ = _main.AppendToPlaylistFromPanelAsync(p.Id, tracks));
+            foreach (var (p, path) in regular) Add(add, path, () => _ = _main.AppendToPlaylistFromPanelAsync(p.Id, tracks));
             menu.Items.Add(add);
         }
         if (CanRemove)
         {
             menu.Items.Add(new Separator());
-            Add(menu, _current.IsQueue ? L.T("Убрать из очереди") : L.T("Убрать из плейлиста"), RemoveSelected);
+            Add(menu, _current.IsQueue ? L.T("Убрать из очереди") : L.T("Удалить из плейлиста"), RemoveSelected);
         }
     }
 
@@ -899,7 +899,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
             item.Click += (_, _) => action();
             items.Add(item);
         }
-        Add(L.T("Играть"), () => _ = PlayPlaylistAsync(id));
+        Add(L.T("Воспроизвести"), () => _ = PlayPlaylistAsync(id));
         // Корень раздела Serato, rekordbox, Traktor… — то же, что в боковой панели: его состав и место ведёт синхронизация.
         if (_main.AddDJRootItems(id, (header, action) => Add(header, action))) return;
         _main.AddArrangeItems(Add, id);
@@ -911,7 +911,7 @@ public sealed partial class CompactPlaylistPanel : DockPanel
             Add(L.T("Переместить ниже"), () => _ = _main.MovePlaylistFromPanelAsync(id, order[place + 1]), place < order.Count - 1);
         }
         Add(L.T("Переименовать…"), () => _ = _main.RenamePlaylistFromPanelAsync(playlist));
-        Add(L.T("Экспорт в M3U…"), () => _ = _main.ExportPlaylistFromPanelAsync(playlist));
+        Add(L.T("Экспортировать в M3U8…"), () => _ = _main.ExportPlaylistFromPanelAsync(playlist));
         items.Add(new Separator());
         if (!playlist.IsSmart) Add(L.T("Очистить плейлист…"), () => _ = _main.ClearPlaylistAsync(id, playlist.Name, _owner), _main.HasOwnTracks(id));
         Add(L.T("Удалить плейлист…"), () => _ = _main.DeletePlaylistFromPanelAsync(playlist));

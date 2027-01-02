@@ -214,7 +214,7 @@ public partial class MainWindow
     private long? _selectedByWave;
     private bool _syncingSelectionList;
 
-    internal bool SelectionViewOn => _selectionView && _source is not (TrackSource.Overview or TrackSource.Albums);
+    internal bool SelectionViewOn => _selectionView && _source is not TrackSource.Overview && !AlbumsShown;
     internal ListBox? SelectionList => _selectionList;
     internal IReadOnlySet<long> StarredTracks => _starred;
 
@@ -249,6 +249,7 @@ public partial class MainWindow
 
     internal void SetSelectionView(bool on)
     {
+        if (on && AlbumsShown) ShowListView(); // вид один: «Отбор» вместо альбомов
         _selectionView = on;
         SyncViewButtons();
         if (_library != null) _ = _library.Run(r => r.SetSetting(SelectionViewSettingKey, on ? "1" : "0"));

@@ -188,7 +188,18 @@ public partial class MainWindow
             if (node is { FolderPathOnDisk: not null, IsUnavailable: false }) e.DragEffects = DragDropEffects.Copy;
         }
         // Переставить нельзя — бросить всё равно даём: тогда плеер объяснит причину, а не промолчит.
-        else if (sender == TrackGrid && ReorderBlockFor(inside) != null) e.DragEffects = DragDropEffects.Move;
+        else if (sender == TrackGrid && ReorderBlockFor(inside) != null)
+        {
+            e.DragEffects = DragDropEffects.Move;
+            var at = ListPlaceUnder(e);
+            if (UnderPlayingInList(inside!, at.Offset).Count > 0) ShowDropLine(at.Y); // сюда — «следующим», и в отсортированном
+        }
+        else if (sender == TrackGrid && OpenPlaylistToAdd() != null && (FolderDragOf(e) != null || ComesFromOutside(inside)))
+        {
+            // Папка из панели или треки очереди — в открытый плейлист, на это место (как на Mac).
+            e.DragEffects = DragDropEffects.Copy;
+            if (OpenPlaylistForDrop() != null) ShowDropLine(FileDropPlace(e).Y);
+        }
         else if (sender == TrackGrid && inside?.From is TrackSource.Folder or TrackSource.Subfolder && Equals(inside.From, _source))
         {
             if (ShowsOwnOrder) e.DragEffects = DragDropEffects.Move; // свой порядок папки
@@ -223,6 +234,8 @@ public partial class MainWindow
         if (FolderDragOf(e) is { } folderDrag)
         {
             if (sender == PlaylistTree && NodeUnder(e)?.PlaylistId is { } target && !IsSmartPlaylist(target)) await AddFolderToPlaylistAsync(folderDrag, target);
+            else if (sender == TrackGrid && OpenPlaylistToAdd() is { } shown)
+                await AddFolderToPlaylistAsync(folderDrag, OpenPlaylistForDrop() == null ? shown : place.Home ?? shown, OpenPlaylistForDrop() == null ? null : place.Before);
             return;
         }
         if (inside == null && paths.Count == 0)
@@ -253,15 +266,25 @@ public partial class MainWindow
             }
             else if (sender == TrackGrid && inside != null && ReorderBlockFor(inside) is { } block)
             {
-                var target = (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true)?.DataContext as TrackRow;
+                var at = ListPlaceUnder(e).Offset; // по линии: нижняя половина строки — уже под ней
+                if (IsDropOnOwnPlace(inside, DisplayedRows().ElementAtOrDefault(at))) return;
+                if (UnderPlayingInList(inside, at) is { Count: > 0 } next)
+                {
+                    // Прямо под играющий — значит, следующим: порядок списка при этом не меняется (как на Mac).
+                    _player?.MakeNext(next);
+                    StatusText.Text = L.F("Следующими играют: {0}.", Plural(next.Count, "трек", "трека", "треков"));
+                    return;
+                }
                 // Окно — после того как система закончит само перетаскивание.
-                if (!IsDropOnOwnPlace(inside, target)) Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ExplainReorderBlockAsync(block));
+                Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ExplainReorderBlockAsync(block));
             }
             else if (sender == TrackGrid && inside?.From is TrackSource.Folder or TrackSource.Subfolder && Equals(inside.From, _source) && ShowsOwnOrder)
             {
                 var target = (e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true)?.DataContext as TrackRow;
                 var offset = target == null ? _rows.Count : _rows.ToList().FindIndex(r => r.Track.Id == target.Track.Id);
+                var next = IsDropOnOwnPlace(inside, target) ? [] : UnderPlayingInList(inside, target == null ? int.MaxValue : DisplayedRows().IndexOf(target));
                 await DropInFolderAsync(inside.TrackIds, Math.Max(0, offset));
+                if (next.Count > 0) _player?.MakeNext(next);
             }
             else if (sender == QueueList)
             {
@@ -288,6 +311,11 @@ public partial class MainWindow
                 var next = DroppedUnderPlaying(_rows.ToList(), moved.EntryIds, Math.Max(0, offset));
                 await ChangePlaylistsAsync(r => r.MovePlaylistEntries(current, moved.EntryIds, Math.Max(0, offset)));
                 if (next.Count > 0) _player?.MakeNext(next);
+            }
+            else if (sender == TrackGrid && ComesFromOutside(inside) && OpenPlaylistToAdd() is { } added)
+            {
+                var own = OpenPlaylistForDrop() != null;
+                await AddToPlaylistAsync(own ? place.Home ?? added : added, inside!.TrackIds, own ? place.Before : null);
             }
             else if (inside == null && paths.Count > 0)
             {
@@ -322,6 +350,36 @@ public partial class MainWindow
     /// <summary>Открытый обычный плейлист в своём порядке; при сортировке у места нет смысла — null.</summary>
     private long? OpenPlaylistForDrop() =>
         _source is TrackSource.Playlist(var id) && !IsSmartPlaylist(id) && ShowsOwnOrder ? id : null;
+
+    /// <summary>Открытый обычный плейлист — в него можно добавлять и при сортировке (тогда в конец).</summary>
+    private long? OpenPlaylistToAdd() => _source is TrackSource.Playlist(var id) && !IsSmartPlaylist(id) ? id : null;
+
+    /// <summary>Треки не из открытого списка: из очереди или другого списка.</summary>
+    private bool ComesFromOutside(TrackDrag? inside) => inside != null && (inside.QueueIndexes.Count > 0 || !Equals(inside.From, _source));
+
+    /// <summary>Место под мышью в показанном списке: перед какой строкой (число строк — в конец) и где линия.</summary>
+    private (int Offset, double? Y) ListPlaceUnder(DragEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is not { DataContext: TrackRow target } row) return (int.MaxValue, null);
+        var top = row.TranslatePoint(default, TrackGrid)?.Y ?? 0;
+        var after = e.GetPosition(row).Y >= row.Bounds.Height / 2;
+        return (DisplayedRows().IndexOf(target) + (after ? 1 : 0), after ? top + row.Bounds.Height : top);
+    }
+
+    /// <summary>Перенос внутри открытого списка — любого, и отсортированного, и папки — прямо под играющий трек: эти треки; иначе пусто.</summary>
+    internal List<Track> UnderPlayingInList(TrackDrag inside, int offset)
+    {
+        if (_player?.CurrentTrack is not { } playing) return [];
+        var rows = DisplayedRows();
+        var entries = inside.EntryIds.ToHashSet();
+        var tracks = inside.TrackIds.ToHashSet();
+        bool Moved(TrackRow r) => entries.Count > 0 ? r.EntryId is { } e && entries.Contains(e) : tracks.Contains(r.Track.Id);
+        var above = Math.Min(offset, rows.Count) - 1;
+        while (above >= 0 && Moved(rows[above])) above--;
+        if (above < 0 || rows[above].Track.Id != playing.Id) return [];
+        var moving = rows.Where(r => Moved(r) && r.Track.Id != playing.Id).ToList();
+        return moving.Select(r => r.Track).Where(t => !t.IsMissing).DistinctBy(t => t.Id).ToList();
+    }
 
     /// <summary>Перед какой записью встанет брошенное (null — в конец), в какой подпапке и где показать линию.</summary>
     internal (long? Before, double? Y, long? Home) FileDropPlace(DragEventArgs e)

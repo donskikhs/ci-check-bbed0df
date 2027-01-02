@@ -184,15 +184,18 @@ public partial class MainWindow
             menu.Items.Clear();
             var paths = Selected();
             if (paths.Count == 0) return;
-            AddItem(menu, L.T("Играть"), () => _ = _main.PlayDownloadedAsync(paths));
+            AddItem(menu, L.T("Воспроизвести"), () => _ = _main.PlayDownloadedAsync(paths));
             AddItem(menu, L.T("Играть следующим"), () => _ = _main.QueueDownloadedAsync(paths, next: true));
             _main.AddAfterPlayingItem(menu, true, async into => await _main.PlaceAfterPlayingAsync((await _main.ImportedAsync(paths)).Select(t => t.Id).ToList(), into));
             AddItem(menu, L.T("В конец очереди"), () => _ = _main.QueueDownloadedAsync(paths, next: false));
             menu.Items.Add(new Separator());
             var add = new MenuItem { Header = L.T("Добавить в плейлист") };
             AddItem(add, L.T("Новый плейлист из выбранных…"), () => _ = _main.DownloadedToPlaylistAsync(paths, null));
-            if (_main.RegularPlaylists.Count > 0) add.Items.Add(new Separator());
-            foreach (var p in _main.RegularPlaylists) AddItem(add, p.Name, () => _ = _main.DownloadedToPlaylistAsync(paths, p.Id));
+            if (_main.PlaylistTargets() is { Count: > 0 } targets)
+            {
+                add.Items.Add(new Separator());
+                foreach (var (p, path) in targets) AddItem(add, path, () => _ = _main.DownloadedToPlaylistAsync(paths, p.Id));
+            }
             menu.Items.Add(add);
             menu.Items.Add(new Separator());
             AddItem(menu, OperatingSystem.IsWindows() ? L.T("Показать в Проводнике") : L.T("Показать в Finder"), () => RevealFile(paths[0]));

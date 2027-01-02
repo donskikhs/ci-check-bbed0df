@@ -238,7 +238,7 @@ public sealed class TrashWindowTests : IDisposable
         grid.SelectedItem = window.VisibleRows[0];
         grid.Focus();
         Dispatcher.UIThread.RunJobs();
-        foreach (var modifiers in new[] { RawInputModifiers.Control, RawInputModifiers.Shift, RawInputModifiers.Control | RawInputModifiers.Shift, RawInputModifiers.Alt })
+        foreach (var modifiers in new[] { RawInputModifiers.Control, RawInputModifiers.Shift, RawInputModifiers.Control | RawInputModifiers.Shift })
         {
             window.KeyPress(Key.Delete, modifiers, PhysicalKey.Delete, null);
             window.KeyPress(Key.Back, modifiers, PhysicalKey.Backspace, null);
@@ -247,6 +247,12 @@ public sealed class TrashWindowTests : IDisposable
         await Task.Delay(200);
         Assert.Empty(window.OwnedWindows);
         Assert.Empty(_trash.Moved);
+        window.KeyPress(Key.Delete, RawInputModifiers.Alt, PhysicalKey.Delete, null); // ⌥⌫ на Mac: из медиатеки, с вопросом
+        var removal = await DialogAsync(window);
+        Assert.NotEqual(L.T("Переместить в Корзину"), removal.Title);
+        Press(removal, "Отмена");
+        await Task.Delay(50);
+        Assert.Equal(2, window.VisibleRows.Count);
         command.Run();
         var dialog = await DialogAsync(window);
         Assert.Equal(L.T("Переместить в Корзину"), dialog.Title);

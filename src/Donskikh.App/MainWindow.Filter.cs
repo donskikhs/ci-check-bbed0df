@@ -143,7 +143,7 @@ public partial class MainWindow
 
     /// <summary>Кнопка «Искать во всей медиатеке» — при набранном запросе в любом списке, кроме самих «Всех треков».</summary>
     internal static bool OffersSearchEverywhere(TrackSource source, string? query) =>
-        source is not (TrackSource.AllTracks or TrackSource.Overview or TrackSource.Albums) && TrackSearch.Tokens(query ?? "").Any();
+        source is not (TrackSource.AllTracks or TrackSource.Overview) && TrackSearch.Tokens(query ?? "").Any();
 
     /// <summary>«Искать во всей медиатеке»: тот же запрос во «Всех треках», без фильтра формата (как на Mac).</summary>
     internal void SearchEverywhere()
@@ -153,7 +153,11 @@ public partial class MainWindow
         if ((LibraryList.ItemsSource as IEnumerable<SidebarNode>)?.FirstOrDefault(n => n.Key == "all") is { } all)
         {
             _keepSearch = true;
-            try { LibraryList.SelectedItem = all; }
+            try
+            {
+                if (ReferenceEquals(LibraryList.SelectedItem, all)) _ = CloseAlbumAsync(); // искали в альбоме из «Всех треков»
+                LibraryList.SelectedItem = all;
+            }
             finally { _keepSearch = false; }
         }
         else ApplyView();
@@ -164,7 +168,7 @@ public partial class MainWindow
     {
         if (_topBars == null || _emptyHost == null) return;
         var query = SearchBox?.Text?.Trim() ?? "";
-        var trackSource = _source is not (TrackSource.Overview or TrackSource.Albums);
+        var trackSource = _source is not TrackSource.Overview && !AlbumsShown;
         var everywhere = trackSource && OffersSearchEverywhere(_source, query);
         var filtered = TrackSearch.Tokens(query).Any() || _formatFilter != null;
 

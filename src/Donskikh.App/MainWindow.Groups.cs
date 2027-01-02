@@ -201,7 +201,7 @@ public partial class MainWindow
         if (_playlists.FirstOrDefault(p => p.Id == id) is not { } folder) return false;
         menu.Items.Clear();
         if (Find(PlaylistTree.ItemsSource as IEnumerable<SidebarNode> ?? [], $"playlist:{id}") is { } node)
-            AddItem(menu, L.T("Играть"), () => PlayPlaylist(node), enabled: node.Count > 0);
+            AddItem(menu, L.T("Воспроизвести"), () => PlayPlaylist(node), enabled: node.Count > 0);
         AddItem(menu, L.T("Переименовать…"), () => _ = RenamePlaylistAsync(id, folder.Name));
         menu.Items.Add(new Separator());
         AddItem(menu, L.T("Убрать подпапку, треки оставить"), () => _ = DissolveSubfolderAsync(root, id));

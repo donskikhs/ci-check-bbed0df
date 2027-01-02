@@ -7424,6 +7424,17 @@
   "tr": "Sıradaki: {0}",
   "zh-Hans": "下一首：{0}"
  },
+ "Следующими играют: {0}.": {
+  "de": "Als Nächstes: {0}.",
+  "en": "Playing next: {0}.",
+  "es": "A continuación suenan: {0}.",
+  "fr": "À suivre : {0}.",
+  "ja": "次に再生：{0}。",
+  "ko": "다음 재생: {0}.",
+  "pt": "A seguir: {0}.",
+  "tr": "Sırada: {0}.",
+  "zh-Hans": "接下来播放：{0}。"
+ },
  "Сменить цвет": {
   "de": "Farbe ändern",
   "en": "Change color",
@@ -8326,6 +8337,17 @@
   "tr": "“{0}” çalma listesindeki tüm parçalar kaldırılsın mı?\n\nParçalar kitaplıkta kalır. Oynatıcı önce kitaplığın yedeğini alır.",
   "zh-Hans": "要从播放列表“{0}”中移除所有曲目吗？\n\n曲目仍保留在媒体库中。清空前播放器会备份媒体库。"
  },
+ "Убрать выбранные папки ({0})…": {
+  "de": "Ausgewählte Ordner entfernen ({0})…",
+  "en": "Remove Selected Folders ({0})…",
+  "es": "Quitar carpetas seleccionadas ({0})…",
+  "fr": "Retirer les dossiers sélectionnés ({0})…",
+  "ja": "選択したフォルダを取り除く（{0}）…",
+  "ko": "선택한 폴더 제거 ({0})…",
+  "pt": "Remover pastas selecionadas ({0})…",
+  "tr": "Seçili klasörleri kaldır ({0})…",
+  "zh-Hans": "移除所选文件夹（{0}）…"
+ },
  "Убрать из «{0}» его собственные треки?\n\nВложенные плейлисты ({1}) останутся как есть. Треки останутся в медиатеке. Перед очисткой плеер сохранит резервную копию медиатеки.": {
   "de": "Die eigenen Titel von „{0}“ entfernen?\n\nVerschachtelte Playlists ({1}) bleiben unverändert. Die Titel bleiben in der Mediathek. Vorher sichert der Player die Mediathek.",
   "en": "Remove the tracks that belong to “{0}” itself?\n\nNested playlists ({1}) stay as they are. The tracks stay in the library. The player will back up the library first.",
@@ -8380,6 +8402,17 @@
   "pt": "Remover todas as pastas da biblioteca ({0}, {1})?\n\nOs arquivos no disco permanecem. Favoritos, avaliações e histórico das faixas serão perdidos. Antes é feito um backup da biblioteca.",
   "tr": "Tüm klasörler kitaplıktan kaldırılsın mı ({0}, {1})?\n\nDiskteki dosyalar kalır. Parçaların favorileri, puanları ve geçmişi silinir. Önce kitaplığın yedeği alınır.",
   "zh-Hans": "从媒体库中移除所有文件夹（{0}，{1}）？\n\n磁盘上的文件保留。其曲目的收藏、评分和历史将丢失。移除前会备份媒体库。"
+ },
+ "Убрать из медиатеки выбранные папки ({0}, {1})?\n\nФайлы на диске останутся. Избранное, рейтинг и история их треков пропадут. Перед удалением делается резервная копия медиатеки.": {
+  "de": "Ausgewählte Ordner ({0}, {1}) aus der Mediathek entfernen?\n\nDie Dateien bleiben auf der Festplatte. Favoriten, Bewertungen und Verlauf ihrer Titel gehen verloren. Vorher wird die Mediathek gesichert.",
+  "en": "Remove the selected folders ({0}, {1}) from the library?\n\nThe files stay on disk. Favorites, ratings and history of their tracks will be lost. A library backup is made first.",
+  "es": "¿Quitar de la biblioteca las carpetas seleccionadas ({0}, {1})?\n\nLos archivos permanecen en el disco. Se perderán los favoritos, las valoraciones y el historial de sus pistas. Antes se hace una copia de seguridad de la biblioteca.",
+  "fr": "Retirer de la bibliothèque les dossiers sélectionnés ({0}, {1}) ?\n\nLes fichiers restent sur le disque. Les favoris, les notes et l’historique de leurs pistes seront perdus. Une sauvegarde de la bibliothèque est faite avant.",
+  "ja": "選択したフォルダ（{0}、{1}）をライブラリから取り除きますか？\n\nファイルはディスクに残ります。曲のお気に入り、評価、履歴は失われます。事前にライブラリのバックアップを作成します。",
+  "ko": "선택한 폴더({0}, {1})를 보관함에서 제거할까요?\n\n파일은 디스크에 남습니다. 해당 트랙의 즐겨찾기, 평점, 기록은 사라집니다. 제거 전에 보관함을 백업합니다.",
+  "pt": "Remover as pastas selecionadas ({0}, {1}) da biblioteca?\n\nOs arquivos permanecem no disco. Favoritos, avaliações e histórico das faixas serão perdidos. Antes é feita uma cópia de segurança da biblioteca.",
+  "tr": "Seçili klasörler ({0}, {1}) kitaplıktan kaldırılsın mı?\n\nDosyalar diskte kalır. Parçaların favorileri, puanları ve geçmişi kaybolur. Önce kitaplığın yedeği alınır.",
+  "zh-Hans": "从媒体库移除所选文件夹（{0}，{1}）？\n\n磁盘上的文件会保留。这些曲目的收藏、评分和历史将丢失。移除前会备份媒体库。"
  },
  "Убрать из очереди ({0})": {
   "de": "Aus Warteschlange entfernen ({0})",
@@ -8567,6 +8600,39 @@
   "pt": "Remover “{0}” da biblioteca?\n\nO registo será removido da biblioteca e das playlists. O ficheiro fica no disco e a faixa não volta ao verificar a pasta. Para restaurar — Biblioteca → Removidos manualmente…",
   "tr": "“{0}” arşivden silinsin mi?\n\nKayıt arşivden ve çalma listelerinden silinecek. Dosya diskte kalır, klasör denetlendiğinde parça geri gelmez. Geri almak için — Arşiv → Elle kaldırılanlar…",
   "zh-Hans": "要从资料库中删除“{0}”吗？\n\n该条目将从资料库和播放列表中删除。磁盘上的文件会保留，检查文件夹时该曲目不会再出现。恢复 —「资料库」→「手动移除的…」。"
+ },
+ "Удалить выбранные плейлисты ({0}) вместе с вложенными ({1})?\n\nТреки останутся в медиатеке. Перед удалением плеер сохранит резервную копию медиатеки.": {
+  "de": "Ausgewählte Playlists ({0}) samt untergeordneten ({1}) löschen?\n\nDie Titel bleiben in der Mediathek. Vorher wird die Mediathek gesichert.",
+  "en": "Delete the selected playlists ({0}) and those nested in them ({1})?\n\nThe tracks stay in the library. A library backup is made first.",
+  "es": "¿Eliminar las listas seleccionadas ({0}) y las anidadas ({1})?\n\nLas pistas permanecen en la biblioteca. Antes se hace una copia de seguridad.",
+  "fr": "Supprimer les playlists sélectionnées ({0}) et celles qu’elles contiennent ({1}) ?\n\nLes pistes restent dans la bibliothèque. Une sauvegarde est faite avant.",
+  "ja": "選択したプレイリスト（{0}）と中のプレイリスト（{1}）を削除しますか？\n\n曲はライブラリに残ります。事前にライブラリのバックアップを作成します。",
+  "ko": "선택한 재생목록({0})과 하위 재생목록({1})을 삭제할까요?\n\n트랙은 보관함에 남습니다. 삭제 전에 보관함을 백업합니다.",
+  "pt": "Excluir as playlists selecionadas ({0}) e as aninhadas ({1})?\n\nAs faixas permanecem na biblioteca. Antes é feita uma cópia de segurança.",
+  "tr": "Seçili çalma listeleri ({0}) ve içindekiler ({1}) silinsin mi?\n\nParçalar kitaplıkta kalır. Önce kitaplığın yedeği alınır.",
+  "zh-Hans": "删除所选播放列表（{0}）及其嵌套列表（{1}）？\n\n曲目会保留在媒体库中。删除前会备份媒体库。"
+ },
+ "Удалить выбранные плейлисты ({0})?\n\nТреки останутся в медиатеке. Перед удалением плеер сохранит резервную копию медиатеки.": {
+  "de": "Ausgewählte Playlists ({0}) löschen?\n\nDie Titel bleiben in der Mediathek. Vorher wird die Mediathek gesichert.",
+  "en": "Delete the selected playlists ({0})?\n\nThe tracks stay in the library. A library backup is made first.",
+  "es": "¿Eliminar las listas seleccionadas ({0})?\n\nLas pistas permanecen en la biblioteca. Antes se hace una copia de seguridad.",
+  "fr": "Supprimer les playlists sélectionnées ({0}) ?\n\nLes pistes restent dans la bibliothèque. Une sauvegarde est faite avant.",
+  "ja": "選択したプレイリスト（{0}）を削除しますか？\n\n曲はライブラリに残ります。事前にライブラリのバックアップを作成します。",
+  "ko": "선택한 재생목록({0})을 삭제할까요?\n\n트랙은 보관함에 남습니다. 삭제 전에 보관함을 백업합니다.",
+  "pt": "Excluir as playlists selecionadas ({0})?\n\nAs faixas permanecem na biblioteca. Antes é feita uma cópia de segurança.",
+  "tr": "Seçili çalma listeleri ({0}) silinsin mi?\n\nParçalar kitaplıkta kalır. Önce kitaplığın yedeği alınır.",
+  "zh-Hans": "删除所选播放列表（{0}）？\n\n曲目会保留在媒体库中。删除前会备份媒体库。"
+ },
+ "Удалить выбранные плейлисты ({0})…": {
+  "de": "Ausgewählte Playlists löschen ({0})…",
+  "en": "Delete Selected Playlists ({0})…",
+  "es": "Eliminar listas seleccionadas ({0})…",
+  "fr": "Supprimer les playlists sélectionnées ({0})…",
+  "ja": "選択したプレイリストを削除（{0}）…",
+  "ko": "선택한 재생목록 삭제 ({0})…",
+  "pt": "Excluir playlists selecionadas ({0})…",
+  "tr": "Seçili çalma listelerini sil ({0})…",
+  "zh-Hans": "删除所选播放列表（{0}）…"
  },
  "Удалить из медиатеки ({0})…": {
   "de": "Aus der Mediathek löschen ({0})…",

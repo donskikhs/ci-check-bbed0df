@@ -28,8 +28,19 @@ public partial class MainWindow
 
     private void UpdateAltView()
     {
+        SyncViewButtons(); // и после запуска, когда вид восстановлен из настроек
         switch (_source)
         {
+            case var _ when AlbumsShown:
+                // Перечитывание медиатеки (анализ, громкость) не перестраивает сетку, если альбомы те же — не сбивается
+                // прокрутка и не грузятся заново обложки.
+                var albums = LibraryOverview.AlbumGroups(_visible.Select(r => r.Track).DistinctBy(t => t.Id).ToList()); // с учётом поиска и фильтра
+                var signature = string.Join('\n', albums.Select(a => a.Key + "\u0002" + a.TrackCount + "\u0002" + a.Representative.AudioPath));
+                if (signature == _albumSignature && AltView.Content != null) break;
+                _artCts?.Cancel();
+                _albumSignature = signature;
+                AltView.Content = BuildAlbumGrid(albums);
+                break;
             case TrackSource.Overview:
                 _artCts?.Cancel();
                 _albumSignature = null;
@@ -50,16 +61,6 @@ public partial class MainWindow
                 _albumSignature = null;
                 if (AltView.Content is not StatisticsView) AltView.Content = BuildStatistics();
                 break;
-            case TrackSource.Albums:
-                // Перечитывание медиатеки (анализ, громкость) не перестраивает сетку, если альбомы те же — не сбивается
-                // прокрутка и не грузятся заново обложки.
-                var albums = AlbumGroupsFiltered();
-                var signature = string.Join('\n', albums.Select(a => a.Key + "\u0002" + a.TrackCount + "\u0002" + a.Representative.AudioPath));
-                if (signature == _albumSignature && AltView.Content != null) break;
-                _artCts?.Cancel();
-                _albumSignature = signature;
-                AltView.Content = BuildAlbumGrid(albums);
-                break;
             default:
                 _artCts?.Cancel();
                 _albumSignature = null;
@@ -68,7 +69,7 @@ public partial class MainWindow
         }
         AltView.IsVisible = AltView.Content != null;
         TrackGrid.IsVisible = !AltView.IsVisible;
-        if (_source is TrackSource.Album(_, var title)) StatusText.Text = L.F("Альбом «{0}»", title);
+        if (_source is TrackSource.Album(_, var title, _)) StatusText.Text = L.F("Альбом «{0}»", title);
     }
 
     // ── Обзор ─────────────────────────────────────────────────────────────────
@@ -274,16 +275,6 @@ public partial class MainWindow
         return (card, Math.Max(60, card - padding));
     }
 
-    /// <summary>Альбомы с учётом строки поиска (по названию альбома и исполнителю).</summary>
-    private IReadOnlyList<AlbumGroup> AlbumGroupsFiltered()
-    {
-        var albums = LibraryOverview.AlbumGroups(_all);
-        var query = SearchBox?.Text?.Trim();
-        if (string.IsNullOrEmpty(query)) return albums;
-        var words = Normalize(query).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return albums.Where(a => Normalize(a.Title + " " + a.Artist) is var text && words.All(w => text.Contains(w, StringComparison.Ordinal))).ToList();
-    }
-
     /// <summary>Обложки — в фоне, по порядку, по две за раз; уход из раздела отменяет загрузку.</summary>
     private static async Task LoadAlbumArtAsync(IReadOnlyList<(Image Image, AlbumGroup Album)> cards, CancellationToken ct)
     {
@@ -307,17 +298,22 @@ public partial class MainWindow
         catch (OperationCanceledException) { }
     }
 
+    /// <summary>Альбом списком: его треки из открытого списка (на Mac — фильтр по альбому); пункт панели остаётся выбранным.</summary>
     internal async Task OpenAlbumAsync(AlbumGroup album)
     {
         _artCts?.Cancel();
-        _source = new TrackSource.Album(album.Key, album.Title);
-        SortBox.SelectedIndex = 0;
+        RememberSort();
+        SetAlbumsView(false);
+        _source = new TrackSource.Album(album.Key, album.Title, _source is TrackSource.Album open ? open.Within : _source);
+        SyncViewButtons();
+        UpdateSectionTitle();
+        RestoreSort();
         await LoadRowsAsync();
     }
 
     private void PlayAlbum(AlbumGroup album)
     {
-        var tracks = _all.Where(t => !string.IsNullOrWhiteSpace(t.Album) && LibraryOverview.AlbumKey(t) == album.Key)
+        var tracks = _rows.Select(r => r.Track).DistinctBy(t => t.Id).Where(t => !t.IsMissing && !string.IsNullOrWhiteSpace(t.Album) && LibraryOverview.AlbumKey(t) == album.Key)
             .OrderBy(t => t.DiscNumber ?? 0).ThenBy(t => t.TrackNumber ?? 0).ToList();
         if (tracks.Count > 0) _player?.PlayList(tracks, 0);
     }

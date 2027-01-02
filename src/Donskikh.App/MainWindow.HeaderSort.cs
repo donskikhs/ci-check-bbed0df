@@ -38,7 +38,7 @@ public partial class MainWindow
         var next = HeaderSort.Apply(CurrentHeaderSort(), path, ctrl, shift);
         view.SortDescriptions.Clear();
         foreach (var key in next)
-            view.SortDescriptions.Add(DataGridSortDescription.FromPath(key.Column, key.Ascending ? ListSortDirection.Ascending : ListSortDirection.Descending));
+            view.SortDescriptions.Add(new ListSortDescription(key.Column, key.Ascending));
         UpdateCounts();
         UpdateListState();
     }
