@@ -18,6 +18,8 @@ public sealed record IncomingWave(float[] Levels, double Progress, double Mix)
 internal sealed class WaveBars
 {
     private const double BarWidth = 2, BarGap = 1;
+    /// <summary>Громкие места выше тихих заметнее (Mac <c>WaveformScrubber.contrast</c>).</summary>
+    private const double Contrast = 1.8;
     private StreamGeometry? _bars;
     private float[]? _levels;
     private Size _size;
@@ -38,7 +40,7 @@ internal sealed class WaveBars
         {
             for (var i = 0; i < count; i++)
             {
-                var barH = Math.Max(1.5, bars[i] * (h - inset));
+                var barH = Math.Max(1.5, Math.Pow(bars[i], Contrast) * (h - inset));
                 var r = new Rect(i * step, h / 2 - barH / 2, Math.Max(1, step - BarGap), barH);
                 g.BeginFigure(r.TopLeft, true);
                 g.LineTo(r.TopRight);

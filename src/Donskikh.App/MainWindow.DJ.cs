@@ -34,6 +34,7 @@ public partial class MainWindow
         if (show && _cuePads == null)
         {
             _cuePads = new CuePadsPanel(_player, (title, value) => InputWindow.Ask(this, title, L.T("Имя:"), value, L.T("Сохранить")));
+            _cuePads.Fit(PlayerBar.Bounds.Width);
             // Узкое окно: панель меток прокручивается вбок, а не обрезается (сохранённые петли были не видны).
             CuePadsHost.Child = new ScrollViewer
             {

@@ -25,12 +25,6 @@ public partial class MainWindow
 
     private void SetupPreviewUi()
     {
-        var hover = new Style(x => x.OfType<DataGridRow>().Class(":pointerover").Descendant().OfType<Button>().Class("rowListen"));
-        hover.Setters.Add(new Setter(OpacityProperty, 1.0));
-        var on = new Style(x => x.OfType<Button>().Class("rowListen").Class("on"));
-        on.Setters.Add(new Setter(OpacityProperty, 1.0));
-        TrackGrid.Styles.Add(hover);
-        TrackGrid.Styles.Add(on);
         _previewTimer.Tick += (_, _) => OnPreviewTick();
     }
 
@@ -50,7 +44,7 @@ public partial class MainWindow
         var button = new Button
         {
             Classes = { "rowListen" }, Width = 20, Height = 20, Padding = new Thickness(0), Margin = new Thickness(0, 0, 4, 0),
-            Focusable = false, Opacity = 0, Background = Brushes.Transparent, BorderThickness = new Thickness(0),
+            Focusable = false, Background = Brushes.Transparent, BorderThickness = new Thickness(0),
             VerticalAlignment = VerticalAlignment.Center,
             Content = new PathIcon { Data = ListIcons.Headphones, Width = 12, Height = 12 },
         };
@@ -101,7 +95,8 @@ public partial class MainWindow
         var enabled = track is { IsMissing: false };
         button.Classes.Set("on", on);
         icon.Data = on ? ListIcons.StopCircle : ListIcons.Headphones;
-        icon.Foreground = on ? Res("Accent") : Res("TextSecondary");
+        icon.Classes.Set("mark", on);
+        icon.Classes.Set("dim", !on);
         button.IsEnabled = enabled || on;
         ToolTip.SetTip(button, on ? L.T("Остановить прослушку") : L.T("Прослушать с дропа"));
     }
@@ -171,7 +166,7 @@ public partial class MainWindow
         DockPanel.SetDock(titles, Dock.Left);
         _barTime = new TextBlock { Width = 96, FontSize = 11, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Foreground = Res("TextSecondary") };
         DockPanel.SetDock(_barTime, Dock.Right);
-        _barWave = new MiniWaveView { Height = 34, Accent = Res("Accent"), Bars = Res("TextSecondary") };
+        _barWave = new MiniWaveView { Height = 34 };
         _barWave.Show(this, track);
         _barWave.WaveTapped += fraction => _player?.PreviewAt(track, fraction);
         _previewHost.Child = new Border

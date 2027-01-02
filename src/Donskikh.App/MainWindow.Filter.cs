@@ -19,7 +19,6 @@ namespace Donskikh.App;
 public partial class MainWindow
 {
     private string? _formatFilter;
-    private Button? _filterButton;
     private ToggleButton? _selectionToggle;
     private StackPanel? _topBars;
     private Border? _previewHost;
@@ -71,32 +70,17 @@ public partial class MainWindow
             fit.Children.Add(_emptyHost);
         }
 
-        // Фильтр и «Отбор» — рядом с поиском (на Mac — в панели инструментов окна).
-        _filterButton = new Button { Classes = { "transport" }, Width = 30, Padding = new Thickness(0), Margin = new Thickness(2, 0, 0, 0) };
-        _filterButton.Content = new PathIcon { Width = 15, Height = 15 };
-        _filterButton.Flyout = LiveMenu.Create(BuildFormatMenu);
-        _selectionToggle = new ToggleButton
-        {
-            Classes = { "transport", "mode" }, MinWidth = 30, Padding = new Thickness(7, 0), Margin = new Thickness(2, 0, 0, 0),
-            Content = new StackPanel
-            {
-                Orientation = Orientation.Horizontal, Spacing = 6,
-                Children = { new PathIcon { Data = ListIcons.Selection, Width = 16, Height = 16 }, _selectionLabel },
-            },
-        };
-        // Подпись — чтобы «Отбор» находили без наведения (отзыв 15.12); в узком окне остаётся значок.
-        SizeChanged += (_, e) => ShowSelectionLabel(e.NewSize.Width);
+        FilterButton.Flyout = LiveMenu.Create(BuildFormatMenu);
+        SortButton.Flyout = LiveMenu.Create(BuildSortMenu);
+        SortBox.SelectionChanged += (_, _) => UpdateSortButton();
+        UpdateSortButton();
+        // «Отбор» — третий вид в капсуле, как на Mac.
+        _selectionToggle = new ToggleButton { Classes = { "seg" }, Content = new PathIcon { Data = ListIcons.Selection } };
         ToolTip.SetTip(_selectionToggle, L.T("Отбор: строки с волной, ↑/↓ — прослушка следующего с того же места, S — в плейлист «Отбор»"));
-        _selectionToggle.Click += (_, _) => SetSelectionView(_selectionToggle.IsChecked == true);
-        if (SearchScopeButton.Parent is DockPanel search)
-        {
-            DockPanel.SetDock(_filterButton, Dock.Right);
-            DockPanel.SetDock(_selectionToggle, Dock.Right);
-            search.Children.Insert(0, _filterButton);
-            search.Children.Insert(0, _selectionToggle);
-            _searchDock = search;
-            ShowSelectionLabel(Width);
-        }
+        Avalonia.Automation.AutomationProperties.SetName(_selectionToggle, L.T("Отбор"));
+        _selectionToggle.Click += (_, _) => RunMenuCommand("selectionView");
+        ViewSwitch.Children.Add(_selectionToggle);
+        HeaderBar.SizeChanged += (_, e) => FitHeader(e.NewSize.Width);
         UpdateFilterButton();
         SetupHeaderSort();
         SetupPreviewUi();
@@ -104,30 +88,41 @@ public partial class MainWindow
         SetupQueueTools();
     }
 
-    private readonly TextBlock _selectionLabel = new() { Text = L.T("Отбор"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
-    private const double SelectionLabelMinWidth = 1180;
-    private DockPanel? _searchDock;
+    /// <summary>Поле поиска уступает место названию раздела, когда окно узкое (экран 1366 при 125 % — 1093 точки).</summary>
+    private void FitHeader(double width) => SearchDock.Width = width switch { < 620 => 130, < 820 => 200, < 1000 => 250, _ => 290 };
 
-    /// <summary>Подпись «Отбор» — если окно достаточно широкое; поле поиска при этом не сужается.</summary>
-    private void ShowSelectionLabel(double windowWidth)
+    private void UpdateSortButton()
     {
-        var show = windowWidth >= SelectionLabelMinWidth;
-        if (_selectionLabel.IsVisible == show && _labelApplied) return;
-        _labelApplied = true;
-        _selectionLabel.IsVisible = show;
-        _selectionLabel.Measure(Size.Infinity);
-        if (_searchDock != null) _searchDock.Width = 260 + 64 + (show ? _selectionLabel.DesiredSize.Width + 6 : 0);
+        if (SortButton.Content is not PathIcon icon) return;
+        var on = SortBox.SelectedIndex > 0;
+        icon.Data = on ? ListIcons.SortCircle : ListIcons.Sort;
+        SortButton.Classes.Set("on", on);
+        ToolTip.SetTip(SortButton, L.T("Сортировка:") + " " + ((SortBox.SelectedItem as ComboBoxItem)?.Content ?? ""));
+    }
+
+    private void BuildSortMenu(MenuFlyout menu)
+    {
+        for (var i = 1; i <= SortBox.ItemCount; i++)
+        {
+            var index = i % SortBox.ItemCount; // «Без сортировки» — последней, после черты, как на Mac
+            if (index == 0) menu.Items.Add(new Separator());
+            var item = new MenuItem
+            {
+                Header = (SortBox.Items[index] as ComboBoxItem)?.Content, ToggleType = MenuItemToggleType.Radio, IsChecked = SortBox.SelectedIndex == index,
+            };
+            item.Click += (_, _) => SetSortPreset(index);
+            menu.Items.Add(item);
+        }
     }
 
     internal ToggleButton? SelectionToggle => _selectionToggle;
-    private bool _labelApplied;
 
     private void UpdateFilterButton()
     {
-        if (_filterButton?.Content is not PathIcon icon) return;
-        icon.Data = _formatFilter == null ? ListIcons.FilterOutline : ListIcons.Filter;
-        icon.Foreground = _formatFilter == null ? Res("TextSecondary") : Res("Accent");
-        ToolTip.SetTip(_filterButton, _formatFilter == null ? L.T("Фильтр по формату") : L.F("Фильтр: {0}", _formatFilter));
+        if (FilterButton.Content is not PathIcon icon) return;
+        icon.Data = _formatFilter == null ? ListIcons.FilterCircle : ListIcons.FilterCircleFill;
+        FilterButton.Classes.Set("on", _formatFilter != null);
+        ToolTip.SetTip(FilterButton, _formatFilter == null ? L.T("Фильтр по формату") : L.F("Фильтр: {0}", _formatFilter));
     }
 
     private void BuildFormatMenu(MenuFlyout menu)

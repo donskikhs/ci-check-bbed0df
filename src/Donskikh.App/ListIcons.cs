@@ -10,6 +10,10 @@ internal static class ListIcons
     public static readonly Geometry StopCircle = Geometry.Parse("F0 M12,2 A10,10 0 1 1 11.99,2 Z M8.5,8.5 V15.5 H15.5 V8.5 Z");
     public static readonly Geometry Filter = Geometry.Parse("M3,5 H21 V6.5 L14.5,13.5 V20 L9.5,17.5 V13.5 L3,6.5 Z");
     public static readonly Geometry FilterOutline = Geometry.Parse("F0 M3,5 H21 V6.5 L14.5,13.5 V20 L9.5,17.5 V13.5 L3,6.5 Z M5.6,7 L11.5,13 V16.3 L12.5,16.8 V13 L18.4,7 Z");
+    public static readonly Geometry FilterCircle = Geometry.Parse("F0 M12,2 A10,10 0 1 1 11.99,2 Z M12,3.5 A8.5,8.5 0 1 0 12.01,3.5 Z M6.5,8 H17.5 V9.5 H6.5 Z M8.5,11.3 H15.5 V12.8 H8.5 Z M10.3,14.6 H13.7 V16.1 H10.3 Z");
+    public static readonly Geometry FilterCircleFill = Geometry.Parse("F0 M12,2 A10,10 0 1 1 11.99,2 Z M6.5,8 H17.5 V9.5 H6.5 Z M8.5,11.3 H15.5 V12.8 H8.5 Z M10.3,14.6 H13.7 V16.1 H10.3 Z");
+    public static readonly Geometry Sort = Geometry.Parse("M7.5,3.5 L12,8.2 L10.9,9.3 L8.3,6.6 V20 H6.7 V6.6 L4.1,9.3 L3,8.2 Z M16.5,20.5 L12,15.8 L13.1,14.7 L15.7,17.4 V4 H17.3 V17.4 L19.9,14.7 L21,15.8 Z");
+    public static readonly Geometry SortCircle = Geometry.Parse("F0 M12,2 A10,10 0 1 1 11.99,2 Z M9,6.5 L12,9.7 L11.1,10.6 L9.6,9 V16.5 H8.4 V9 L6.9,10.6 L6,9.7 Z M15,17.5 L12,14.3 L12.9,13.4 L14.4,15 V7.5 H15.6 V15 L17.1,13.4 L18,14.3 Z");
     public static readonly Geometry Star = Geometry.Parse(
         "F0 M12,2 L14.9,8.6 L22,9.3 L16.6,14 L18.2,21 L12,17.3 L5.8,21 L7.4,14 L2,9.3 L9.1,8.6 Z M12,6.3 L10.4,10.2 L6.2,10.6 L9.4,13.4 L8.4,17.5 L12,15.3 L15.6,17.5 L14.6,13.4 L17.8,10.6 L13.6,10.2 Z");
     public static readonly Geometry StarFill = Geometry.Parse("M12,2 L14.9,8.6 L22,9.3 L16.6,14 L18.2,21 L12,17.3 L5.8,21 L7.4,14 L2,9.3 L9.1,8.6 Z");

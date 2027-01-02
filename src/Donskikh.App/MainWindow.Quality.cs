@@ -92,7 +92,7 @@ public partial class MainWindow
         ToolTip.SetTip(stop, L.T("Остановить проверку качества"));
         Avalonia.Automation.AutomationProperties.SetName(stop, L.T("Остановить проверку качества"));
         stop.Click += (_, _) => quality.Cancel();
-        _qualityText = new TextBlock { FontSize = 12, Foreground = StatusText.Foreground, VerticalAlignment = VerticalAlignment.Center };
+        _qualityText = new TextBlock { FontSize = 11, Foreground = StatusText.Foreground, VerticalAlignment = VerticalAlignment.Center };
         _qualityProgress = new StackPanel
         {
             Orientation = Orientation.Horizontal, Spacing = 2, IsVisible = false, VerticalAlignment = VerticalAlignment.Center,
@@ -135,8 +135,8 @@ public partial class MainWindow
             Avalonia.Automation.AutomationProperties.SetName(text, help.Length > 0 ? $"{text.Text}. {help}" : "");
             // «Настоящее» — обычным цветом строки (у играющей и выделенной он свой).
             if (track?.Quality?.Verdict == QualityVerdict.Suspicious) text.Foreground = SpectrumWindow.SuspiciousBrush;
-            else if (track?.Quality?.Verdict == QualityVerdict.Unknown) text.Foreground = (IBrush?)Application.Current?.FindResource("TextSecondary");
             else text.ClearValue(TextBlock.ForegroundProperty);
+            text.Classes.Set("dim", track?.Quality?.Verdict == QualityVerdict.Unknown);
         };
         return cell;
     });

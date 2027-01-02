@@ -224,14 +224,15 @@ public sealed class MainWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         await WaitUntil(() => window.SearchBox.Bounds.Width > 0, "разметка");
         Rect Box(Control c) => new(c.TranslatePoint(new Point(0, 0), window)!.Value, c.Bounds.Size);
-        var sort = Box(window.SortBox);
+        var sort = Box(window.SortButton);
         var search = Box(window.SearchBox);
-        // 0.23.0: «Меню ▾» и «DJ ▾» ушли в строку меню; справа в шапке — шестерёнка «Настройки».
+        // 0.19.18, порядок как на Mac: вид, фильтр, сортировка, «+», шестерёнка, последним справа — поиск.
         var gear = Box(window.SettingsButton);
         var menuBar = Box(window.MenuBar!);
         Assert.True(search.X >= sort.Right, $"ширина {width}: поиск {search} наезжает на сортировку {sort}");
-        Assert.True(search.Right <= gear.X, $"ширина {width}: поиск {search} наезжает на шестерёнку {gear}");
-        Assert.True(gear.Right <= width + 0.5, $"ширина {width}: шестерёнка за краем окна {gear}");
+        Assert.True(search.X >= gear.Right, $"ширина {width}: поиск {search} наезжает на шестерёнку {gear}");
+        Assert.True(Box(window.SearchScopeButton).Right <= width + 0.5, $"ширина {width}: поиск за краем окна {search}");
+        Assert.True(window.SectionTitleText.Bounds.Width > 40, $"ширина {width}: названию раздела нет места");
         Assert.True(menuBar.Bottom <= sort.Y, $"ширина {width}: строка меню {menuBar} наезжает на шапку {sort}");
         window.Close();
     }

@@ -28,7 +28,7 @@ public sealed class MiniWaveView : Control
     private StreamGeometry? _bars;
     private (float[]? Levels, Size Size) _barsFor;
 
-    static MiniWaveView() => AffectsRender<MiniWaveView>(LevelsProperty, ProgressProperty);
+    static MiniWaveView() => AffectsRender<MiniWaveView>(LevelsProperty, ProgressProperty, BarsProperty, AccentProperty);
 
     public MiniWaveView()
     {
@@ -39,8 +39,11 @@ public sealed class MiniWaveView : Control
     public float[]? Levels { get => GetValue(LevelsProperty); set => SetValue(LevelsProperty, value); }
     /// <summary>Место прослушки 0…1; меньше нуля — линии нет.</summary>
     public double Progress { get => GetValue(ProgressProperty); set => SetValue(ProgressProperty, value); }
-    public IBrush? Bars { get; set; }
-    public IBrush? Accent { get; set; }
+    public static readonly StyledProperty<IBrush?> BarsProperty = AvaloniaProperty.Register<MiniWaveView, IBrush?>(nameof(Bars));
+    public static readonly StyledProperty<IBrush?> AccentProperty = AvaloniaProperty.Register<MiniWaveView, IBrush?>(nameof(Accent));
+    /// <summary>Цвета — из стилей App.axaml: на цветной подложке выделенной строки они тёмные.</summary>
+    public IBrush? Bars { get => GetValue(BarsProperty); set => SetValue(BarsProperty, value); }
+    public IBrush? Accent { get => GetValue(AccentProperty); set => SetValue(AccentProperty, value); }
     public Track? Track { get; private set; }
     /// <summary>Пауза перед загрузкой волны, мс: в таблице при быстрой прокрутке строки пролетают — их волны не читаются.</summary>
     public int LoadDelayMs { get; set; }
@@ -219,7 +222,7 @@ public partial class MainWindow
     {
         _selectionList = new ListBox
         {
-            SelectionMode = SelectionMode.Multiple, Background = Res("Background"),
+            Classes = { "rows" }, SelectionMode = SelectionMode.Multiple, Background = Res("Background"),
             ItemTemplate = new FuncDataTemplate<TrackRow>((row, _) => row == null ? new Panel() : SelectionRow(row), supportsRecycling: false),
         };
         _selectionList.SelectionChanged += (_, _) => OnSelectionListChanged();
@@ -247,7 +250,7 @@ public partial class MainWindow
     internal void SetSelectionView(bool on)
     {
         _selectionView = on;
-        if (_selectionToggle != null) _selectionToggle.IsChecked = on;
+        SyncViewButtons();
         if (_library != null) _ = _library.Run(r => r.SetSetting(SelectionViewSettingKey, on ? "1" : "0"));
         if (on) _ = LoadStarsAsync();
         UpdateListState();
@@ -263,14 +266,13 @@ public partial class MainWindow
             Width = 210, VerticalAlignment = VerticalAlignment.Center, Spacing = 1,
             Children =
             {
-                new TextBlock { Text = track.DisplayTitle, TextTrimming = TextTrimming.CharacterEllipsis, Foreground = playing ? Res("Accent") : Res("TextPrimary") },
-                new TextBlock { Text = track.WithArtist(track.DurationText), FontSize = 11, Foreground = Res("TextSecondary"), TextTrimming = TextTrimming.CharacterEllipsis },
+                new TextBlock { Text = track.DisplayTitle, TextTrimming = TextTrimming.CharacterEllipsis, Classes = { playing ? "mark" : "main" } },
+                new TextBlock { Text = track.WithArtist(track.DurationText), FontSize = 11, Classes = { "dim" }, TextTrimming = TextTrimming.CharacterEllipsis },
             },
         };
         DockPanel.SetDock(titles, Dock.Left);
         // Видна всегда: иначе непонятно, чем остановить начатую щелчком по волне прослушку (отчёт 6fa090).
         var listen = ListenButton();
-        listen.Opacity = 1;
         DockPanel.SetDock(listen, Dock.Left);
         var star = new Border { Width = 26, Background = Brushes.Transparent, Cursor = new Cursor(StandardCursorType.Hand), Tag = track.Id, Classes = { "rowStar" } };
         star.Child = new PathIcon { Width = 14, Height = 14, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
@@ -287,9 +289,9 @@ public partial class MainWindow
             IsVisible = track.DisplayKey.Length > 0,
         };
         DockPanel.SetDock(key, Dock.Right);
-        var bpm = new TextBlock { Text = track.BpmText, Width = 48, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        var bpm = new TextBlock { Classes = { "dim" }, Text = track.BpmText, Width = 48, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         DockPanel.SetDock(bpm, Dock.Right);
-        var wave = new MiniWaveView { Height = 30, Margin = new Thickness(10, 0, 0, 0), Bars = Res("TextSecondary"), Accent = Res("Accent") };
+        var wave = new MiniWaveView { Height = 30, Margin = new Thickness(10, 0, 0, 0) };
         wave.Show(this, track);
         wave.WaveTapped += fraction => ListenAt(row, fraction);
         return new DockPanel { Margin = new Thickness(4, 3), Children = { listen, titles, star, key, bpm, wave } };
@@ -300,7 +302,8 @@ public partial class MainWindow
         if (star.Child is not PathIcon icon || star.Tag is not long id) return;
         var on = _starred.Contains(id);
         icon.Data = on ? ListIcons.StarFill : ListIcons.Star;
-        icon.Foreground = on ? Brushes.Gold : Res("TextSecondary");
+        icon.Classes.Set("gold", on);
+        icon.Classes.Set("dim", !on);
         ToolTip.SetTip(star, on ? L.T("Убрать из «Отбора» (S)") : L.T("В плейлист «Отбор» (S)"));
     }
 

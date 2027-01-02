@@ -25,24 +25,28 @@ public sealed class CuePadsPanel : StackPanel
         _player = player;
         _askName = askName;
         Orientation = Orientation.Horizontal;
-        Spacing = 6;
-        Height = 36;
-        for (var i = 0; i < _hot.Length; i++) Children.Add(_hot[i] = Pad(CueKind.Hot, i));
-        Children.Add(_dispute = Small("≠", L.T("Метки изменены и в Serato, и в плеере — выбрать"), () => _ = AskAsync()));
+        HorizontalAlignment = HorizontalAlignment.Center;
+        VerticalAlignment = VerticalAlignment.Center;
+        Spacing = 10;
+        for (var i = 0; i < _hot.Length; i++) _hot[i] = Pad(CueKind.Hot, i);
+        _dispute = Small("≠", L.T("Метки изменены и в Serato, и в плеере — выбрать"), () => _ = AskAsync());
         _dispute.Background = Brushes.DarkOrange;
         _dispute.IsVisible = false;
+        Children.Add(Block("HOT CUE", [.. _hot, _dispute], 4));
         Children.Add(Divider());
-        Children.Add(_in = Small(L.T("Нач."), L.T("Начало петли (I)"), () => _player.MarkLoopIn()));
-        Children.Add(_out = Small(L.T("Кон."), L.T("Конец петли (O)"), () => _player.MarkLoopOut()));
-        Children.Add(_toggle = Small(L.T("Петля"), L.T("Петля вкл/выкл (L)"), () => _player.ToggleLoop()));
+        _in = Small("", L.T("Начало петли (I)"), () => _player.MarkLoopIn(), "IconLoopIn");
+        _out = Small("", L.T("Конец петли (O)"), () => _player.MarkLoopOut(), "IconLoopOut");
+        _toggle = Small("", L.T("Петля вкл/выкл (L)"), () => _player.ToggleLoop(), "IconRepeat");
+        var loop = new List<Control> { _in, _out, _toggle };
         foreach (var beats in new[] { 1, 2, 4, 8, 16, 32 })
-            Children.Add(Small(beats.ToString(), L.F("Автопетля: {0}", MainWindow.Plural(beats, "доля", "доли", "долей")), () => _player.AutoLoop(beats)));
-        Children.Add(Small("½", L.T("Петля вдвое короче (−)"), () => _player.ResizeLoop(0.5)));
-        Children.Add(Small("×2", L.T("Петля вдвое длиннее (=)"), () => _player.ResizeLoop(2)));
+            loop.Add(Small(beats.ToString(), L.F("Автопетля: {0}", MainWindow.Plural(beats, "доля", "доли", "долей")), () => _player.AutoLoop(beats)));
+        loop.Add(Small("½", L.T("Петля вдвое короче (−)"), () => _player.ResizeLoop(0.5)));
+        loop.Add(Small("×2", L.T("Петля вдвое длиннее (=)"), () => _player.ResizeLoop(2)));
+        Children.Add(Block(L.T("Петля"), loop, 3));
         Children.Add(Divider());
         // Beat Jump (Mac 1.1.12): «◀ шаг ▶» — прыжок на шаг долей назад/вперёд, шаг выбирается и запоминается.
-        Children.Add(Small("◀", L.T("Beat Jump назад ([)"), () => _player.BeatJump(-_player.BeatJumpBeats)));
         _jumpStep = Small("4", L.T("Шаг Beat Jump"), () => { });
+        _jumpStep.Classes.Add("mark");
         var steps = new MenuFlyout();
         foreach (var step in PlayerController.BeatJumpSteps)
         {
@@ -51,13 +55,23 @@ public sealed class CuePadsPanel : StackPanel
             steps.Items.Add(item);
         }
         _jumpStep.Flyout = steps;
-        Children.Add(_jumpStep);
-        Children.Add(Small("▶", L.T("Beat Jump вперёд (])"), () => _player.BeatJump(_player.BeatJumpBeats)));
+        Children.Add(Block("BEAT JUMP", [Small("◀", L.T("Beat Jump назад ([)"), () => _player.BeatJump(-_player.BeatJumpBeats)), _jumpStep,
+            Small("▶", L.T("Beat Jump вперёд (])"), () => _player.BeatJump(_player.BeatJumpBeats))], 3));
         Children.Add(Divider());
-        for (var i = 0; i < _loops.Length; i++) Children.Add(_loops[i] = Pad(CueKind.Loop, i));
+        for (var i = 0; i < _loops.Length; i++) _loops[i] = Pad(CueKind.Loop, i);
+        Children.Add(Block(L.T("Сохранённые петли"), _loops, 4));
         _player.CuesChanged += Refresh;
         _player.Changed += Refresh;
         Refresh();
+    }
+
+    /// <summary>Узкое окно (от 960 точек) — кнопки уже, чтобы панель помещалась без прокрутки.</summary>
+    internal void Fit(double width)
+    {
+        var narrow = width > 0 && width < 1080;
+        Spacing = narrow ? 7 : 10;
+        foreach (var b in _hot) b.Width = narrow ? 40 : 52;
+        foreach (var b in _loops) b.Width = narrow ? 34 : 42;
     }
 
     public void Detach()
@@ -70,12 +84,23 @@ public sealed class CuePadsPanel : StackPanel
         uint.TryParse(hex, System.Globalization.NumberStyles.HexNumber, null, out var v)
             ? new SolidColorBrush(Color.FromRgb((byte)(v >> 16), (byte)(v >> 8), (byte)v)) : Brushes.Gray;
 
+    /// <summary>Подписанный блок кнопок (Mac CuePadsView): мелкая подпись сверху, кнопки под ней.</summary>
+    private static StackPanel Block(string title, IEnumerable<Control> buttons, double spacing)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = spacing, Height = 30 };
+        row.Children.AddRange(buttons);
+        return new StackPanel
+        {
+            Spacing = 2, VerticalAlignment = VerticalAlignment.Center,
+            Children = { new TextBlock { Classes = { "dim" }, Text = title.ToUpper(), FontSize = 8, FontWeight = FontWeight.SemiBold }, row },
+        };
+    }
+
     private Button Pad(CueKind kind, int slot)
     {
         var button = new Button
         {
-            Width = kind == CueKind.Hot ? 56 : 44, Height = 30, Padding = new Thickness(2), CornerRadius = new CornerRadius(5),
-            HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
+            Classes = { "pad" }, Width = kind == CueKind.Hot ? 52 : 42, VerticalAlignment = VerticalAlignment.Center,
         };
         button.Click += (_, _) => { if (kind == CueKind.Hot) _player.TriggerHotCue(slot); else _player.TriggerSavedLoop(slot); };
         button.ContextMenu = new ContextMenu();
@@ -105,15 +130,27 @@ public sealed class CuePadsPanel : StackPanel
         Add(menu, L.T("Удалить"), () => _player.DeleteCue(kind, slot));
     }
 
-    private static Button Small(string title, string tip, Action action)
+    private static Button Small(string title, string tip, Action action, string? icon = null)
     {
-        var button = new Button { Content = title, FontSize = 11, MinWidth = 26, Height = 26, Padding = new Thickness(6, 2), VerticalAlignment = VerticalAlignment.Center };
+        var button = new Button { Classes = { "padsmall" }, Content = title, VerticalAlignment = VerticalAlignment.Center };
+        if (icon != null) button.Content = new PathIcon { Data = (Geometry?)Application.Current?.FindResource(icon), Width = 13, Height = 13 };
         ToolTip.SetTip(button, tip);
+        Avalonia.Automation.AutomationProperties.SetName(button, tip);
         button.Click += (_, _) => action();
         return button;
     }
 
-    private static Border Divider() => new() { Width = 1, Height = 24, Background = Brushes.DimGray, Margin = new Thickness(4, 0), VerticalAlignment = VerticalAlignment.Center };
+    private static Border Divider() => new()
+    {
+        Width = 1, Height = 44, Background = (IBrush?)Application.Current?.FindResource("FillHigh"), VerticalAlignment = VerticalAlignment.Center,
+    };
+
+    /// <summary>Идёт петля или поставлено её начало — цвет петли; иначе — обычный вид из стилей.</summary>
+    private static void Lit(Button button, bool on)
+    {
+        if (on) { button.Background = Brush(CuePoint.LoopColor); button.Foreground = Brushes.White; }
+        else { button.ClearValue(Button.BackgroundProperty); button.ClearValue(Button.ForegroundProperty); }
+    }
 
     private void Refresh()
     {
@@ -125,9 +162,8 @@ public sealed class CuePadsPanel : StackPanel
         _dispute.IsVisible = _player.Dispute != null;
         _jumpStep.Content = _player.BeatJumpBeats.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var looping = _player.ActiveLoop != null;
-        _toggle.Content = looping ? L.T("Выход") : L.T("Петля");
-        _toggle.Background = looping ? Brush(CuePoint.LoopColor) : null;
-        _in.Background = _player.LoopIn != null ? Brush(CuePoint.LoopColor) : null;
+        Lit(_toggle, looping);
+        Lit(_in, _player.LoopIn != null);
     }
 
     private async Task AskAsync()
@@ -184,7 +220,8 @@ public sealed class CuePadsPanel : StackPanel
             });
         }
         button.Content = stack;
-        button.Background = cue == null ? null : Brush(cue.DisplayColor);
+        if (cue == null) { button.ClearValue(Button.BackgroundProperty); button.ClearValue(Button.BorderThicknessProperty); }
+        else { button.Background = Brush(cue.DisplayColor); button.BorderThickness = new Thickness(0); }
         ToolTip.SetTip(button, (kind, cue) switch
         {
             (CueKind.Hot, null) => L.F("Поставить метку {0} здесь (клавиша {1})", slot + 1, slot + 1),

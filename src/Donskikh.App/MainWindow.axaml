@@ -2,222 +2,161 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:Donskikh.App"
         x:Class="Donskikh.App.MainWindow"
-        Title="DONSKIKH Media Player" Width="1280" Height="760" MinWidth="760" MinHeight="460"
-        Background="{StaticResource Background}" Foreground="{StaticResource TextPrimary}"
+        Title="DONSKIKH Media Player" Width="1320" Height="820" MinWidth="760" MinHeight="460"
+        Background="{DynamicResource Background}" Foreground="{DynamicResource TextPrimary}"
         FontSize="13" WindowStartupLocation="CenterScreen">
     <DockPanel>
         <!-- Строка меню окна (0.23.0): Файл, Правка, Вид, Управление, Медиатека, Справка — собирается в MainWindow.MenuBar.cs. -->
-        <Border x:Name="MenuBarHost" DockPanel.Dock="Top" Background="{StaticResource Surface}" />
-        <!-- Шапка (0.18.0, как на Mac — без большой строки кнопок): слева сводка списка и сообщения, справа значки и поиск. -->
-        <Border DockPanel.Dock="Top" Background="{StaticResource Surface}" Padding="14,6,10,6"
-                BorderBrush="{StaticResource SurfaceHigh}" BorderThickness="0,0,0,1">
-            <!-- Поле поиска сужается, когда окно узкое (на ноутбуках с Windows 1366 и 125 % — 1093 точки). -->
-            <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="14" ClipToBounds="True">
-                    <TextBlock x:Name="CountText" FontWeight="SemiBold" VerticalAlignment="Center" />
-                    <TextBlock x:Name="StatusText" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis"
-                               VerticalAlignment="Center" FontSize="12"
-                               Text="{local:T 'Медиатека пуста — добавьте папку с музыкой.'}" />
-                </StackPanel>
-                <!-- Вид как на Mac: список или сетка альбомов (раньше «Альбомы» были пунктом боковой панели). -->
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" Margin="0,0,10,0" VerticalAlignment="Center">
-                    <ToggleButton x:Name="ViewListButton" Classes="transport" IsChecked="True" Click="OnViewList"
-                                  ToolTip.Tip="{local:T 'Список'}">
-                        <PathIcon Data="{StaticResource IconAll}" Width="16" Height="16" />
-                    </ToggleButton>
-                    <ToggleButton x:Name="ViewAlbumsButton" Classes="transport" Click="OnViewAlbums"
-                                  ToolTip.Tip="{local:T 'Альбомы'}">
-                        <PathIcon Data="{StaticResource IconAlbums}" Width="16" Height="16" />
-                    </ToggleButton>
-                </StackPanel>
-                <!-- «+» как на Mac: «Добавить файлы…» (Ctrl+O) и «Добавить папку…» (Ctrl+Shift+O). -->
-                <Button Grid.Column="2" x:Name="AddFolderButton" Classes="transport"
-                        ToolTip.Tip="{local:T 'Добавить файлы или папку'}">
-                    <PathIcon Data="{StaticResource IconPlus}" />
-                    <Button.Flyout>
-                        <MenuFlyout>
-                            <MenuItem Click="OnAddFilesMenu" Header="{local:T 'Добавить файлы…'}" InputGesture="Ctrl+O" />
-                            <MenuItem Header="{local:T 'Добавить папку…'}" InputGesture="Ctrl+Shift+O" Click="OnAddFolder" />
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
-                <Button Grid.Column="3" x:Name="RescanButton" Classes="transport" Click="OnRescanAll"
-                        ToolTip.Tip="{local:T 'Проверить все папки медиатеки: новые, изменённые, перемещённые и пропавшие файлы'}">
-                    <PathIcon Data="{StaticResource IconRefresh}" />
-                </Button>
-                <StackPanel Grid.Column="4" Orientation="Horizontal">
-                    <Button x:Name="GroupButton" Classes="transport" IsVisible="False" ToolTip.Tip="{local:T 'Разделы в плейлисте'}">
-                        <PathIcon Data="{StaticResource IconFolder}" />
-                    </Button>
-                    <PathIcon Data="{StaticResource IconSort}" Width="16" Height="16" Margin="10,0,6,0"
-                              Foreground="{StaticResource TextSecondary}" ToolTip.Tip="{local:T 'Сортировка:'}" />
-                </StackPanel>
-                <ComboBox Grid.Column="5" x:Name="SortBox" Width="170" SelectedIndex="0" Classes="flat"
-                          SelectionChanged="OnSortChanged" ToolTip.Tip="{local:T 'Сортировка:'}">
-                    <ComboBoxItem Content="{local:T 'Как в разделе'}" />
-                    <ComboBoxItem Content="{local:T 'Тональность + BPM ↑'}" />
-                    <ComboBoxItem Content="{local:T 'Тональность + BPM ↓'}" />
-                    <ComboBoxItem Content="{local:T 'BPM + тональность ↑'}" />
-                    <ComboBoxItem Content="{local:T 'BPM + тональность ↓'}" />
-                    <ComboBoxItem Content="{local:T 'Исполнитель'}" />
-                </ComboBox>
-                <DockPanel Grid.Column="6" Margin="10,0,0,0" Width="260">
-                    <Button x:Name="SearchScopeButton" DockPanel.Dock="Right" Width="28" Margin="2,0,0,0" Padding="0" Content="▾"
-                            Classes="transport" HorizontalContentAlignment="Center" ToolTip.Tip="{local:T 'Где искать'}" />
-                    <TextBox x:Name="SearchBox" MinWidth="90" Classes="search"
-                             HorizontalAlignment="Stretch" PlaceholderText="{local:T 'Поиск'}" TextChanged="OnSearchChanged"
-                             ToolTip.Tip="{local:T 'Поиск: название, исполнитель, альбом, жанр, тональность, комментарий, имя файла'}" />
-                </DockPanel>
-                <!-- Шестерёнка — «Настройки…» (Ctrl+,), как на Mac; прежние «Меню ▾» и «DJ ▾» — в строке меню. -->
-                <Button Grid.Column="7" x:Name="SettingsButton" Classes="transport" Margin="6,0,0,0" Click="OnSettingsButton"
-                        ToolTip.Tip="{local:T 'Настройки… (Ctrl+,)'}">
-                    <PathIcon Data="M19.4,13 A7.6,7.6 0 0 0 19.4,11 L21.5,9.4 L19.5,6 L17,7 A7.5,7.5 0 0 0 15.3,6 L15,3.3 H11 L10.6,6 A7.5,7.5 0 0 0 8.9,7 L6.4,6 L4.4,9.4 L6.5,11 A7.6,7.6 0 0 0 6.5,13 L4.4,14.6 L6.4,18 L8.9,17 A7.5,7.5 0 0 0 10.6,18 L11,20.7 H15 L15.3,18 A7.5,7.5 0 0 0 17,17 L19.5,18 L21.5,14.6 Z M13,9 A3,3 0 1 0 13.01,9 Z" />
-                </Button>
-            </Grid>
-        </Border>
-
-        <!-- Панель плеера — одна строка, как на Mac: слева трек, в центре кнопки и под ними волна с метками, справа значки. -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource Surface}" Padding="14,8,12,8"
-                BorderBrush="{StaticResource SurfaceHigh}" BorderThickness="0,1,0,0">
-            <Grid x:Name="PlayerBar" RowDefinitions="Auto,Auto">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" MinWidth="140" MaxWidth="300" />
-                    <ColumnDefinition Width="2.5*" MinWidth="260" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <!-- Слева: обложка, название, исполнитель -->
-                <DockPanel Grid.Column="0" VerticalAlignment="Center">
-                    <Border x:Name="ArtworkFrame" DockPanel.Dock="Left" Width="56" Height="56" CornerRadius="6" ClipToBounds="True"
-                            Background="{StaticResource SurfaceHigh}" Margin="0,0,12,0">
-                        <Panel>
-                            <PathIcon Data="{StaticResource IconNote}" Width="18" Height="18" Foreground="#D9FFFFFF" />
-                            <Image x:Name="ArtworkImage" Stretch="UniformToFill" />
-                        </Panel>
-                    </Border>
-                    <StackPanel VerticalAlignment="Center" Spacing="1">
-                        <TextBlock x:Name="NowTitle" Text="{local:T 'Ничего не играет'}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="NowArtist" Text="" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" />
-                        <TextBlock x:Name="NowInfo" Text="" FontSize="11" Foreground="{StaticResource TextSecondary}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-                </DockPanel>
-                <!-- В центре: кнопки, под ними волна с метками и временем -->
-                <StackPanel x:Name="TransportPanel" Grid.Column="1" VerticalAlignment="Center" Margin="12,0" Spacing="2">
-                    <StackPanel x:Name="TransportButtons" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
-                        <ToggleButton x:Name="ShuffleButton" Classes="transport mode" Click="OnShuffle" ToolTip.Tip="{local:T 'Перемешать'}">
-                            <PathIcon Data="{StaticResource IconShuffle}" />
-                        </ToggleButton>
-                        <Button Classes="transport" Click="OnPrevious" ToolTip.Tip="{local:T 'Предыдущий (после 3 с — в начало)'}">
-                            <PathIcon Data="{StaticResource IconPrevious}" />
-                        </Button>
-                        <Button x:Name="PlayButton" Classes="transport accent play" Click="OnPlayPause"
-                                ToolTip.Tip="{local:T 'Играть / пауза (пробел)'}">
-                            <PathIcon x:Name="PlayIcon" Data="{StaticResource IconPlay}" />
-                        </Button>
-                        <Button x:Name="StopButton" Classes="transport" Click="OnStop" ToolTip.Tip="{local:T 'Остановить'}">
-                            <PathIcon Data="{StaticResource IconStop}" />
-                        </Button>
-                        <Button Classes="transport" Click="OnNext" ToolTip.Tip="{local:T 'Следующий'}">
-                            <PathIcon Data="{StaticResource IconNext}" />
-                        </Button>
-                        <ToggleButton x:Name="RepeatButton" Classes="transport mode" Click="OnRepeat" ToolTip.Tip="{local:T 'Повтор выключен'}">
-                            <PathIcon x:Name="RepeatIcon" Data="{StaticResource IconRepeat}" />
-                        </ToggleButton>
-                        <ToggleButton x:Name="StopAfterButton" Classes="transport mode" Click="OnStopAfterTrack"
-                                      ToolTip.Tip="{local:T 'Не переходить к следующему треку'}">
-                            <PathIcon Data="{StaticResource IconStopAfter}" />
-                        </ToggleButton>
-                        <ToggleButton x:Name="FadeButton" Classes="transport mode" Click="OnFade"
-                                      ToolTip.Tip="{local:T 'Фейд: плавно остановить (правая кнопка — длина и вид)'}">
-                            <PathIcon Data="{StaticResource IconFade}" />
-                        </ToggleButton>
-                    </StackPanel>
+        <Border x:Name="MenuBarHost" DockPanel.Dock="Top" Background="{DynamicResource Surface}" />
+        <!-- Панель плеера (0.19.18, как на Mac): обложка; справа от неё строка «трек — кнопки — значки» и волна во всю ширину. -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Bar}" Padding="16,0" Height="87"
+                BorderBrush="{DynamicResource SurfaceHigh}" BorderThickness="0,1,0,0">
+            <Grid x:Name="PlayerBar" ColumnDefinitions="Auto,*">
+                <Border x:Name="ArtworkFrame" Width="56" Height="56" CornerRadius="6" ClipToBounds="True" VerticalAlignment="Center"
+                        Background="{DynamicResource SurfaceHigh}" Margin="0,0,14,0">
+                    <Panel>
+                        <PathIcon Data="{StaticResource IconNote}" Width="18" Height="18" Foreground="#D9FFFFFF" />
+                        <Image x:Name="ArtworkImage" Stretch="UniformToFill" />
+                    </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                    <local:PlayerBarRow x:Name="PlayerRow" Height="36">
+                        <StackPanel x:Name="NowPanel" VerticalAlignment="Center" Background="Transparent">
+                            <TextBlock x:Name="NowTitle" Text="{local:T 'Трек не выбран'}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="NowArtist" Text="{local:T 'Дважды щёлкните трек в списке'}" FontSize="12" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel x:Name="TransportButtons" Orientation="Horizontal" VerticalAlignment="Center" Spacing="18">
+                            <ToggleButton x:Name="ShuffleButton" Classes="bar mode" Click="OnShuffle" ToolTip.Tip="{local:T 'Перемешать'}">
+                                <PathIcon Data="{StaticResource IconShuffle}" />
+                            </ToggleButton>
+                            <Button Classes="bar main" Click="OnPrevious" ToolTip.Tip="{local:T 'Предыдущий (после 3 с — в начало)'}">
+                                <PathIcon Data="M20.5,5.5 V18.5 L12,12 Z M12,5.5 V18.5 L3.5,12 Z" />
+                            </Button>
+                            <Button x:Name="PlayButton" Classes="bar play idle" Click="OnPlayPause"
+                                    ToolTip.Tip="{local:T 'Играть / пауза (пробел)'}">
+                                <PathIcon x:Name="PlayIcon" Data="{StaticResource IconPlay}" />
+                            </Button>
+                            <Button Classes="bar main" Click="OnNext" ToolTip.Tip="{local:T 'Следующий'}">
+                                <PathIcon Data="M3.5,5.5 V18.5 L12,12 Z M12,5.5 V18.5 L20.5,12 Z" />
+                            </Button>
+                            <ToggleButton x:Name="RepeatButton" Classes="bar mode" Click="OnRepeat" ToolTip.Tip="{local:T 'Повтор выключен'}">
+                                <PathIcon x:Name="RepeatIcon" Data="{StaticResource IconRepeat}" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="StopAfterButton" Classes="bar mode" Click="OnStopAfterTrack"
+                                          ToolTip.Tip="{local:T 'Не переходить к следующему треку'}">
+                                <PathIcon Data="{StaticResource IconStopAfter}" />
+                            </ToggleButton>
+                            <!-- Только в Windows-версии: «Остановить» и «Фейд». -->
+                            <Button x:Name="StopButton" Classes="bar" Click="OnStop" ToolTip.Tip="{local:T 'Остановить'}">
+                                <PathIcon Data="{StaticResource IconStop}" />
+                            </Button>
+                            <ToggleButton x:Name="FadeButton" Classes="bar mode" Click="OnFade"
+                                          ToolTip.Tip="{local:T 'Фейд: плавно остановить (правая кнопка — длина и вид)'}">
+                                <PathIcon Data="{StaticResource IconFade}" />
+                            </ToggleButton>
+                        </StackPanel>
+                        <!-- Справа: метки и петли, AUTO, громкость, устройство, эквалайзер, очередь, средний и мини -->
+                        <StackPanel x:Name="ToolButtons" Orientation="Horizontal" VerticalAlignment="Center" Spacing="5">
+                            <ToggleButton x:Name="CuePadsButton" Classes="bar mode" Click="OnToggleCuePads"
+                                          ToolTip.Tip="{local:T 'Метки и петли (Ctrl+Alt+C)'}">
+                                <PathIcon Data="{StaticResource IconPads}" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="AutomixButton" Classes="bar mode pill" Click="OnAutomixToggle" MinWidth="58"
+                                          ToolTip.Tip="{local:T 'Автосведение выключено (Ctrl+Alt+A)'}">
+                                <Panel>
+                                    <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <PathIcon Data="{StaticResource IconMerge}" />
+                                        <TextBlock x:Name="AutomixText" Text="AUTO" FontSize="10" FontWeight="SemiBold"
+                                                   VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" />
+                                    </StackPanel>
+                                    <!-- Полоска на всю ширину, прогресс — масштабом: на размер кнопки она не влияет (отчёт f51bd5, 16.12). -->
+                                    <Border x:Name="AutomixProgress" Height="2" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" IsVisible="False"
+                                            Margin="0,0,0,-4" Background="{DynamicResource Accent}" RenderTransformOrigin="0%,50%" />
+                                </Panel>
+                                <ToggleButton.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="{local:T 'Настройки автосведения…'}" />
+                                    </ContextMenu>
+                                </ToggleButton.ContextMenu>
+                            </ToggleButton>
+                            <Button x:Name="MuteButton" Classes="bar" Click="OnMuteClick" ToolTip.Tip="{local:T 'Без звука'}">
+                                <PathIcon x:Name="MuteIcon" Data="{StaticResource IconVolume}" />
+                            </Button>
+                            <Panel VerticalAlignment="Center" Height="32">
+                                <Slider x:Name="VolumeSlider" Width="92" Minimum="0" Maximum="1" Value="0.8" VerticalAlignment="Center"
+                                        ValueChanged="OnVolumeChanged" ToolTip.Tip="{local:T 'Громкость'}">
+                                    <Slider.Resources>
+                                        <x:Double x:Key="SliderHorizontalThumbWidth">12</x:Double>
+                                        <x:Double x:Key="SliderHorizontalThumbHeight">12</x:Double>
+                                        <x:Double x:Key="SliderTrackThemeHeight">3</x:Double>
+                                        <x:Double x:Key="SliderHorizontalHeight">20</x:Double>
+                                        <GridLength x:Key="SliderPreContentMargin">3</GridLength>
+                                        <GridLength x:Key="SliderPostContentMargin">3</GridLength>
+                                        <CornerRadius x:Key="SliderThumbCornerRadius">6</CornerRadius>
+                                    </Slider.Resources>
+                                </Slider>
+                                <local:LevelMeterView x:Name="LevelMeter" Width="92" Height="4" Fill="{StaticResource Accent}" VerticalAlignment="Bottom"
+                                                      ToolTip.Tip="{local:T 'Уровень выхода: L и R (−60…0 dB)'}" />
+                            </Panel>
+                            <Button x:Name="MaxVolumeButton" Classes="bar" Click="OnMaxVolumeClick" ToolTip.Tip="{local:T 'Максимальная громкость'}">
+                                <PathIcon Data="{StaticResource IconVolumeMax}" />
+                            </Button>
+                            <Button x:Name="DeviceButton" Classes="bar" ToolTip.Tip="{local:T 'Баланс и устройство вывода'}">
+                                <PathIcon Data="{StaticResource IconOutput}" />
+                        <Button.Flyout>
+                                    <Flyout Placement="TopEdgeAlignedRight" Opening="OnSoundFlyoutOpening">
+                                        <StackPanel x:Name="SoundPanel" Width="280" Spacing="8" Margin="4">
+                                            <TextBlock Text="{local:T 'Баланс'}" Foreground="{DynamicResource TextSecondary}" FontSize="12" />
+                                            <Slider x:Name="BalanceSlider" Minimum="-1" Maximum="1" Value="0" TickFrequency="0.5"
+                                                    ValueChanged="OnBalanceChanged" />
+                                            <TextBlock Text="{local:T 'Устройство вывода'}" Foreground="{DynamicResource TextSecondary}" FontSize="12" />
+                                            <StackPanel x:Name="DeviceList" Spacing="2" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                            <Button Classes="bar" Click="OnEqualizer" ToolTip.Tip="{local:T 'Эквалайзер'}">
+                                <PathIcon Data="{StaticResource IconEq}" />
+                            </Button>
+                            <ToggleButton x:Name="QueueButton" Classes="bar mode" Click="OnToggleQueue" ToolTip.Tip="{local:T 'Далее в очереди'}">
+                                <PathIcon Data="{StaticResource IconQueue}" />
+                            </ToggleButton>
+                            <Button Classes="bar" Click="OnMediumPlayer" ToolTip.Tip="{local:T 'Средний плеер'}">
+                                <PathIcon Data="{StaticResource IconMedium}" />
+                            </Button>
+                            <Button Classes="bar" Click="OnMiniPlayer" ToolTip.Tip="{local:T 'Мини-плеер (поверх всех окон)'}">
+                                <PathIcon Data="{StaticResource IconMini}" />
+                            </Button>
+                        </StackPanel>
+                    </local:PlayerBarRow>
                     <DockPanel x:Name="PlayerWaveRow">
-                        <TextBlock x:Name="ElapsedText" DockPanel.Dock="Left" Text="0:00" Width="46" TextAlignment="Right" FontSize="11"
-                                   VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Margin="0,0,8,0" />
-                        <TextBlock x:Name="RemainingText" DockPanel.Dock="Right" Text="0:00" Width="50" FontSize="11"
-                                   VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" Margin="8,0,0,0" />
+                        <TextBlock x:Name="ElapsedText" DockPanel.Dock="Left" Text="0:00" Width="44" FontSize="11"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock x:Name="RemainingText" DockPanel.Dock="Right" Text="0:00" Width="48" FontSize="11" TextAlignment="Right"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" />
                         <local:WaveformView x:Name="Waveform" Height="30"
-                                            PlayedBrush="{StaticResource Accent}" RestBrush="#4A5056"
+                                            PlayedBrush="{DynamicResource Accent}" RestBrush="{DynamicResource WaveRest}"
                                             ToolTip.Tip="{local:T 'Щёлкните или потяните, чтобы перейти'}" />
                     </DockPanel>
-                </StackPanel>
-                <!-- Справа: метки и петли, AUTO, громкость, устройство, эквалайзер, очередь, средний и мини -->
-                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="2">
-                    <ToggleButton x:Name="CuePadsButton" Classes="transport mode" Click="OnToggleCuePads"
-                                  ToolTip.Tip="{local:T 'Метки и петли (Ctrl+Alt+C)'}">
-                        <PathIcon Data="{StaticResource IconPads}" />
-                    </ToggleButton>
-                    <ToggleButton x:Name="AutomixButton" Classes="transport mode pill" Click="OnAutomixToggle" MinWidth="58"
-                                  ToolTip.Tip="{local:T 'Автосведение выключено (Ctrl+Alt+A)'}">
-                        <Panel>
-                            <TextBlock x:Name="AutomixText" Text="AUTO" FontSize="11" FontWeight="SemiBold" HorizontalAlignment="Center"
-                                       VerticalAlignment="Center" Foreground="{StaticResource TextSecondary}" />
-                            <!-- Полоска на всю ширину, прогресс — масштабом: на размер кнопки она не влияет (отчёт f51bd5, 16.12). -->
-                            <Border x:Name="AutomixProgress" Height="2" VerticalAlignment="Bottom" HorizontalAlignment="Stretch" IsVisible="False"
-                                    Margin="0,0,0,-6" Background="{StaticResource Accent}" RenderTransformOrigin="0%,50%" />
-                        </Panel>
-                        <ToggleButton.ContextMenu>
-                            <ContextMenu>
-                                <MenuItem Header="{local:T 'Настройки автосведения…'}" />
-                            </ContextMenu>
-                        </ToggleButton.ContextMenu>
-                    </ToggleButton>
-                    <Button x:Name="MuteButton" Classes="transport" Click="OnMuteClick" ToolTip.Tip="{local:T 'Без звука'}">
-                        <PathIcon x:Name="MuteIcon" Data="{StaticResource IconVolume}" />
-                    </Button>
-                    <StackPanel VerticalAlignment="Center" Margin="2,0,2,0">
-                        <Slider x:Name="VolumeSlider" Width="100" Minimum="0" Maximum="1" Value="0.8" Margin="0,-6,0,-8"
-                                ValueChanged="OnVolumeChanged" ToolTip.Tip="{local:T 'Громкость'}" />
-                        <local:LevelMeterView x:Name="LevelMeter" Width="100" Height="4" Fill="{StaticResource Accent}"
-                                              ToolTip.Tip="{local:T 'Уровень выхода: L и R (−60…0 dB)'}" />
-                    </StackPanel>
-                    <Button x:Name="MaxVolumeButton" Classes="transport" Click="OnMaxVolumeClick" ToolTip.Tip="{local:T 'Максимальная громкость'}">
-                        <PathIcon Data="{StaticResource IconVolumeMax}" />
-                    </Button>
-                    <Button x:Name="DeviceButton" Classes="transport" ToolTip.Tip="{local:T 'Баланс и устройство вывода'}">
-                        <PathIcon Data="{StaticResource IconOutput}" />
-                        <Button.Flyout>
-                            <Flyout Placement="TopEdgeAlignedRight" Opening="OnSoundFlyoutOpening">
-                                <StackPanel x:Name="SoundPanel" Width="280" Spacing="8" Margin="4">
-                                    <TextBlock Text="{local:T 'Баланс'}" Foreground="{StaticResource TextSecondary}" FontSize="12" />
-                                    <Slider x:Name="BalanceSlider" Minimum="-1" Maximum="1" Value="0" TickFrequency="0.5"
-                                            ValueChanged="OnBalanceChanged" />
-                                    <TextBlock Text="{local:T 'Устройство вывода'}" Foreground="{StaticResource TextSecondary}" FontSize="12" />
-                                    <StackPanel x:Name="DeviceList" Spacing="2" />
-                                </StackPanel>
-                            </Flyout>
-                        </Button.Flyout>
-                    </Button>
-                    <Button Classes="transport" Click="OnEqualizer" ToolTip.Tip="{local:T 'Эквалайзер'}">
-                        <PathIcon Data="{StaticResource IconEq}" />
-                    </Button>
-                    <ToggleButton x:Name="QueueButton" Classes="transport mode" Click="OnToggleQueue" ToolTip.Tip="{local:T 'Далее в очереди'}">
-                        <PathIcon Data="{StaticResource IconQueue}" />
-                    </ToggleButton>
-                    <Button Classes="transport" Click="OnMediumPlayer" ToolTip.Tip="{local:T 'Средний плеер'}">
-                        <PathIcon Data="{StaticResource IconMedium}" />
-                    </Button>
-                    <Button Classes="transport" Click="OnMiniPlayer" ToolTip.Tip="{local:T 'Мини-плеер (поверх всех окон)'}">
-                        <PathIcon Data="{StaticResource IconMini}" />
-                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- Метки и петли (как пэды контроллера Serato) -->
-        <Border DockPanel.Dock="Bottom" x:Name="CuePadsHost" Background="{StaticResource Surface}" Padding="10,4"
-                BorderBrush="#2A2E33" BorderThickness="0,1,0,0" IsVisible="False" />
+        <Border DockPanel.Dock="Bottom" x:Name="CuePadsHost" Background="{DynamicResource Bar}" Padding="16,0" Height="55"
+                BorderBrush="{DynamicResource SurfaceHigh}" BorderThickness="0,1,0,0" IsVisible="False" />
 
         <!-- Боковая панель -->
-        <Border DockPanel.Dock="Left" Width="250" Background="{StaticResource Surface}"
-                BorderBrush="{StaticResource SurfaceHigh}" BorderThickness="0,0,1,0">
+        <Border x:Name="SidebarPanel" Classes="hot" DockPanel.Dock="Left" Width="232" Background="{DynamicResource Surface}"
+                BorderBrush="{DynamicResource SurfaceHigh}" BorderThickness="0,0,1,0">
+            <Panel>
             <DockPanel>
             <!-- Ход анализа (AnalysisStrip): ширина панели постоянна, поэтому виден весь и в узком окне. -->
             <Border x:Name="AnalysisHost" DockPanel.Dock="Bottom" />
             <ScrollViewer HorizontalScrollBarVisibility="Disabled">
                 <StackPanel>
                     <TextBlock x:Name="PinnedHeader" Classes="section" Text="{local:T 'Закреплённые'}" IsVisible="False" />
-                    <ListBox x:Name="PinnedList" Classes="sidebar" SelectionMode="Single" IsVisible="False"
+                    <ListBox x:Name="PinnedList" Classes="sidebar" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled" IsVisible="False"
                              SelectionChanged="OnPinnedSelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="local:SidebarNode">
@@ -233,10 +172,10 @@
                     <Button x:Name="LibraryToggle" Classes="sectionHeader" Tag="Library" Click="OnToggleSection">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <TextBlock Classes="section" Margin="0" Text="{local:T 'Медиатека'}" VerticalAlignment="Center" />
-                                <PathIcon Classes="chevron" Data="{StaticResource IconChevronDown}" Width="9" Height="9" Foreground="{StaticResource TextSecondary}" />
+                                <PathIcon Classes="chevron" Data="{StaticResource IconChevronDown}" Width="9" Height="9" Foreground="{DynamicResource TextSecondary}" />
                             </StackPanel>
                         </Button>
-                    <ListBox x:Name="LibraryList" Classes="sidebar" SelectionMode="Single"
+                    <ListBox x:Name="LibraryList" Classes="sidebar" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                              SelectionChanged="OnLibrarySelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="local:SidebarNode">
@@ -257,12 +196,12 @@
                         <Button x:Name="FoldersToggle" Classes="sectionHeader" Tag="Folders" Click="OnToggleSection">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <TextBlock x:Name="FoldersHeader" Background="Transparent" Classes="section" Margin="0" Text="{local:T 'Папки'}" VerticalAlignment="Center" />
-                                <PathIcon Classes="chevron" Data="{StaticResource IconChevronDown}" Width="9" Height="9" Foreground="{StaticResource TextSecondary}" />
+                                <PathIcon Classes="chevron" Data="{StaticResource IconChevronDown}" Width="9" Height="9" Foreground="{DynamicResource TextSecondary}" />
                             </StackPanel>
                         </Button>
                     </DockPanel>
                     <StackPanel x:Name="FoldersSection">
-                    <ListBox x:Name="AllFoldersList" Classes="sidebar" SelectionMode="Single" SelectionChanged="OnAllFoldersSelectionChanged">
+                    <ListBox x:Name="AllFoldersList" Classes="sidebar" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="OnAllFoldersSelectionChanged">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="local:SidebarNode">
                                 <DockPanel>
@@ -274,7 +213,7 @@
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
-                    <TreeView x:Name="FolderTree" Classes="sidebar" SelectionMode="Single"
+                    <TreeView x:Name="FolderTree" Classes="sidebar" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               SelectionChanged="OnFolderSelectionChanged">
                         <TreeView.ItemTemplate>
                             <TreeDataTemplate x:DataType="local:SidebarNode" ItemsSource="{Binding Children}">
@@ -288,7 +227,7 @@
                         </TreeView.ItemTemplate>
                     </TreeView>
                     <TextBlock x:Name="NoFoldersText" Margin="14,4" TextWrapping="Wrap" FontSize="12"
-                               Foreground="{StaticResource TextSecondary}"
+                               Foreground="{DynamicResource TextSecondary}"
                                Text="{local:T 'Добавьте папку с музыкой — подпапки появятся здесь.'}" />
                     </StackPanel>
                     <DockPanel Margin="0,8,8,0">
@@ -299,12 +238,12 @@
                         <Button x:Name="PlaylistsToggle" Classes="sectionHeader" Tag="Playlists" Click="OnToggleSection">
                             <StackPanel Orientation="Horizontal" Spacing="5">
                                 <TextBlock Classes="section" Margin="0" Text="{local:T 'Плейлисты'}" VerticalAlignment="Center" />
-                                <PathIcon Classes="chevron" Data="{StaticResource IconChevronDown}" Width="9" Height="9" Foreground="{StaticResource TextSecondary}" />
+                                <PathIcon Classes="chevron" Data="{StaticResource IconChevronDown}" Width="9" Height="9" Foreground="{DynamicResource TextSecondary}" />
                             </StackPanel>
                         </Button>
                     </DockPanel>
                     <StackPanel x:Name="PlaylistsSection">
-                    <TreeView x:Name="PlaylistTree" Classes="sidebar" SelectionMode="Single"
+                    <TreeView x:Name="PlaylistTree" Classes="sidebar" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                               SelectionChanged="OnPlaylistSelectionChanged">
                         <TreeView.ItemTemplate>
                             <TreeDataTemplate x:DataType="local:SidebarNode" ItemsSource="{Binding Children}">
@@ -318,17 +257,97 @@
                         </TreeView.ItemTemplate>
                     </TreeView>
                     <TextBlock x:Name="NoPlaylistsText" Margin="14,4,14,14" TextWrapping="Wrap" FontSize="12"
-                               Foreground="{StaticResource TextSecondary}"
+                               Foreground="{DynamicResource TextSecondary}"
                                Text="{local:T 'Плейлистов пока нет — нажмите «+» или выберите треки и «Добавить в плейлист».'}" />
                     </StackPanel>
                 </StackPanel>
             </ScrollViewer>
             </DockPanel>
+            <!-- Граница: тянуть — ширина панели 200–320, как на Mac. -->
+            <Border x:Name="SidebarGrip" Width="5" HorizontalAlignment="Right" Background="Transparent" Cursor="SizeWestEast" />
+            </Panel>
+        </Border>
+
+        <!-- Верхняя панель (0.19.18, как на Mac): слева раздел и сводка, справа вид, фильтр, сортировка, «+», настройки и поиск. -->
+        <Border x:Name="HeaderBar" DockPanel.Dock="Top" Background="{DynamicResource Surface}" Padding="8,7,12,7"
+                BorderBrush="{DynamicResource SurfaceHigh}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                <Button Grid.Column="0" x:Name="SidebarButton" Classes="tool" Click="OnToggleSidebar" VerticalAlignment="Center"
+                        ToolTip.Tip="{local:T 'Показать или скрыть боковую панель'}">
+                    <PathIcon Data="{StaticResource IconSidebar}" />
+                </Button>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,12,0" ClipToBounds="True">
+                    <TextBlock x:Name="SectionTitleText" FontWeight="Bold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock x:Name="CountText" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondary}" />
+                        <TextBlock x:Name="StatusText" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" FontSize="11"
+                                   Text="{local:T 'Медиатека пуста — добавьте папку с музыкой.'}" />
+                    </StackPanel>
+                </StackPanel>
+                <!-- Список, альбомы, «Отбор» — одна капсула; «Отбор» добавляет MainWindow.Filter.cs. -->
+                <Border Grid.Column="2" Background="{DynamicResource Fill}" CornerRadius="14" Padding="2" Margin="0,0,8,0" VerticalAlignment="Center">
+                    <StackPanel x:Name="ViewSwitch" Orientation="Horizontal">
+                        <ToggleButton x:Name="ViewListButton" Classes="seg" IsChecked="True" Click="OnViewList"
+                                      ToolTip.Tip="{local:T 'Список'}">
+                            <PathIcon Data="M3,5 H5 V7 H3 Z M7,5 H21 V7 H7 Z M3,11 H5 V13 H3 Z M7,11 H21 V13 H7 Z M3,17 H5 V19 H3 Z M7,17 H21 V19 H7 Z" />
+                        </ToggleButton>
+                        <ToggleButton x:Name="ViewAlbumsButton" Classes="seg" Click="OnViewAlbums"
+                                      ToolTip.Tip="{local:T 'Альбомы'}">
+                            <PathIcon Data="M4,4 H11 V11 H4 Z M5.5,5.5 V9.5 H9.5 V5.5 Z M13,4 H20 V11 H13 Z M14.5,5.5 V9.5 H18.5 V5.5 Z M4,13 H11 V20 H4 Z M5.5,14.5 V18.5 H9.5 V14.5 Z M13,13 H20 V20 H13 Z M14.5,14.5 V18.5 H18.5 V14.5 Z" />
+                        </ToggleButton>
+                    </StackPanel>
+                </Border>
+                <Button Grid.Column="3" x:Name="GroupButton" Classes="tool" IsVisible="False" ToolTip.Tip="{local:T 'Разделы в плейлисте'}">
+                    <PathIcon Data="{StaticResource IconSubfolder}" />
+                </Button>
+                <Button Grid.Column="4" x:Name="FilterButton" Classes="tool"><PathIcon /></Button>
+                <Panel Grid.Column="5">
+                    <Button x:Name="SortButton" Classes="tool"><PathIcon /></Button>
+                    <!-- Состояние сортировки (меню кнопки, меню «Медиатека», клавиши ставят номер сюда); сам список не показывается. -->
+                    <ComboBox x:Name="SortBox" IsVisible="False" SelectedIndex="0" SelectionChanged="OnSortChanged">
+                        <ComboBoxItem Content="{local:T 'Без сортировки'}" />
+                        <ComboBoxItem Content="{local:T 'Тональность + BPM ↑'}" />
+                        <ComboBoxItem Content="{local:T 'Тональность + BPM ↓'}" />
+                        <ComboBoxItem Content="{local:T 'BPM + тональность ↑'}" />
+                        <ComboBoxItem Content="{local:T 'BPM + тональность ↓'}" />
+                        <ComboBoxItem Content="{local:T 'Исполнитель'}" />
+                    </ComboBox>
+                </Panel>
+                <!-- «+» как на Mac: «Добавить файлы…» (Ctrl+O) и «Добавить папку…» (Ctrl+Shift+O). -->
+                <Button Grid.Column="6" x:Name="AddFolderButton" Classes="tool"
+                        ToolTip.Tip="{local:T 'Добавить файлы или папку'}">
+                    <PathIcon Data="{StaticResource IconPlus}" />
+                    <Button.Flyout>
+                        <MenuFlyout>
+                            <MenuItem Click="OnAddFilesMenu" Header="{local:T 'Добавить файлы…'}" InputGesture="Ctrl+O" />
+                            <MenuItem Header="{local:T 'Добавить папку…'}" InputGesture="Ctrl+Shift+O" Click="OnAddFolder" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <!-- Шестерёнка — «Настройки…» (Ctrl+,), как на Mac. -->
+                <Button Grid.Column="7" x:Name="SettingsButton" Classes="tool" Click="OnSettingsButton"
+                        ToolTip.Tip="{local:T 'Настройки… (Ctrl+,)'}">
+                    <PathIcon Data="M19.4,13 A7.6,7.6 0 0 0 19.4,11 L21.5,9.4 L19.5,6 L17,7 A7.5,7.5 0 0 0 15.3,6 L15,3.3 H11 L10.6,6 A7.5,7.5 0 0 0 8.9,7 L6.4,6 L4.4,9.4 L6.5,11 A7.6,7.6 0 0 0 6.5,13 L4.4,14.6 L6.4,18 L8.9,17 A7.5,7.5 0 0 0 10.6,18 L11,20.7 H15 L15.3,18 A7.5,7.5 0 0 0 17,17 L19.5,18 L21.5,14.6 Z M13,9 A3,3 0 1 0 13.01,9 Z" />
+                </Button>
+                <DockPanel Grid.Column="8" x:Name="SearchDock" Margin="8,0,0,0" Width="290">
+                    <Button x:Name="SearchScopeButton" DockPanel.Dock="Right" Width="24" Margin="2,0,0,0" Content="▾"
+                            Classes="tool" ToolTip.Tip="{local:T 'Где искать'}" />
+                    <TextBox x:Name="SearchBox" MinWidth="90" Classes="search"
+                             HorizontalAlignment="Stretch" PlaceholderText="{local:T 'Поиск: название, исполнитель, альбом'}" TextChanged="OnSearchChanged"
+                             ToolTip.Tip="{local:T 'Поиск: название, исполнитель, альбом, жанр, тональность, комментарий, имя файла'}">
+                        <TextBox.InnerLeftContent>
+                            <PathIcon Width="13" Height="13" Margin="9,0,0,0" Foreground="{DynamicResource TextSecondary}"
+                                      Data="M10,3 A7,7 0 1 1 9.99,3 Z M10,5 A5,5 0 1 0 10.01,5 Z M15.4,16.8 L16.8,15.4 L21.5,20.1 L20.1,21.5 Z" />
+                        </TextBox.InnerLeftContent>
+                    </TextBox>
+                </DockPanel>
+            </Grid>
         </Border>
 
         <!-- Далее в очереди -->
-        <Border x:Name="QueuePanel" DockPanel.Dock="Right" Width="300" IsVisible="False" Background="{StaticResource Surface}"
-                BorderBrush="{StaticResource SurfaceHigh}" BorderThickness="1,0,0,0">
+        <Border x:Name="QueuePanel" DockPanel.Dock="Right" Width="300" IsVisible="False" Background="{DynamicResource Surface}"
+                BorderBrush="{DynamicResource SurfaceHigh}" BorderThickness="1,0,0,0">
             <DockPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="14,12,8,6">
                     <Button DockPanel.Dock="Right" Content="{local:T 'Очистить'}" Click="OnClearQueue" FontSize="12" Padding="8,3"
@@ -336,14 +355,13 @@
                     <TextBlock Classes="section" Margin="0" Text="{local:T 'ДАЛЕЕ В ОЧЕРЕДИ'}" VerticalAlignment="Center" />
                 </DockPanel>
                 <TextBlock x:Name="QueueInfo" DockPanel.Dock="Top" Margin="14,0,8,6" FontSize="11"
-                           Foreground="{StaticResource TextSecondary}" />
+                           Foreground="{DynamicResource TextSecondary}" />
                 <ListBox x:Name="QueueList" Classes="sidebar" SelectionMode="Multiple" DoubleTapped="OnQueueDoubleTapped">
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="local:QueueItem">
                             <StackPanel>
                                 <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Subtitle}" FontSize="11" TextTrimming="CharacterEllipsis"
-                                           Foreground="{StaticResource TextSecondary}" />
+                                <TextBlock Classes="count" Text="{Binding Subtitle}" FontSize="11" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </DataTemplate>
                     </ListBox.ItemTemplate>
@@ -356,9 +374,9 @@
         <DataGrid x:Name="TrackGrid" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                   SelectionMode="Extended" GridLinesVisibility="None" CanUserSortColumns="True"
                   CanUserReorderColumns="True" CanUserResizeColumns="True"
-                  Background="{StaticResource Background}" RowHeight="34" DoubleTapped="OnRowDoubleTapped" />
+                  Background="{DynamicResource ListBack}" RowHeight="34" DoubleTapped="OnRowDoubleTapped" />
         <!-- «Обзор» и «Альбомы» (MainWindow.Overview.cs) — вместо таблицы -->
-        <ScrollViewer x:Name="AltView" IsVisible="False" Background="{StaticResource Background}"
+        <ScrollViewer x:Name="AltView" IsVisible="False" Background="{DynamicResource Background}"
                       HorizontalScrollBarVisibility="Disabled" />
         </local:FitPanel>
     </DockPanel>

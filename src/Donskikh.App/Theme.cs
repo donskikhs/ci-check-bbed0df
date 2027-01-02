@@ -68,10 +68,22 @@ public sealed record ThemeSettings
         var tone = Backgrounds.FirstOrDefault(b => b.Id == Background) ?? Backgrounds[0];
         var colors = tone.Colors is { Length: 0 } ? scheme.SchemeBackground : tone.Colors;
         colors ??= GraphiteColors; // «Графит» — цвета из App.axaml (нужны и при смене схемы на ходу)
-        resources["Background"] = Brush(colors[2]);
+        // Порядок Mac: окно, боковая панель, полоса плеера, разделитель. Раньше фоном списка была полоса — светлее, чем на Mac.
+        resources["Background"] = Brush(colors[0]);
+        resources["Bar"] = Brush(colors[2]);
         resources["Surface"] = Brush(colors[1]);
         resources["SurfaceHigh"] = Brush(colors[3]);
-        resources["RowAlt"] = Brush(Lighten(colors[2], 6));
+        // Таблица на Mac светлее окна (1E1E1E и 292929 через строку); чёрная схема остаётся чёрной — её просили для темноты.
+        var list = colors[0] == 0 ? 0 : Lighten(colors[0], 12);
+        resources["ListBack"] = Brush(list);
+        resources["RowAlt"] = Brush(Lighten(list, 11));
+        resources["SelectionIdle"] = Brush(Lighten(colors[3], 0x20));
+        resources["AccentSoft"] = new SolidColorBrush(ColorOf(accent), 0.15);
+        var fill = Darken(accent, 0.84);
+        var ink = InkOn(fill);
+        resources["SelectionFill"] = Brush(fill);
+        resources["SelectionInk"] = Brush(ink);
+        resources["SelectionInk2"] = new SolidColorBrush(ColorOf(ink), 0.8);
     }
 
     /// <summary>Цвета «Графита» из App.axaml: окно, панель, полоса, разделитель.</summary>
@@ -86,12 +98,31 @@ public sealed record ThemeSettings
         get
         {
             var tone = Backgrounds.FirstOrDefault(b => b.Id == Background) ?? Backgrounds[0];
-            return (tone.Colors is { Length: 0 } ? CurrentScheme.SchemeBackground : tone.Colors ?? GraphiteColors)[2];
+            return (tone.Colors is { Length: 0 } ? CurrentScheme.SchemeBackground : tone.Colors ?? GraphiteColors)[0];
         }
     }
 
     internal static Color ColorOf(uint rgb) => Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb);
     private static SolidColorBrush Brush(uint rgb) => new(ColorOf(rgb));
+    private static uint Darken(uint rgb, double by) =>
+        (uint)((rgb >> 16 & 0xFF) * by) << 16 | (uint)((rgb >> 8 & 0xFF) * by) << 8 | (uint)((rgb & 0xFF) * by);
+
+    private const uint DarkInk = 0x0D1200, LightInk = 0xFFFFFF;
+
+    /// <summary>Текст на цветной подложке — тёмный или белый, что контрастнее (Mac <c>RowInk.ink(on:)</c>).</summary>
+    internal static uint InkOn(uint background) => Contrast(DarkInk, background) >= Contrast(LightInk, background) ? DarkInk : LightInk;
+
+    internal static double Contrast(uint a, uint b)
+    {
+        static double Luminance(uint rgb)
+        {
+            static double Part(uint v) { var c = (v & 0xFF) / 255.0; return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4); }
+            return 0.2126 * Part(rgb >> 16) + 0.7152 * Part(rgb >> 8) + 0.0722 * Part(rgb);
+        }
+        var (x, y) = (Luminance(a), Luminance(b));
+        return (Math.Max(x, y) + 0.05) / (Math.Min(x, y) + 0.05);
+    }
+
     private static uint Lighten(uint rgb, int by) =>
         (uint)(Math.Min(255, (int)(rgb >> 16 & 0xFF) + by) << 16 | Math.Min(255, (int)(rgb >> 8 & 0xFF) + by) << 8 | Math.Min(255, (int)(rgb & 0xFF) + by));
 }

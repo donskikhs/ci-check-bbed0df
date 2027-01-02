@@ -203,7 +203,7 @@ public partial class MainWindow
         yield return (L.T("Правка"), items => Add(items, "cut", "copy", "paste", "selectAll", "-", "trash", "-", "find"));
         yield return (L.T("Вид"), items =>
         {
-            Add(items, "viewList", "viewAlbums", "selectionView", "waveColumn", "-", "modeFull", "modeMedium", "modeMini", "compactOnTop", "-", "nextPlaylist", "previousPlaylist", "-",
+            Add(items, "sidebar", "-", "viewList", "viewAlbums", "selectionView", "waveColumn", "-", "modeFull", "modeMedium", "modeMini", "compactOnTop", "-", "nextPlaylist", "previousPlaylist", "-",
                 "equalizer", "equalizerOn", "-", "cuePads");
         });
         yield return (L.T("Управление"), items =>
@@ -335,7 +335,8 @@ public partial class MainWindow
         Define("writeCues", L.T("Записывать метки в теги файлов (Serato, MP3/FLAC)"), null,
             () => { if (_player is { } p) p.SetWriteCuesToTags(!p.WriteCuesToTags); }, check: () => _player?.WriteCuesToTags == true);
 
-        Define("viewList", L.T("Список"), null, ShowListView, check: () => _source is not TrackSource.Albums);
+        Define("sidebar", L.T("Боковая панель"), G(Key.S, CtrlAlt), ToggleSidebar, check: () => SidebarPanel.IsVisible);
+        Define("viewList", L.T("Список"), null, () => OnViewList(null, new RoutedEventArgs()), check: () => _source is not TrackSource.Albums && !SelectionViewOn);
         Define("selectionView", L.T("Отбор"), null, () =>
         {
             var on = !SelectionViewOn;

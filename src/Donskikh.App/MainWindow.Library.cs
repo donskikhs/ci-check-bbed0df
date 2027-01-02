@@ -80,11 +80,13 @@ public partial class MainWindow
             _library.WatchEnabled = UiSettings.Load().WatchFolders;
             CreatePlayer(Path.GetDirectoryName(path)!);
             _library.FoldersChanged += ids => Dispatcher.UIThread.Post(() => _ = RescanAsync(ids, L.T("изменения на диске")));
-            var (selection, columns, collapsed, selectionView) = await _library.Run(r =>
-                (r.Setting(SelectionSettingKey), r.Setting(ColumnsSettingKey), r.Setting(SidebarCollapsedSettingKey), r.Setting(SelectionViewSettingKey)));
+            var (selection, columns, collapsed, selectionView, sidebarHidden, sidebarWidth) = await _library.Run(r =>
+                (r.Setting(SelectionSettingKey), r.Setting(ColumnsSettingKey), r.Setting(SidebarCollapsedSettingKey), r.Setting(SelectionViewSettingKey),
+                 r.Setting(SidebarHiddenSettingKey), r.Setting(SidebarWidthSettingKey)));
             LoadColumns(columns);
             await LoadGroupingAsync();
             RestoreSidebarSections(collapsed);
+            RestoreSidebarPanel(sidebarHidden, sidebarWidth);
             if (!string.IsNullOrEmpty(selection)) _selectedKey = selection;
             await ReloadAsync();
             if (selectionView == "1") SetSelectionView(true); // вид «Отбор» — как был при закрытии
@@ -379,10 +381,24 @@ public partial class MainWindow
         return sort(list.Select(r => r.Track).DistinctBy(t => t.Id)).Select(t => byTrack[t.Id]);
     }
 
+    /// <summary>Заголовок окна, как на Mac: название открытого раздела, плейлиста, папки или альбома.</summary>
+    private void UpdateSectionTitle()
+    {
+        SectionTitleText.Text = _source switch
+        {
+            TrackSource.Albums => AlbumsNode.Title,
+            TrackSource.Album a => a.Title,
+            _ => new System.Collections.IEnumerable?[] { LibraryList.ItemsSource, AllFoldersList.ItemsSource, FolderTree.ItemsSource, PlaylistTree.ItemsSource }
+                .Select(nodes => FindNode(nodes, _selectedKey)).FirstOrDefault(n => n != null)?.Title ?? L.T("Все треки"),
+        };
+        ToolTip.SetTip(SectionTitleText, SectionTitleText.Text);
+    }
+
     private void UpdateCounts()
     {
+        UpdateSectionTitle();
         var tracks = _visible.Select(r => r.Track).DistinctBy(t => t.Id).ToList();
-        if (tracks.Count == 0) { CountText.Text = ""; return; }
+        if (tracks.Count == 0) { CountText.Text = ""; ToolTip.SetTip(CountText, null); return; }
         var seconds = tracks.Sum(t => t.Duration);
         var bytes = tracks.Sum(t => t.FileSize);
         var time = TimeSpan.FromSeconds(seconds);
@@ -390,7 +406,8 @@ public partial class MainWindow
             : time.TotalHours >= 1 ? L.F("{0} ч {1} мин", (int)time.TotalHours, time.Minutes)
             : time.TotalMinutes >= 1 ? L.F("{0} мин", time.Minutes) : L.F("{0} с", time.Seconds);
         var size = bytes >= 1L << 30 ? L.F("{0:0.0} ГБ", bytes / (double)(1L << 30)) : L.F("{0:0} МБ", bytes / (double)(1L << 20));
-        CountText.Text = $"{Plural(tracks.Count, "трек", "трека", "треков")} · {timeText} · {size}";
+        CountText.Text = $"{Plural(tracks.Count, "трек", "трека", "треков")} · {timeText}";
+        ToolTip.SetTip(CountText, size); // объём — в подсказке: на Mac в строке его нет
     }
 
     internal static string Plural(int n, string one, string few, string many)
@@ -450,7 +467,7 @@ public partial class MainWindow
         SearchScopeButton.Content = scope == SearchScope.All ? "▾" : "●";
         ToolTip.SetTip(SearchScopeButton, L.T("Где искать") + ": " + (scope == SearchScope.Bpm ? "BPM" : L.T(TrackSearch.Title(scope))));
         if (SearchBox == null || TrackGrid == null) return;
-        SearchBox.PlaceholderText = CurrentSearchScope == SearchScope.All ? L.T("Поиск")
+        SearchBox.PlaceholderText = CurrentSearchScope == SearchScope.All ? L.T("Поиск: название, исполнитель, альбом")
             : CurrentSearchScope == SearchScope.Bpm ? L.T("BPM: 124, 12 или 120-125") : L.F("Поиск: {0}", L.T(TrackSearch.Title(CurrentSearchScope)));
         ApplyView();
         if (_source is TrackSource.Albums) UpdateAltView();
@@ -501,7 +518,7 @@ public partial class MainWindow
                 new("all", L.T("Все треки"), "IconAll", new TrackSource.AllTracks(), all.Count),
                 new("recentAdded", L.T("Недавно добавленные"), "IconRecentAdded", new TrackSource.RecentlyAdded()),
                 new("recentPlayed", L.T("Недавно воспроизведённые"), "IconRecentPlayed", new TrackSource.RecentlyPlayed()),
-                new("favorites", L.T("Избранное"), "IconHeart", new TrackSource.Favorites(), all.Count(t => t.IsFavorite)),
+                new("favorites", L.T("Избранное"), "IconHeartOutline", new TrackSource.Favorites(), all.Count(t => t.IsFavorite)),
                 new("history", L.T("История воспроизведения"), "IconHistory", new TrackSource.History()),
                 new("statistics", L.T("Статистика"), "IconStatistics", new TrackSource.Statistics()),
                 new("duplicates", L.T("Дубликаты"), "IconDuplicates", new TrackSource.Duplicates()),
@@ -529,8 +546,8 @@ public partial class MainWindow
             NoFoldersText.IsVisible = tree.Count == 0;
             _libraryFolders = folders;
             var folderPages = new List<SidebarNode>();
-            if (folders.Count > 0) folderPages.Add(new("allFolders", L.T("Все папки"), "IconFolder", new TrackSource.AllFolders(), folders.Count));
-            if (DownloadsPath() != null) folderPages.Add(new(DownloadsKey, L.T("Загрузки"), "IconFolder", new TrackSource.Downloads()));
+            if (folders.Count > 0) folderPages.Add(new("allFolders", L.T("Все папки"), "IconSubfolder", new TrackSource.AllFolders(), folders.Count));
+            if (DownloadsPath() != null) folderPages.Add(new(DownloadsKey, L.T("Загрузки"), "IconSubfolder", new TrackSource.Downloads()));
             AllFoldersList.ItemsSource = folderPages;
             AllFoldersList.IsVisible = folderPages.Count > 0;
 
@@ -640,6 +657,7 @@ public partial class MainWindow
         _selectedKey = node.Key;
         _source = node.Source;
         SyncViewButtons();
+        UpdateSectionTitle();
         RestoreSort();
         await LoadRowsAsync();
         if (_library != null) _ = _library.Run(r => r.SetSetting(SelectionSettingKey, node.Key));
@@ -748,7 +766,6 @@ public partial class MainWindow
     private void SetBusy(bool busy, string? text = null)
     {
         AddFolderButton.IsEnabled = !busy;
-        RescanButton.IsEnabled = !busy;
         if (text != null) StatusText.Text = text;
     }
 

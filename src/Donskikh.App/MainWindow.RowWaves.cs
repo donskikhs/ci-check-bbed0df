@@ -26,8 +26,6 @@ public partial class MainWindow
         var wave = new MiniWaveView
         {
             Height = 22, Margin = new Avalonia.Thickness(6, 0), VerticalAlignment = VerticalAlignment.Center, LoadDelayMs = 120,
-            Bars = Avalonia.Application.Current?.FindResource("TextSecondary") as Avalonia.Media.IBrush,
-            Accent = Avalonia.Application.Current?.FindResource("Accent") as Avalonia.Media.IBrush,
         };
         void Update()
         {

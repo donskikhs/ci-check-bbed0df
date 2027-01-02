@@ -46,6 +46,8 @@ public partial class MainWindow : Window
         SetupSearchScopes();
         SetupDragDrop();
         SetupGroups();
+        SetupActiveList();
+        SetupSidebarGrip();
 
         _timer.Tick += (_, _) => UpdatePosition();
         _timer.Start();
@@ -234,26 +236,14 @@ public partial class MainWindow : Window
 
     private void UpdatePlayerBarLayout(double width)
     {
-        var narrow = width < 1000;
-        if (narrow && ReferenceEquals(PlayerWaveRow.Parent, TransportPanel))
-        {
-            TransportPanel.Children.Remove(PlayerWaveRow);
-            Grid.SetRow(PlayerWaveRow, 1);
-            Grid.SetColumnSpan(PlayerWaveRow, 3);
-            PlayerBar.Children.Add(PlayerWaveRow);
-        }
-        else if (!narrow && ReferenceEquals(PlayerWaveRow.Parent, PlayerBar))
-        {
-            PlayerBar.Children.Remove(PlayerWaveRow);
-            TransportPanel.Children.Add(PlayerWaveRow);
-        }
+        // Окно уже — кнопки ближе друг к другу, без уровня и «Макс.»: остальное — названию трека (отзыв тестера 10.12).
+        var narrow = width < 920;
         LevelMeter.IsVisible = !narrow;
-        // В узком окне волна — отдельной строкой, и кнопкам хватает своей ширины: остальное — названию трека.
-        TransportButtons.Spacing = narrow ? 0 : 6;
-        PlayerBar.ColumnDefinitions[1].Width = narrow ? GridLength.Auto : new GridLength(2.5, GridUnitType.Star);
-        // В узком окне — без «Макс.»: панель не должна превращаться в кашу (отзыв тестера 10.12); «Без звука» остаётся.
         MaxVolumeButton.IsVisible = !narrow;
-        VolumeSlider.Width = narrow ? 64 : 100;
+        VolumeSlider.Width = narrow ? 60 : 92;
+        TransportButtons.Spacing = narrow ? 3 : width < 1120 ? 9 : 18;
+        ToolButtons.Spacing = narrow ? 1 : 5;
+        _cuePads?.Fit(width);
     }
 
     private void OnStop(object? sender, RoutedEventArgs e) => _player?.Stop();
@@ -275,15 +265,17 @@ public partial class MainWindow : Window
     {
         if (_player == null) return;
         var track = _player.CurrentTrack;
-        NowTitle.Text = track?.Title ?? L.T("Ничего не играет");
-        NowArtist.Text = track?.DisplayArtist ?? "";
+        NowTitle.Text = track?.Title ?? L.T("Трек не выбран");
+        NowArtist.Text = track?.DisplayArtist ?? L.T("Дважды щёлкните трек в списке");
+        PlayButton.Classes.Set("idle", track == null);
         ArtworkFrame.Background = ArtworkPlaceholder.Brush(Donskikh.Core.Library.ArtworkSeed.For(track));
-        NowInfo.Text = track == null ? "" : string.Join(" · ", new[]
+        // BPM, тональность и формат — в подсказке: на Mac под названием только исполнитель.
+        ToolTip.SetTip(NowPanel, track == null ? null : string.Join("\n", track.DisplayTitle, track.DisplayArtist) + "\n" + string.Join(" · ", new[]
         {
             track.MixBpm is > 0 ? $"{track.BpmText} BPM" : null,
             track.DisplayKey.Length > 0 ? track.DisplayKey : null,
             track.Format,
-        }.Where(s => s != null));
+        }.Where(s => s != null)));
         PlayIcon.Data = (Avalonia.Media.Geometry)this.FindResource(_player.IsPlaying ? "IconPause" : "IconPlay")!;
         ShuffleButton.IsChecked = _player.Shuffle;
         RepeatButton.IsChecked = _player.Repeat != RepeatMode.Off;

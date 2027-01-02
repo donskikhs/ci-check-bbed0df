@@ -1165,6 +1165,17 @@
   "tr": "Bit hızı, bps",
   "zh-Hans": "比特率，bps"
  },
+ "Боковая панель": {
+  "de": "Seitenleiste",
+  "en": "Sidebar",
+  "es": "Barra lateral",
+  "fr": "Barre latérale",
+  "ja": "サイドバー",
+  "ko": "사이드바",
+  "pt": "Barra lateral",
+  "tr": "Kenar çubuğu",
+  "zh-Hans": "边栏"
+ },
  "Брейк": {
   "de": "Break",
   "en": "Breakdown",
@@ -6026,6 +6037,17 @@
   "pt": "Mostrar na pasta",
   "tr": "Klasörde göster",
   "zh-Hans": "在文件夹中显示"
+ },
+ "Показать или скрыть боковую панель": {
+  "de": "Seitenleiste ein- oder ausblenden",
+  "en": "Show or hide the sidebar",
+  "es": "Mostrar u ocultar la barra lateral",
+  "fr": "Afficher ou masquer la barre latérale",
+  "ja": "サイドバーを表示/非表示",
+  "ko": "사이드바 보기/가리기",
+  "pt": "Mostrar ou ocultar a barra lateral",
+  "tr": "Kenar çubuğunu göster veya gizle",
+  "zh-Hans": "显示或隐藏边栏"
  },
  "Показать то, что играет": {
   "de": "Anzeigen, was gerade läuft",

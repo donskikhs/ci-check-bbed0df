@@ -31,7 +31,7 @@ public sealed class CompactWaveView : Control
     }
 
     public IBrush PlayedBrush { get; set; } = Brushes.YellowGreen;
-    public IBrush RestBrush { get; set; } = new SolidColorBrush(Color.Parse("#4A5056"));
+    public IBrush RestBrush { get; set; } = new SolidColorBrush(Color.FromArgb(0x38, 0xEC, 0xEF, 0xF1));
 
     /// <summary>Высота флажка с номером (0 — без номеров).</summary>
     public double FlagHeight { get; set; } = 11;

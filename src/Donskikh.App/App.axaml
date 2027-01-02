@@ -6,12 +6,24 @@
     <Application.Resources>
         <!-- «Лайм на графите» — схема по умолчанию Mac-версии. -->
         <!-- «Графит» как на Mac (ColorTheme.graphite): окно 121212, панель 181818, полоса 151515, разделитель 262626. -->
-        <SolidColorBrush x:Key="Background" Color="#151515" />
+        <SolidColorBrush x:Key="Background" Color="#121212" />
+        <SolidColorBrush x:Key="Bar" Color="#151515" />
         <SolidColorBrush x:Key="Surface" Color="#181818" />
         <SolidColorBrush x:Key="SurfaceHigh" Color="#262626" />
-        <SolidColorBrush x:Key="RowAlt" Color="#1B1B1B" />
+        <SolidColorBrush x:Key="ListBack" Color="#1E1E1E" />
+        <SolidColorBrush x:Key="RowAlt" Color="#292929" />
         <SolidColorBrush x:Key="TextPrimary" Color="#ECEFF1" />
         <SolidColorBrush x:Key="TextSecondary" Color="#9AA1A8" />
+        <!-- Выделение (Mac RowInk): в списке с фокусом — цвет схемы и тёмный текст, без фокуса — серая подложка. -->
+        <SolidColorBrush x:Key="SelectionIdle" Color="#464646" />
+        <SolidColorBrush x:Key="SelectionFill" Color="#9BC63F" />
+        <SolidColorBrush x:Key="SelectionInk" Color="#0D1200" />
+        <SolidColorBrush x:Key="SelectionInk2" Color="#CC0D1200" />
+        <SolidColorBrush x:Key="AccentSoft" Color="#26B5E655" />
+        <!-- Тихая заливка и рамка кнопок (Mac Color.primary 8 % и 15 %), не сыгранная часть волны (22 %). -->
+        <SolidColorBrush x:Key="Fill" Color="#14ECEFF1" />
+        <SolidColorBrush x:Key="FillHigh" Color="#26ECEFF1" />
+        <SolidColorBrush x:Key="WaveRest" Color="#38ECEFF1" />
         <SolidColorBrush x:Key="Accent" Color="#B5E655" />
         <SolidColorBrush x:Key="AccentText" Color="#14170F" />
         <Color x:Key="SystemAccentColor">#B5E655</Color>
@@ -35,12 +47,19 @@
         <StreamGeometry x:Key="IconFade">M3,5 H6 V19 H3 Z M8,8 H11 V19 H8 Z M13,12 H16 V19 H13 Z M18,16 H21 V19 H18 Z</StreamGeometry>
         <StreamGeometry x:Key="IconNext">M16,5 H18 V19 H16 Z M5,5 L15,12 L5,19 Z</StreamGeometry>
         <StreamGeometry x:Key="IconAll">M4,6 H15 V8 H4 Z M4,11 H15 V13 H4 Z M4,16 H11 V18 H4 Z M17,6 H21 V8 H19 V16.5 A2.5,2.5 0 1 1 17,14.1 Z</StreamGeometry>
-        <StreamGeometry x:Key="IconOverview">M4,13 H10 V20 H4 Z M14,4 H20 V20 H14 Z M4,4 H10 V10 H4 Z</StreamGeometry>
+        <!-- Домик с нотой (Mac music.note.house) -->
+        <StreamGeometry x:Key="IconOverview">M12,2.5 L22,11 L20.9,12.3 L20,11.5 V21 H4 V11.5 L3.1,12.3 L2,11 Z M12,4.7 L5.5,10.2 V19.5 H18.5 V10.2 Z M11,9.5 L15.5,8.5 V15.5 A1.8,1.8 0 1 1 14.2,13.8 V11 L12.3,11.4 V16.3 A1.8,1.8 0 1 1 11,14.6 Z</StreamGeometry>
         <StreamGeometry x:Key="IconAlbums">M4,4 H11 V11 H4 Z M13,4 H20 V11 H13 Z M4,13 H11 V20 H4 Z M13,13 H20 V20 H13 Z</StreamGeometry>
         <StreamGeometry x:Key="IconRecentAdded">M5,4 H19 A1,1 0 0 1 20,5 V19 A1,1 0 0 1 19,20 H5 A1,1 0 0 1 4,19 V5 A1,1 0 0 1 5,4 Z M6,6 V18 H18 V6 Z M11,8 H13 V11 H16 V13 H13 V16 H11 V13 H8 V11 H11 Z</StreamGeometry>
         <StreamGeometry x:Key="IconRecentPlayed">M12,3 A9,9 0 1 1 11.99,3 Z M12,5 A7,7 0 1 0 12.01,5 Z M10,8 L16,12 L10,16 Z</StreamGeometry>
         <StreamGeometry x:Key="IconHeart">M12,20 L4.5,12.8 A4.6,4.6 0 0 1 12,6.6 A4.6,4.6 0 0 1 19.5,12.8 Z</StreamGeometry>
-        <StreamGeometry x:Key="IconStatistics">M4,20 V12 H8 V20 Z M10,20 V4 H14 V20 Z M16,20 V9 H20 V20 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconHeartOutline">M12,20.5 L4,12.9 A5,5 0 0 1 12,5.9 A5,5 0 0 1 20,12.9 Z M12,18.4 L18.9,11.8 A3.5,3.5 0 0 0 12.7,7.6 L12,8.6 L11.3,7.6 A3.5,3.5 0 0 0 5.1,11.8 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconStatistics">M3,20 V12 H8 V20 Z M4.5,13.5 V18.5 H6.5 V13.5 Z M9.5,20 V4 H14.5 V20 Z M11,5.5 V18.5 H13 V5.5 Z M16,20 V9 H21 V20 Z M17.5,10.5 V18.5 H19.5 V10.5 Z</StreamGeometry>
+        <!-- Боковая панель (Mac sidebar.left), петля: начало, конец, вкл/выкл; «сведение» у AUTO (arrow.triangle.merge). -->
+        <StreamGeometry x:Key="IconSidebar">M4,4 H20 A2,2 0 0 1 22,6 V18 A2,2 0 0 1 20,20 H4 A2,2 0 0 1 2,18 V6 A2,2 0 0 1 4,4 Z M4,5.5 A0.5,0.5 0 0 0 3.5,6 V18 A0.5,0.5 0 0 0 4,18.5 H8.5 V5.5 Z M10,5.5 V18.5 H20 A0.5,0.5 0 0 0 20.5,18 V6 A0.5,0.5 0 0 0 20,5.5 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconLoopIn">M3,4 H5.2 V20 H3 Z M7,12 L13,6 L14.5,7.5 L11.2,10.9 H21 V13.1 H11.2 L14.5,16.5 L13,18 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconLoopOut">M18.8,4 H21 V20 H18.8 Z M17,12 L11,18 L9.5,16.5 L12.8,13.1 H3 V10.9 H12.8 L9.5,7.5 L11,6 Z</StreamGeometry>
+        <StreamGeometry x:Key="IconMerge">M12,2 L17,8 H13.1 V12 C13.1,15 17,16.5 18.5,20.5 L16.4,21.5 C15.3,18.6 13,17.4 12,15.4 C11,17.4 8.7,18.6 7.6,21.5 L5.5,20.5 C7,16.5 10.9,15 10.9,12 V8 H7 Z</StreamGeometry>
         <StreamGeometry x:Key="IconChevronDown">M2,7 L4,5 L12,13 L20,5 L22,7 L12,17 Z</StreamGeometry>
         <StreamGeometry x:Key="IconHistory">M12,3 A9,9 0 1 1 3,12 H5 A7,7 0 1 0 7,7.1 L9,9 H3 V3 L5.6,5.6 A9,9 0 0 1 12,3 Z M11,7 H13 V11.6 L16,13.4 L15,15.1 L11,12.7 Z</StreamGeometry>
         <StreamGeometry x:Key="IconDuplicates">M8,3 H20 V15 H18 V5 H8 Z M4,8 H16 V20 H4 Z M6,10 V18 H14 V10 Z</StreamGeometry>
@@ -87,7 +106,8 @@
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#C6F06B" />
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="Opacity" Value="0.88" />
             <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
         </Style>
         <Style Selector="Button.transport">
@@ -129,11 +149,149 @@
             <Setter Property="Width" Value="20" />
             <Setter Property="Height" Value="20" />
         </Style>
+        <!-- Кнопки панели плеера (Mac PlayerControls): 24×24, включённая — значок и подложка цвета схемы. -->
+        <Style Selector="Button.bar">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ToggleButton.bar">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="24" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.bar PathIcon">
+            <Setter Property="Width" Value="15" />
+            <Setter Property="Height" Value="15" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style Selector="ToggleButton.bar PathIcon">
+            <Setter Property="Width" Value="15" />
+            <Setter Property="Height" Value="15" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style Selector="Button.bar.main PathIcon">
+            <Setter Property="Width" Value="17" />
+            <Setter Property="Height" Value="17" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="ToggleButton.bar:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource AccentSoft}" />
+        </Style>
+        <Style Selector="ToggleButton.bar:checked PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="Button.bar.play">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="CornerRadius" Value="17" />
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="Button.bar.play PathIcon">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        </Style>
+        <Style Selector="Button.bar.play:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="Opacity" Value="0.88" />
+        </Style>
+        <Style Selector="Button.bar.play.idle">
+            <Setter Property="Background" Value="{DynamicResource Fill}" />
+        </Style>
+        <Style Selector="Button.bar.play.idle:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource Fill}" />
+        </Style>
+        <Style Selector="Button.bar.play.idle PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style Selector="Button#StopButton PathIcon">
+            <Setter Property="Width" Value="11" />
+            <Setter Property="Height" Value="11" />
+        </Style>
         <!-- AUTO — капсула -->
         <Style Selector="ToggleButton.pill">
-            <Setter Property="CornerRadius" Value="13" />
-            <Setter Property="Padding" Value="10,5" />
-            <Setter Property="Background" Value="{DynamicResource SurfaceHigh}" />
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Background" Value="{DynamicResource Fill}" />
+        </Style>
+        <Style Selector="ToggleButton.pill PathIcon">
+            <Setter Property="Width" Value="11" />
+            <Setter Property="Height" Value="11" />
+        </Style>
+        <!-- Верхняя панель (Mac toolbar): значки и капсула «Список — Альбомы — Отбор». -->
+        <Style Selector="Button.tool">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.tool PathIcon">
+            <Setter Property="Width" Value="17" />
+            <Setter Property="Height" Value="17" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="Button.tool.on PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="ToggleButton.seg">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ToggleButton.seg PathIcon">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}" />
+        </Style>
+        <Style Selector="ToggleButton.seg:checked /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource FillHigh}" />
+        </Style>
+        <!-- Пэды меток и петель (Mac CuePadsView) -->
+        <Style Selector="Button.pad">
+            <Setter Property="Background" Value="{DynamicResource Fill}" />
+            <Setter Property="Padding" Value="2" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="CornerRadius" Value="5" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FillHigh}" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.padsmall">
+            <Setter Property="Background" Value="{DynamicResource Fill}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="MinWidth" Value="24" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="5,0" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
         </Style>
         <Style Selector="Button.transport.accent PathIcon">
             <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
@@ -148,35 +306,135 @@
         <Style Selector="DataGridColumnHeader TextBlock">
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
         </Style>
-        <!-- Строки как на Mac (0.18.0): выше, без чередования, выбранная и под мышью — скруглённая подложка. -->
+        <!-- Строки как на Mac: чередование, подложка от края до края; выделение — по фокусу списка (класс hot, MainWindow.ActiveList.cs). -->
+        <Style Selector="DataGridRow.alt">
+            <Setter Property="Background" Value="{DynamicResource RowAlt}" />
+        </Style>
         <Style Selector="DataGridRow /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="RadiusX" Value="6" />
-            <Setter Property="RadiusY" Value="6" />
-            <Setter Property="Margin" Value="4,1" />
+            <Setter Property="RadiusX" Value="0" />
+            <Setter Property="RadiusY" Value="0" />
         </Style>
         <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
-            <Setter Property="Fill" Value="{DynamicResource SurfaceHigh}" />
+            <Setter Property="Fill" Value="{DynamicResource SelectionIdle}" />
             <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="DataGrid.hot DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+            <Setter Property="Fill" Value="{DynamicResource SelectionFill}" />
         </Style>
         <Style Selector="DataGridCell">
             <Setter Property="FontSize" Value="13" />
+        </Style>
+        <!-- Рамка текущей ячейки ни к чему: выделена вся строка (на Mac её нет). -->
+        <Style Selector="DataGridCell /template/ Grid#FocusVisual">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="DataGridCell.second">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style Selector="DataGridCell TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="DataGridCell.num TextBlock">
+            <Setter Property="TextAlignment" Value="Right" />
+        </Style>
+        <Style Selector="DataGridRow.playing DataGridCell.title">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="DataGrid.hot DataGridRow:selected DataGridCell">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="DataGrid.hot DataGridRow:selected DataGridCell.second">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk2}" />
+        </Style>
+        <!-- Цвета внутри строк: «mark» — акцент (сердечко, звёзды), «dim» — второстепенное, «badge» — плашка формата. -->
+        <Style Selector=":is(TemplatedControl).mark">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="TextBlock.mark">
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector=":is(TemplatedControl).dim">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style Selector="TextBlock.dim">
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
+        </Style>
+        <Style Selector="Border.badge">
+            <Setter Property="Background" Value="{DynamicResource Fill}" />
+        </Style>
+        <Style Selector="local|MiniWaveView">
+            <Setter Property="Bars" Value="{DynamicResource TextSecondary}" />
+            <Setter Property="Accent" Value="{DynamicResource Accent}" />
+        </Style>
+        <Style Selector="DataGrid.hot DataGridRow:selected :is(TemplatedControl).mark">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="DataGrid.hot DataGridRow:selected TextBlock.mark">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="ListBox.hot ListBoxItem:selected :is(TemplatedControl).mark">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="ListBox.hot ListBoxItem:selected TextBlock.mark">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="ListBox.hot ListBoxItem:selected TextBlock.main">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="DataGrid.hot DataGridRow:selected :is(TemplatedControl).dim">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk2}" />
+        </Style>
+        <Style Selector="DataGrid.hot DataGridRow:selected TextBlock.dim">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk2}" />
+        </Style>
+        <Style Selector="ListBox.hot ListBoxItem:selected :is(TemplatedControl).dim">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk2}" />
+        </Style>
+        <Style Selector="ListBox.hot ListBoxItem:selected TextBlock.dim">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk2}" />
+        </Style>
+        <Style Selector="DataGrid.hot DataGridRow:selected local|MiniWaveView">
+            <Setter Property="Bars" Value="{DynamicResource SelectionInk2}" />
+            <Setter Property="Accent" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="ListBox.hot ListBoxItem:selected local|MiniWaveView">
+            <Setter Property="Bars" Value="{DynamicResource SelectionInk2}" />
+            <Setter Property="Accent" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="PathIcon.gold">
+            <Setter Property="Foreground" Value="Gold" />
+        </Style>
+        <!-- «Отбор» -->
+        <Style Selector="ListBox.rows ListBoxItem">
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="Margin" Value="4,0" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
+        <Style Selector="ListBox.rows ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectionIdle}" />
+        </Style>
+        <Style Selector="ListBox.rows.hot ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectionFill}" />
         </Style>
         <Style Selector="ComboBox.flat">
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
         </Style>
         <Style Selector="TextBox.search">
-            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="CornerRadius" Value="7" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Padding" Value="8,5,6,3" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource FillHigh}" />
+            <Setter Property="Background" Value="{DynamicResource Fill}" />
         </Style>
         <Style Selector="DataGridRow.missing">
             <Setter Property="Opacity" Value="0.45" />
         </Style>
         <Style Selector="DataGridRow.unreadable">
             <Setter Property="Opacity" Value="0.6" />
-        </Style>
-        <Style Selector="DataGridRow.playing">
-            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
-            <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <!-- Боковая панель -->
         <Style Selector="TextBlock.section">
@@ -185,7 +443,10 @@
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Margin" Value="14,14,8,4" />
         </Style>
-        <Style Selector="ListBox.sidebar, TreeView.sidebar">
+        <Style Selector="ListBox.sidebar">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="TreeView.sidebar">
             <Setter Property="Background" Value="Transparent" />
         </Style>
         <Style Selector="ListBox.sidebar ListBoxItem">
@@ -204,29 +465,32 @@
         <Style Selector=":is(ItemsControl).sidebar TextBlock.count">
             <Setter Property="Foreground" Value="{DynamicResource TextSecondary}" />
         </Style>
-        <!-- Выбранный пункт — заливка цветом схемы, текст и значок тёмные (как на Mac). -->
+        <!-- Выбранный пункт (как на Mac): панель с фокусом — заливка цветом схемы и тёмный текст, без фокуса — серая подложка. -->
         <Style Selector="ListBox.sidebar ListBoxItem:selected /template/ ContentPresenter">
-            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="Background" Value="{DynamicResource SelectionIdle}" />
         </Style>
-        <Style Selector="ListBox.sidebar ListBoxItem:selected">
-            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        <Style Selector="Border.hot ListBox.sidebar ListBoxItem:selected /template/ ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SelectionFill}" />
         </Style>
-        <Style Selector="ListBox.sidebar ListBoxItem:selected PathIcon">
-            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        <Style Selector="Border.hot ListBox.sidebar ListBoxItem:selected PathIcon">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
         </Style>
-        <Style Selector="ListBox.sidebar ListBoxItem:selected TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        <Style Selector="Border.hot ListBox.sidebar ListBoxItem:selected TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
         </Style>
         <Style Selector="TreeView.sidebar TreeViewItem:selected /template/ Border#PART_LayoutRoot">
-            <Setter Property="Background" Value="{DynamicResource Accent}" />
+            <Setter Property="Background" Value="{DynamicResource SelectionIdle}" />
             <Setter Property="CornerRadius" Value="6" />
         </Style>
-        <!-- Содержимое строки — из шаблона данных, через /template/ его не достать: значок и название сливались с подложкой. -->
-        <Style Selector="TreeView.sidebar DockPanel.picked > PathIcon.item">
-            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        <Style Selector="Border.hot TreeView.sidebar TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+            <Setter Property="Background" Value="{DynamicResource SelectionFill}" />
         </Style>
-        <Style Selector="TreeView.sidebar DockPanel.picked > TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource AccentText}" />
+        <!-- Содержимое строки — из шаблона данных, через /template/ его не достать: значок и название сливались с подложкой. -->
+        <Style Selector="Border.hot TreeView.sidebar DockPanel.picked > PathIcon.item">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
+        </Style>
+        <Style Selector="Border.hot TreeView.sidebar DockPanel.picked > TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SelectionInk}" />
         </Style>
         <Style Selector="Button.sectionHeader">
             <Setter Property="Background" Value="Transparent" />
@@ -241,12 +505,13 @@
         <Style Selector="Button.sectionHeader.collapsed PathIcon.chevron">
             <Setter Property="RenderTransform" Value="rotate(-90deg)" />
         </Style>
+        <Style Selector="TreeView.sidebar TreeViewItem /template/ Border#PART_LayoutRoot">
+            <Setter Property="Margin" Value="6,0" />
+            <Setter Property="CornerRadius" Value="6" />
+        </Style>
         <Style Selector="TreeView.sidebar TreeViewItem">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
             <Setter Property="MinHeight" Value="28" />
-        </Style>
-        <Style Selector="DataGridRow:selected">
-            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
         </Style>
     </Application.Styles>
 </Application>

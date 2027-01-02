@@ -49,9 +49,14 @@ public partial class MainWindow
     {
         var albums = _source is TrackSource.Albums;
         ViewAlbumsButton.IsChecked = albums;
-        ViewListButton.IsChecked = !albums;
+        ViewListButton.IsChecked = !albums && !SelectionViewOn;
+        if (_selectionToggle != null) _selectionToggle.IsChecked = SelectionViewOn;
     }
 
-    private void OnViewList(object? sender, RoutedEventArgs e) => ShowListView();
+    private void OnViewList(object? sender, RoutedEventArgs e)
+    {
+        if (_selectionView) SetSelectionView(false);
+        ShowListView();
+    }
     private void OnViewAlbums(object? sender, RoutedEventArgs e) => ShowAlbumsView();
 }

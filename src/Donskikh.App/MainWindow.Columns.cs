@@ -60,6 +60,10 @@ public partial class MainWindow
         ["group"] = s => s is TrackSource.Duplicates,
     };
 
+    /// <summary>Числа — вправо; серым — они, имя файла, расположение и комментарий (Mac TrackTableView).</summary>
+    private static readonly HashSet<string> NumberColumns = ["bpm", "duration", "plays", "year", "replaygain", "bitrate", "samplerate", "size"];
+    private static readonly HashSet<string> SecondColumns = [.. NumberColumns, "num", "file", "folder", "comment", "added", "lastplayed", "played"];
+
     private readonly Dictionary<string, DataGridColumn> _columns = [];
     private readonly HashSet<string> _hiddenColumns = [];
 
@@ -68,11 +72,19 @@ public partial class MainWindow
     {
         var text = new TextBlock
         {
-            FontSize = 11, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(10, 0, 0, 0), Foreground = (IBrush?)Application.Current?.FindResource("TextSecondary"),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(4, 0, 8, 0),
         };
-        text.Bind(TextBlock.TextProperty, new Binding("Tag") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(DataGridRow) } });
-        return text;
+        var tag = new Binding("Tag") { RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor) { AncestorType = typeof(DataGridRow) } };
+        text.Bind(TextBlock.TextProperty, tag);
+        // У играющего вместо номера — динамик цвета схемы.
+        var speaker = new PathIcon
+        {
+            Classes = { "mark" }, Data = (Geometry?)Application.Current?.FindResource("IconVolumeMax"), Width = 13, Height = 13,
+            HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 6, 0),
+        };
+        speaker.Bind(IsVisibleProperty, new Binding("Tag") { RelativeSource = tag.RelativeSource, Converter = new Avalonia.Data.Converters.FuncValueConverter<object?, bool>(v => v is "") });
+        return new Panel { Children = { text, speaker } };
     });
 
     /// <summary>«Название» с сердечком избранного справа (как на Mac).</summary>
@@ -81,7 +93,7 @@ public partial class MainWindow
         var heart = new PathIcon
         {
             Data = (Geometry?)Application.Current?.FindResource("IconHeart"), Width = 11, Height = 11, Margin = new Thickness(6, 0, 0, 0),
-            Foreground = (IBrush?)Application.Current?.FindResource("Accent"), VerticalAlignment = VerticalAlignment.Center,
+            Classes = { "mark" }, VerticalAlignment = VerticalAlignment.Center,
         };
         heart.Bind(IsVisibleProperty, new Binding("Track.IsFavorite"));
         DockPanel.SetDock(heart, Dock.Right);
@@ -134,12 +146,11 @@ public partial class MainWindow
         panel.DataContextChanged += (_, _) =>
         {
             var rating = panel.DataContext is TrackRow row ? Math.Clamp(row.Track.Rating, 0, 5) : 0;
-            var accent = (IBrush?)Application.Current?.FindResource("Accent");
-            var dim = (IBrush?)Application.Current?.FindResource("TextSecondary");
             for (var i = 0; i < 5; i++)
             {
                 stars[i].Text = i < rating ? "★" : "☆";
-                stars[i].Foreground = i < rating ? accent : dim;
+                stars[i].Classes.Set("mark", i < rating);
+                stars[i].Classes.Set("dim", i >= rating);
             }
         };
         ToolTip.SetTip(panel, L.T("Рейтинг"));
@@ -159,13 +170,13 @@ public partial class MainWindow
     /// <summary>«Формат» — серая плашка (как на Mac).</summary>
     private static IDataTemplate FormatTemplate() => new FuncDataTemplate<TrackRow>((_, _) =>
     {
-        var text = new TextBlock { FontSize = 10, FontWeight = FontWeight.SemiBold, Foreground = (IBrush?)Application.Current?.FindResource("TextSecondary") };
+        var text = new TextBlock { FontSize = 10, FontWeight = FontWeight.Medium, Classes = { "dim" } };
         text.Bind(TextBlock.TextProperty, new Binding("Track.Format"));
         var border = new Border
         {
             CornerRadius = new CornerRadius(4), Padding = new Thickness(6, 1), Margin = new Thickness(8, 0),
             HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
-            Background = (IBrush?)Application.Current?.FindResource("SurfaceHigh"), Child = text,
+            Classes = { "badge" }, Child = text,
         };
         border.Bind(IsVisibleProperty, new Binding("Track.Format") { Converter = Avalonia.Data.Converters.StringConverters.IsNotNullOrEmpty });
         return border;
@@ -274,11 +285,17 @@ public partial class MainWindow
             // Служебные колонки тоже не сжимаются в полоску: на Windows при нехватке места DataGrid ужимал их
             // («Тональность» — полоска в 10 пикселей, облако 09.12), а не растягиваемые. Пусть лучше прокрутка вбок.
             else column.MinWidth = Math.Round(spec.Width * 0.75);
+            // «1411 кбит/с» — целиком.
+            if (spec.Key == "bitrate") column.MinWidth = 100;
             // И не уже своего заголовка (W6, 14.12: «Вр», «BP», «Фо»): ширина надписи на текущем языке + поля + стрелка.
             column.MinWidth = Math.Max(column.MinWidth, HeaderWidth(spec.Header));
             if (column.Width.IsAbsolute && column.Width.Value < column.MinWidth)
                 column.Width = new DataGridLength(column.MinWidth);
             _columnFloors[spec.Key] = column.MinWidth;
+            // Цвет и выравнивание ячейки — стилями по классам: название — основным, числа — серым и вправо (как на Mac).
+            if (spec.Key == "title") column.CellStyleClasses.Add("title");
+            if (SecondColumns.Contains(spec.Key)) column.CellStyleClasses.Add("second");
+            if (NumberColumns.Contains(spec.Key)) column.CellStyleClasses.Add("num");
             // «№» и «♥» — служебные, ширина постоянная. У тестера (15.12) «№» растянулся на треть таблицы и вытеснил названия.
             if (spec.Key is "num" or "fav") { column.CanUserResize = false; column.MaxWidth = column.Width.Value; }
             if (!spec.Visible) _hiddenColumns.Add(spec.Key);
@@ -378,7 +395,8 @@ public partial class MainWindow
         row.Classes.Set("unreadable", unreadable);
         ToolTip.SetTip(row, unreadable ? L.F("Файл не читается: {0}", track!.AnalysisError!) : null);
         row.Classes.Set("playing", playing);
-        row.Tag = playing ? "▶" : (row.Index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
+        row.Classes.Set("alt", row.Index % 2 == 1);
+        row.Tag = playing ? "" : (row.Index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
     }
 
     /// <summary>Подсветка играющего трека в уже показанных строках.</summary>

@@ -98,7 +98,7 @@ public sealed class WaveformView : Control
         var progress = Math.Clamp(_dragging ? _dragProgress : Progress, 0, 1);
         var played = PlayedBrush ?? Brushes.YellowGreen;
         var rest = RestBrush ?? Brushes.Gray;
-        var top = FlagSpace;
+        const double top = 0; // флажки меток — поверх волны, как на Mac: волна не опускается
         var mid = top + (h - top) / 2;
 
         // Прозрачный фон — чтобы щелчок попадал и между столбиками.

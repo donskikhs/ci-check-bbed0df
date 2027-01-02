@@ -393,13 +393,13 @@ public sealed class TesterFeedback0191Tests : IDisposable
         window.Close();
     }
 
-    /// <summary>«Вид → Отбор» и кнопка — одно и то же состояние; значок на экране в узком окне, подпись — в широком.</summary>
+    /// <summary>«Вид → Отбор» и кнопка — одно и то же состояние; значок — третий в капсуле видов при любой ширине (как на Mac), имя — в подсказке.</summary>
     [AvaloniaTheory]
-    [InlineData(760, false)]
-    [InlineData(960, false)]
-    [InlineData(1093, false)]
-    [InlineData(1280, true)]
-    public async Task SelectionIsVisibleAndInViewMenu(double width, bool label)
+    [InlineData(760)]
+    [InlineData(960)]
+    [InlineData(1093)]
+    [InlineData(1280)]
+    public async Task SelectionIsVisibleAndInViewMenu(double width)
     {
         var window = await OpenDemoAsync(20);
         window.Width = width;
@@ -408,13 +408,16 @@ public sealed class TesterFeedback0191Tests : IDisposable
         var toggle = window.SelectionToggle!;
         var left = toggle.TranslatePoint(new Point(0, 0), window)!.Value.X;
         Assert.True(toggle.IsEffectivelyVisible && left >= 0 && left + toggle.Bounds.Width <= width, $"«Отбор» за краем: {left:0}+{toggle.Bounds.Width:0} при {width}");
-        Assert.Equal(label, toggle.GetVisualDescendants().OfType<TextBlock>().Any(t => t.IsVisible && t.Text == "Отбор"));
+        Assert.Same(window.ViewListButton.Parent, toggle.Parent);
+        Assert.StartsWith("Отбор", ToolTip.GetTip(toggle) as string);
         Assert.False(window.SelectionViewOn);
         window.RunMenuCommand("selectionView");
         Assert.True(window.SelectionViewOn);
         Assert.True(toggle.IsChecked);
+        Assert.False(window.ViewListButton.IsChecked); // в капсуле горит что-то одно
         Assert.True((window.MenuCommands["selectionView"].IsChecked!()));
         Click(window, toggle);
+        Assert.True(window.ViewListButton.IsChecked);
         Assert.False(window.SelectionViewOn);
         Assert.False((window.MenuCommands["selectionView"].IsChecked!()));
         window.RunMenuCommand("selectionView");

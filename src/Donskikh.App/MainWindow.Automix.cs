@@ -76,7 +76,7 @@ public partial class MainWindow
             block.Measure(Avalonia.Size.Infinity);
             return block.DesiredSize.Width;
         }
-        return Math.Ceiling(new[] { "AUTO", "100%", L.F("через {0:0} с", 88) }.Max(Measure)) + 22; // поля капсулы 10 + 10
+        return Math.Ceiling(new[] { "AUTO", "100%", L.F("через {0:0} с", 88) }.Max(Measure)) + 33; // поля капсулы 8 + 8, значок 11 и просвет 4
     }
 
     private void OnAutomixToggle(object? sender, RoutedEventArgs e) => ToggleAutomix();
